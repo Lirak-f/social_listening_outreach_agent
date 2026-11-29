@@ -28,6 +28,7 @@ Architecture: `docs/ARCHITECTURE.md`. Decisions and their reasons: `docs/DECISIO
 - **Config over code.** The signal taxonomy, weights, prompts, tone rules and source settings live in `src/config/`, never inline.
 - **Ask before** adding a new dependency, paid service or infrastructure piece.
 - **Never commit secrets.** Keys live in `.env.local`. `.env.example` lists every variable.
+- **The repository is public.** Never commit real personal data. Fixtures from every source are pseudonymized when recorded (see `scripts/record-bluesky-fixtures.mts` and D18): replace author IDs and handles, drop display names, mask @mentions.
 - At the end of a working session, run `/session-end` so the next chat starts with accurate status.
 
 ## Stack
