@@ -4,6 +4,7 @@ import { z } from "zod";
 import { cleanQueries, ingest } from "@/lib/pipeline/ingest";
 import { getSession } from "@/lib/session";
 import { SOURCE_PLATFORMS } from "@/lib/sources/types";
+import { errorMessage } from "@/lib/utils/errors";
 import { toIngestResponse } from "./response";
 
 const NO_KEYWORDS = "Enter at least one keyword.";
@@ -28,7 +29,6 @@ export async function POST(request: Request) {
     return Response.json(toIngestResponse(result));
   } catch (error) {
     console.error("ingest failed", error);
-    const message = error instanceof Error ? error.message : "Ingest failed.";
-    return Response.json({ error: message }, { status: 500 });
+    return Response.json({ error: errorMessage(error, "Ingest failed.") }, { status: 500 });
   }
 }

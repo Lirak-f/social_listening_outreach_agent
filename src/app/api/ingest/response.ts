@@ -1,6 +1,6 @@
 // The JSON shape /api/ingest returns, shared by the route and the "Fetch fresh" form.
 
-import { getSignalType } from "@/config/signals";
+import { signalLabel } from "@/config/signals";
 import type { PersonSummary } from "@/lib/pipeline/aggregate";
 import type { IngestResult } from "@/lib/pipeline/ingest";
 import type { ScoreBreakdown } from "@/lib/pipeline/score";
@@ -41,7 +41,7 @@ function toPersonJson(person: PersonSummary): PersonJson {
     fromFixture: post.fromFixture ?? false,
     signals: signals.map((s) => ({
       type: s.type,
-      label: getSignalType(s.type)?.label ?? s.type,
+      label: signalLabel(s.type),
       tier: s.tier,
       subject: s.subject,
       timing: s.timing,
