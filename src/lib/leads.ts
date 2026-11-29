@@ -23,6 +23,7 @@ export interface StoredPerson {
   profileUrl: string | null;
   status: PersonStatus;
   doNotContact: boolean;
+  hasDraft: boolean; // a draft was written, copied or not
 }
 
 export interface StoredPost {
@@ -114,6 +115,18 @@ export function strongestSignal(lead: Lead): { post: LeadPost; signal: LeadSigna
   return lead.posts
     .flatMap((post) => post.signals.map((signal) => ({ post, signal })))
     .sort((a, b) => b.signal.breakdown.score - a.signal.breakdown.score)[0];
+}
+
+// Where a lead is in the review flow, for the Status column. Derived from what is stored, so
+// it needs no column of its own. Rejected people are deleted, so they have no stage.
+export type LeadStage = "new" | "drafted" | "contacted" | "do_not_contact";
+
+/** Do not contact wins over everything; otherwise the furthest step reached. */
+export function leadStage(lead: Pick<Lead, "status" | "hasDraft" | "doNotContact">): LeadStage {
+  if (lead.doNotContact) return "do_not_contact";
+  if (lead.status === "contacted") return "contacted";
+  if (lead.hasDraft || lead.status === "reviewing") return "drafted";
+  return "new";
 }
 
 export type LeadStrength = "strong" | "medium" | "weak";

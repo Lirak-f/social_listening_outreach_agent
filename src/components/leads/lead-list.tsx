@@ -18,10 +18,12 @@ import { formatDate, formatRelativeDate } from "@/lib/utils/format";
 import { platformLabel } from "@/lib/utils/labels";
 import { HighlightedText } from "./highlighted-text";
 import { LeadFlags } from "./lead-flags";
+import { StageBadge } from "./stage-badge";
 import { StrengthBadge } from "./strength-badge";
 
-// Person | Life event | Strength | Last post. On a phone, the middle columns fold away.
-const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[minmax(0,1fr)_200px_96px_96px]";
+// Person | Life event | Strength | Status | Last post. On a phone, the middle columns fold away
+// and strength, status and date stack on the right.
+const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[minmax(0,1fr)_200px_96px_112px_96px]";
 
 interface LeadListProps {
   leads: Lead[];
@@ -37,6 +39,7 @@ export function LeadList({ leads, now, filters, sort }: LeadListProps) {
         <span>Person</span>
         <span>Life event</span>
         <SortHeader column="strength" label="Strength" filters={filters} sort={sort} />
+        <span>Status</span>
         <SortHeader column="date" label="Last post" filters={filters} sort={sort} className="justify-end" />
       </div>
       <ul className="divide-y divide-line">
@@ -117,7 +120,14 @@ function LeadRow({ lead, now }: { lead: Lead; now: Date }) {
 
       <div className="flex flex-col items-end gap-1 pt-0.5 md:items-start">
         <StrengthBadge score={lead.score} />
+        <span className="md:hidden">
+          <StageBadge lead={lead} />
+        </span>
         <span className="text-xs text-ink-faint md:hidden">{formatRelativeDate(lead.lastSignalAt, now)}</span>
+      </div>
+
+      <div className="hidden pt-0.5 md:block">
+        <StageBadge lead={lead} />
       </div>
 
       <time

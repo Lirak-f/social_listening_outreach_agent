@@ -5,6 +5,7 @@ import {
   buildLeads,
   emptyReason,
   filterLeads,
+  leadStage,
   leadStrength,
   sortLeads,
   strongestSignal,
@@ -23,6 +24,7 @@ function row(personId: string, postId: string, signal: Partial<LeadRow["signal"]
       profileUrl: null,
       status: "new",
       doNotContact: false,
+      hasDraft: false,
     },
     post: { id: postId, url: `https://example.test/${postId}`, text: "Finally got the keys!", postedAt, fromFixture: false },
     signal: {
@@ -171,5 +173,21 @@ describe("leadStrength", () => {
     expect(leadStrength(scoringConfig.strongLeadThreshold)).toBe("strong");
     expect(leadStrength(scoringConfig.leadThreshold)).toBe("medium");
     expect(leadStrength(scoringConfig.leadThreshold - 0.01)).toBe("weak");
+  });
+});
+
+describe("leadStage", () => {
+  const person = { status: "new" as const, hasDraft: false, doNotContact: false };
+
+  it("follows the review flow: new, draft ready, contacted", () => {
+    expect(leadStage(person)).toBe("new");
+    expect(leadStage({ ...person, hasDraft: true })).toBe("drafted");
+    expect(leadStage({ ...person, hasDraft: true, status: "reviewing" })).toBe("drafted");
+    expect(leadStage({ ...person, hasDraft: true, status: "contacted" })).toBe("contacted");
+  });
+
+  it("shows do not contact over any other step", () => {
+    expect(leadStage({ ...person, doNotContact: true })).toBe("do_not_contact");
+    expect(leadStage({ ...person, hasDraft: true, status: "contacted", doNotContact: true })).toBe("do_not_contact");
   });
 });

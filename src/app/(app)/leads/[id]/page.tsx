@@ -8,6 +8,7 @@ import { scoringConfig } from "@/config/scoring";
 import { toneConfig } from "@/config/tone";
 import { HighlightedText } from "@/components/leads/highlighted-text";
 import { LeadFlags } from "@/components/leads/lead-flags";
+import { StageBadge } from "@/components/leads/stage-badge";
 import { StrengthBadge } from "@/components/leads/strength-badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -105,6 +106,7 @@ function LeadHeader({ lead }: { lead: Lead }) {
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <StrengthBadge score={lead.score} />
+        <StageBadge lead={lead} />
         <LeadFlags lead={lead} />
       </div>
     </header>
