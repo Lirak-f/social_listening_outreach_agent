@@ -54,7 +54,7 @@ Pages are React Server Components that read the database directly. Scores are co
 
 ### 🎨 Tailwind CSS
 
-The UI uses [Tailwind CSS 4](https://tailwindcss.com/) with dark mode and no component library. The screens are small (a lead list, a lead page, an audit log), and plain Tailwind keeps every line readable.
+The UI uses [Tailwind CSS 4](https://tailwindcss.com/) and no component library. A small design system in `src/components/ui/` (buttons, badges, cards, form fields, notices) sits on color tokens in `src/app/globals.css`, in a light, Attio-like style (D42). The screens are small (a lead list, a lead page, an audit log), and plain Tailwind keeps every line readable.
 
 ### 🧑‍💻 Git and GitHub
 

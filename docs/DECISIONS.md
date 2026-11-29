@@ -231,3 +231,11 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Fails closed:** if the database cannot be reached, nobody can log in. The app needs the database for everything else anyway.
 - **Limits:** per IP only. Someone with many IPs gets 10 guesses per IP per 15 minutes, so a long random `APP_PASSWORD` is still the main protection. A team behind one office IP shares one bucket: 10 typos in 15 minutes locks the office out for up to 15 minutes. No global limit, since that would let anyone lock the whole team out.
 - **Checked on 2026-11-29 (local dev server, real database):** attempts 1 to 10 answered "Wrong password.", 11 and 12 "Too many login attempts".
+
+### D42. A small design system, light theme only, strength as a word
+- **Decision:** UI building blocks live in `src/components/ui/` (Button, Badge, Card, Input/Select/Textarea/Checkbox, Notice, EmptyState, Avatar, PageHeader, Skeleton, icons), styled from color tokens in `src/app/globals.css` (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`). Pages compose these instead of repeating class strings. Formatters and helpers live in `src/lib/utils/`.
+- **Look:** a light, calm workspace in the spirit of Attio: white cards with hairline borders, Inter, one blue accent for primary actions, soft tinted badges, people as table-like rows with an initials avatar.
+- **Dark mode dropped.** The old dark theme made primary buttons near-black and doubled every color class (`dark:`). One theme halves the styling and is enough for an internal review tool. Bringing it back means redefining the tokens under `prefers-color-scheme: dark`, not touching components.
+- **No score numbers in the UI.** The list and lead page show Strong / Medium / Weak (`leadStrength()`, thresholds in `src/config/scoring.ts`: strong from 0.6, medium from the lead threshold) and each signal as event, tier word and timing ("Buying a home · Announced · Recently"). The formula is explained in words under "How strength is worked out". Scores are still computed and ranked exactly as before (D34); the eval and the code keep the numbers.
+- **No new dependencies:** no shadcn/ui, clsx or icon library. `cn()` joins class names, icons are a few inline SVGs.
+

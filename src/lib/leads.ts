@@ -5,12 +5,13 @@
 // people.score (which was computed when the person was last ingested and has decayed since).
 // The data is small (30 days, signals only), so this is cheap and always matches the breakdown.
 
+import { z } from "zod";
 import type { Subject, Tier } from "@/config/scoring";
 import { scoringConfig } from "@/config/scoring";
-import { signalLabel } from "@/config/signals";
+import { SIGNAL_TYPE_IDS, signalLabel } from "@/config/signals";
 import { isLead, personScore, scoreSignal, type ScoreBreakdown } from "@/lib/pipeline/score";
 import type { people } from "@/lib/db/schema";
-import type { Platform } from "@/lib/sources/types";
+import { SOURCE_PLATFORMS, type Platform } from "@/lib/sources/types";
 
 export type PersonStatus = (typeof people.$inferSelect)["status"];
 
@@ -123,6 +124,16 @@ export function leadStrength(score: number): LeadStrength {
   if (isLead(score)) return "medium";
   return "weak";
 }
+
+// The search page's filters, from the URL: ?type=new_baby&source=bluesky&all=1.
+// Plain URL parameters, so a filtered view can be bookmarked and the form works without
+// JavaScript. Unknown or empty values are ignored rather than shown as an error.
+export const LeadSearchParams = z.object({
+  type: z.enum(SIGNAL_TYPE_IDS).optional().catch(undefined),
+  source: z.enum(SOURCE_PLATFORMS).optional().catch(undefined),
+  all: z.literal("1").optional().catch(undefined),
+});
+export type LeadSearchFilters = z.infer<typeof LeadSearchParams>;
 
 export interface LeadFilters {
   type?: string; // only people with a signal of this event type

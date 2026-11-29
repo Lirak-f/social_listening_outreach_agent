@@ -208,20 +208,27 @@ login_attempts  id, ipKey, at            // HMAC of the client IP, rows older th
 src/
   app/
     (auth)/login/            login page, form and Server Actions (login, logout)
-    page.tsx                 search + lead list (fetch-fresh.tsx is the "Fetch fresh" form)
-    loading.tsx, error.tsx   loading and error states for every page
-    app-header.tsx           header with navigation and log out
-    leads/[id]/page.tsx      lead detail + draft review (actions.ts, review-controls.tsx, not-found.tsx)
-    audit/page.tsx           audit log
-    lead-ui.tsx              highlighting, badges, score formula (shared)
+    (app)/layout.tsx         header + page column for every logged-in page (route group, no URL part)
+    (app)/page.tsx           search + lead list
+    (app)/loading.tsx, error.tsx   loading and error states
+    (app)/leads/[id]/        lead detail + draft review (actions.ts, review-controls.tsx, not-found.tsx)
+    (app)/audit/page.tsx     audit log
     api/ingest/route.ts      "Fetch fresh"
-    api/cron/collect/route.ts
-    api/cron/retention/route.ts
+    api/cron/run-cron-job.ts what both cron routes share: secret check, logging, /audit row
+    api/cron/collect/route.ts, api/cron/retention/route.ts
+  components/
+    ui/        the design system (D42): button, badge, card, field, notice, empty-state, avatar,
+               page-header, skeleton, icons. Colors are tokens in app/globals.css
+    layout/    app-header.tsx, nav-link.tsx
+    leads/     lead-list, strength-badge, lead-flags, highlighted-text, filter-bar,
+               lead-empty-state, fetch-fresh ("Find new leads"), ingest-summary
   lib/
     sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, hashtags.ts, fixtures.ts, index.ts
     pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts, collect.ts
     llm/       client.ts, chat.ts
-    db/        schema.ts, client.ts, queries.ts
+    db/        schema.ts, client.ts, queries/ (one file per concern, index.ts re-exports)
+    utils/     small pure helpers: time, errors, collections (groupBy, countBy), cn, format
+               (dates, plurals, initials), labels, highlight, keywords, http, audit
     leads.ts   group stored signals into scored leads for the UI
     draft-rules.ts  sign-off and draft checks, shared by server and browser
     auth.ts    session tokens, password and cron checks, login rate-limit key (no Next.js imports)
