@@ -1,0 +1,5 @@
+# Never upload secrets or private material with `vercel deploy`.
+.env*
+!.env.example
+.private/
+.claude/

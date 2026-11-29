@@ -84,9 +84,10 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 
 ## Status
 
-- Current phase: **Phase 1, foundation (only the Vercel deploy is left).** See `docs/PLAN.md`.
+- Current phase: **Phase 1 done. Next: Phase 2, signal engine.** See `docs/PLAN.md`.
+- Production: https://social-listening-outreach-agent.vercel.app (Vercel project `lirakfs-projects/social-listening-outreach-agent`, connected to GitHub `main`, so a push deploys). Production has its own APP_PASSWORD, SESSION_SECRET and CRON_SECRET and shares the one Neon database with local dev.
 - Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, `ingest()` fetch + dedupe from the "Fetch fresh" form, Drizzle schema migrated to Neon (Postgres 18), dedupe against the database checked live, 35 unit tests.
-- Next: deploy to Vercel with env vars (Vercel CLI not logged in yet), then Phase 2.
+- Next: Phase 2. Production still needs ANTHROPIC_API_KEY, a Bluesky app password and YOUTUBE_API_KEY once those features exist (`vercel env add NAME production --sensitive`).
 - Known: nothing is stored yet, so "seen before" stays 0 until Phase 2 persists posts. Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19).
 - Next.js 16: middleware is now `proxy.ts`. Cache Components is off (D17). Read `node_modules/next/dist/docs/` before using unfamiliar APIs (see `AGENTS.md`).
 

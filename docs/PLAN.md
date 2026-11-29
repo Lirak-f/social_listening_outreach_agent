@@ -10,7 +10,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] `src/lib/sources/types.ts` + Bluesky adapter (app password auth)
 - [x] `ingest()` skeleton: fetch, normalize, dedupe (no LLM yet), called from a button
 - [x] Simple shared login (proxy + cookie + reviewer name)
-- [ ] Deploy to Vercel with env vars set
+- [x] Deploy to Vercel with env vars set (https://social-listening-outreach-agent.vercel.app)
 - [x] Record the first Bluesky fixtures
 
 ## Phase 2: Signal engine
