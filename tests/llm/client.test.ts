@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { llmConfig } from "@/config/llm";
 import { z } from "zod";
-import { LlmError, completeJson, parseJsonReply, providerChain, type LlmDeps } from "@/lib/llm/client";
+import { LlmError, completeJson, parseJsonReply, providerChain, toReplySchema, type LlmDeps } from "@/lib/llm/client";
+import { ExtractionReply } from "@/lib/pipeline/extract";
 
 const Answer = z.object({ ok: z.boolean() });
 const messages = [{ role: "user" as const, content: "Say ok" }];
@@ -45,8 +47,26 @@ describe("completeJson", () => {
     expect(hosts).toEqual(["api.groq.com"]);
     expect(bodies[0]).toMatchObject({
       model: "openai/gpt-oss-120b",
-      response_format: { type: "json_object" },
+      response_format: { type: "json_object" }, // strict mode is off by default (D33)
       reasoning_effort: "low",
+    });
+  });
+
+  describe("with strict mode turned on for Groq", () => {
+    const original = llmConfig.providers.groq.jsonSchema;
+    afterEach(() => {
+      llmConfig.providers.groq.jsonSchema = original;
+    });
+
+    it("sends the zod schema as a strict JSON Schema to Groq, and JSON mode to Gemini", async () => {
+      llmConfig.providers.groq.jsonSchema = true;
+      const { deps, bodies } = fakeDeps([failure(503), reply('{"ok": true}')]);
+      await completeJson(messages, Answer, deps);
+
+      expect(bodies[0].response_format).toMatchObject({ type: "json_schema", json_schema: { name: "reply", strict: true } });
+      const schema = (bodies[0].response_format as { json_schema: { schema: { properties: object } } }).json_schema.schema;
+      expect(schema.properties).toEqual({ ok: { type: "boolean" } });
+      expect(bodies[1].response_format).toEqual({ type: "json_object" });
     });
   });
 
@@ -127,5 +147,29 @@ describe("parseJsonReply", () => {
 
   it("returns undefined for text that is not JSON", () => {
     expect(parseJsonReply("Sure! Here you go")).toBeUndefined();
+  });
+});
+
+// Groq's strict mode needs every field required and no extra properties, on every object.
+// If a schema change breaks that, Groq answers 400 and every batch falls back to Gemini.
+describe("toReplySchema", () => {
+  type Node = { type?: string; properties?: Record<string, Node>; required?: string[]; additionalProperties?: unknown; items?: Node; anyOf?: Node[] };
+  function objects(node: Node): Node[] {
+    const children = [...Object.values(node.properties ?? {}), ...(node.items ? [node.items] : []), ...(node.anyOf ?? [])];
+    return [...(node.type === "object" ? [node] : []), ...children.flatMap(objects)];
+  }
+
+  it("makes the extraction schema strict-mode compatible", () => {
+    const schema = toReplySchema(ExtractionReply)!.schema as Node;
+    const all = objects(schema);
+    expect(all.length).toBeGreaterThanOrEqual(3); // reply, post, signal
+    for (const node of all) {
+      expect(node.additionalProperties).toBe(false);
+      expect([...(node.required ?? [])].sort()).toEqual(Object.keys(node.properties ?? {}).sort());
+    }
+  });
+
+  it("returns undefined for a schema zod cannot express, so JSON mode is used", () => {
+    expect(toReplySchema(z.date())).toBeUndefined();
   });
 });

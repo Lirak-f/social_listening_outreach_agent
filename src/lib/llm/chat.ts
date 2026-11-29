@@ -18,6 +18,13 @@ export interface ResolvedProvider {
   apiKey: string;
   model: string;
   extraBody?: Record<string, unknown>;
+  jsonSchema?: boolean;
+}
+
+/** A JSON Schema for the reply, used by providers that support strict structured output. */
+export interface ReplySchema {
+  name: string;
+  schema: Record<string, unknown>;
 }
 
 // `message` is short and safe to show in the UI or logs. `detail` holds the raw response
@@ -43,7 +50,14 @@ export async function chatCompletion(
   provider: ResolvedProvider,
   messages: LlmMessage[],
   fetchFn: typeof fetch = fetch,
+  replySchema?: ReplySchema,
 ): Promise<string> {
+  // Strict mode: the model can only produce JSON in this shape. JSON mode: any JSON object.
+  // Either way zod checks the reply afterwards.
+  const responseFormat =
+    provider.jsonSchema && replySchema
+      ? { type: "json_schema", json_schema: { name: replySchema.name, strict: true, schema: replySchema.schema } }
+      : { type: "json_object" };
   const res = await fetchFn(`${provider.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
@@ -51,8 +65,7 @@ export async function chatCompletion(
       model: provider.model,
       messages,
       temperature: llmConfig.temperature,
-      // JSON mode: the reply is a JSON object. Its shape is checked with zod afterwards.
-      response_format: { type: "json_object" },
+      response_format: responseFormat,
       ...provider.extraBody,
     }),
     signal: AbortSignal.timeout(llmConfig.requestTimeoutMs),

@@ -7,9 +7,9 @@
 //   2. If that still fails, the fallback provider (LLM_FALLBACK_PROVIDER, default Gemini).
 // A provider without an API key (or model) is skipped.
 
-import type { z } from "zod";
+import { z } from "zod";
 import { LLM_PROVIDERS, llmConfig, type LlmProviderId } from "@/config/llm";
-import { LlmError, chatCompletion, type LlmMessage, type ResolvedProvider } from "./chat";
+import { LlmError, chatCompletion, type LlmMessage, type ReplySchema, type ResolvedProvider } from "./chat";
 
 export { LlmError, type LlmMessage } from "./chat";
 
@@ -36,10 +36,11 @@ export async function completeJson<T>(
     throw new Error("No LLM provider is configured. Set GROQ_API_KEY (or GEMINI_API_KEY and GEMINI_MODEL).");
   }
 
+  const replySchema = toReplySchema(schema);
   let lastError: unknown;
   for (const provider of providers) {
     try {
-      return { data: await askProvider(provider, messages, schema, deps), provider: provider.id };
+      return { data: await askProvider(provider, messages, schema, replySchema, deps), provider: provider.id };
     } catch (error) {
       // The raw body (error.detail) is not logged: it can echo post text from the prompt.
       console.warn(`llm: ${provider.label} failed: ${error instanceof Error ? error.message : error}`);
@@ -49,29 +50,47 @@ export async function completeJson<T>(
   throw lastError;
 }
 
+/**
+ * The zod schema as JSON Schema, for providers with strict structured output.
+ * Undefined if zod cannot express it as JSON Schema; then those providers use JSON mode too.
+ */
+export function toReplySchema(schema: z.ZodType): ReplySchema | undefined {
+  try {
+    return { name: "reply", schema: z.toJSONSchema(schema, { target: "draft-7" }) as Record<string, unknown> };
+  } catch {
+    return undefined;
+  }
+}
+
 async function askProvider<T>(
   provider: ResolvedProvider,
   messages: LlmMessage[],
   schema: z.ZodType<T>,
+  replySchema: ReplySchema | undefined,
   deps: LlmDeps,
 ): Promise<T> {
   for (let attempt = 0; attempt <= llmConfig.invalidOutputRetries; attempt++) {
-    const reply = await callWithRateLimitWait(provider, messages, deps);
+    const reply = await callWithRateLimitWait(provider, messages, replySchema, deps);
     const parsed = schema.safeParse(parseJsonReply(reply));
     if (parsed.success) return parsed.data;
   }
   throw new LlmError(provider.id, `${provider.label} replied in the wrong format.`);
 }
 
-async function callWithRateLimitWait(provider: ResolvedProvider, messages: LlmMessage[], deps: LlmDeps) {
+async function callWithRateLimitWait(
+  provider: ResolvedProvider,
+  messages: LlmMessage[],
+  replySchema: ReplySchema | undefined,
+  deps: LlmDeps,
+) {
   try {
-    return await chatCompletion(provider, messages, deps.fetchFn);
+    return await chatCompletion(provider, messages, deps.fetchFn, replySchema);
   } catch (error) {
     if (!(error instanceof LlmError) || !error.rateLimited) throw error;
     const waitSeconds = error.retryAfterSeconds ?? llmConfig.defaultRateLimitWaitSeconds;
     if (waitSeconds > llmConfig.maxRateLimitWaitSeconds) throw error;
     await deps.sleep(waitSeconds * 1000);
-    return chatCompletion(provider, messages, deps.fetchFn);
+    return chatCompletion(provider, messages, deps.fetchFn, replySchema);
   }
 }
 
@@ -109,5 +128,13 @@ function resolveProvider(id: LlmProviderId, env: Record<string, string | undefin
   const apiKey = env[config.apiKeyEnv];
   const model = env[config.modelEnv] || config.defaultModel;
   if (!apiKey || !model) return undefined;
-  return { id, label: config.label, baseUrl: config.baseUrl, apiKey, model, extraBody: config.extraBody };
+  return {
+    id,
+    label: config.label,
+    baseUrl: config.baseUrl,
+    apiKey,
+    model,
+    extraBody: config.extraBody,
+    jsonSchema: config.jsonSchema,
+  };
 }

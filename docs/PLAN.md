@@ -25,7 +25,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] `expandQueries`: phrase-bank phrases and the user's multi-word keywords are sent in quotes (D18, D30)
 - [x] Wire pre-filter, extraction and aggregation into `ingest()`; "Fetch fresh" shows ranked people with evidence and score breakdown
 - [x] Run extraction on the recorded fixtures with a real Groq key and tune the prompt (D24)
-- [ ] Try Groq strict `json_schema` mode (D23)
+- [x] Try Groq strict `json_schema` mode: built behind `jsonSchema` in `src/config/llm.ts`, off on the free tier (D33)
 - [x] `ingest()` persists posts with signals and writes `processed` rows for the rest (into the shared database for now, D20)
 - [x] Labeled eval set (81 posts in `eval/labeled-posts.json`, 40 synthetic, including hard negatives) and `npm run eval` (precision, recall, per type, `EVAL_RUNS=3` for variance)
 - [ ] Review the eval labels

@@ -12,6 +12,9 @@ export interface LlmProviderConfig {
   modelEnv: string; // name of the env var that picks the model
   defaultModel?: string; // used when modelEnv is not set
   extraBody?: Record<string, unknown>; // provider-specific request fields
+  // Send the zod schema as a strict JSON Schema, so the model can only answer in that shape.
+  // Otherwise plain JSON mode is used and zod alone checks the shape (D23, D33).
+  jsonSchema?: boolean;
 }
 
 const providers: Record<LlmProviderId, LlmProviderConfig> = {
@@ -24,6 +27,10 @@ const providers: Record<LlmProviderId, LlmProviderConfig> = {
     // gpt-oss thinks before it answers, and thinking counts against the free tier's
     // 8,000 tokens per minute. Our tasks are simple, so keep it short.
     extraBody: { reasoning_effort: "low" },
+    // Groq supports strict mode for gpt-oss-120b, but on 2026-11-29 it cost about 27% more
+    // tokens per batch and gave no better answers, so it is off on the free tier (D33).
+    // Turn it on with a paid tier, where the per-minute token limit does not bite.
+    jsonSchema: false,
   },
   gemini: {
     label: "Gemini",
