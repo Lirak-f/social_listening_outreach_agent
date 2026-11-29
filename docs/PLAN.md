@@ -42,7 +42,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Manual import page
 - [x] Retention job: `/api/cron/retention`, daily Vercel Cron at 03:00 UTC (D28)
 - [x] Daily collector cron route: two event types a day, one run per source, at most 48 posts to the LLM (D27, D30, D37)
-- [ ] `npm run eval`: add the keyword baseline and precision@20
+- [x] `npm run eval`: add the keyword baseline and precision@20 (engine 1.00 vs keywords 0.55, D38)
 
 ## Phase 4: Polish
 

@@ -2,15 +2,19 @@
 // posts in eval/labeled-posts.json and report how often it is right. Calls the real LLM.
 //
 // EVAL_RUNS=3 npm run eval   runs the set several times, to see how much answers vary (D24).
+// Each run is compared with a keyword-only baseline (eval/metrics.ts), which needs no LLM:
+// precision, recall and precision@20 (the review queue shows the top 20).
 // The full report is written to eval/results/latest.json (not committed).
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { it } from "vitest";
+import { scoringConfig } from "@/config/scoring";
 import { completeJson } from "@/lib/llm/client";
 import { aggregatePeople } from "@/lib/pipeline/aggregate";
 import { extractSignals, type CompleteJson } from "@/lib/pipeline/extract";
 import { prefilter } from "@/lib/pipeline/prefilter";
 import type { NormalizedPost } from "@/lib/sources/types";
+import { keywordBaseline, precisionAtK, type Ranked } from "./metrics";
 
 interface LabeledPost {
   id: string;
@@ -103,6 +107,32 @@ function summarize(verdicts: Verdict[]) {
   };
 }
 
+const K = scoringConfig.topN;
+
+function asRanked(verdicts: Verdict[]): Ranked[] {
+  return verdicts.map((v) => ({ id: v.id, score: v.score, isLead: v.predictedLead, expectedLead: v.expectedLead }));
+}
+
+// The baseline does not change between runs, so it is computed once.
+const baseline: Verdict[] = labeled.map((item) => {
+  const keyword = keywordBaseline(item.text);
+  return {
+    id: item.id,
+    expectedLead: item.expected.types.length > 0,
+    predictedLead: keyword.isLead,
+    outcome: "analyzed",
+    expectedTypes: item.expected.types,
+    predictedTypes: keyword.types,
+    score: keyword.score,
+  };
+});
+
+function comparisonLine(name: string, verdicts: Verdict[]): string {
+  const s = summarize(verdicts);
+  const p = precisionAtK(asRanked(verdicts), K);
+  return `  ${name.padEnd(14)} precision ${s.precision.toFixed(2)}  recall ${s.recall.toFixed(2)}  precision@${K} ${p.precision.toFixed(2)} (${p.hits} of ${p.shown} shown)  TP ${s.truePositives} FP ${s.falsePositives} FN ${s.falseNegatives}`;
+}
+
 it("signal engine on the labeled set", async () => {
   const runs = Number(process.env.EVAL_RUNS ?? 1);
   const results: Awaited<ReturnType<typeof runOnce>>[] = [];
@@ -115,6 +145,8 @@ it("signal engine on the labeled set", async () => {
     lines.push(
       `Run ${run + 1}: precision ${s.precision}, recall ${s.recall} (TP ${s.truePositives}, FP ${s.falsePositives}, FN ${s.falseNegatives}, LLM failed ${s.llmFailed}) calls ${JSON.stringify(providers)}`,
       `  per type: ${Object.entries(s.perType).map(([t, c]) => `${t} ${c.found}/${c.expected}`).join(", ")}`,
+      comparisonLine("signal engine", verdicts),
+      comparisonLine("keywords only", baseline),
     );
     for (const v of verdicts.filter((v) => v.expectedLead !== v.predictedLead)) {
       const kind = v.predictedLead ? "FALSE LEAD" : `MISSED (${v.outcome})`;
@@ -130,6 +162,20 @@ it("signal engine on the labeled set", async () => {
   mkdirSync("eval/results", { recursive: true });
   writeFileSync(
     "eval/results/latest.json",
-    JSON.stringify({ at: NOW, runs: results.map((r) => ({ ...summarize(r.verdicts), providers: r.providers, verdicts: r.verdicts })) }, null, 2),
+    JSON.stringify(
+      {
+        at: NOW,
+        k: K,
+        baseline: { ...summarize(baseline), precisionAtK: precisionAtK(asRanked(baseline), K), verdicts: baseline },
+        runs: results.map((r) => ({
+          ...summarize(r.verdicts),
+          precisionAtK: precisionAtK(asRanked(r.verdicts), K),
+          providers: r.providers,
+          verdicts: r.verdicts,
+        })),
+      },
+      null,
+      2,
+    ),
   );
 });

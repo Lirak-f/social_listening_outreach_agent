@@ -231,7 +231,7 @@ tests/
 ## 12. Evaluation
 
 - `eval/labeled-posts.json`: 60 to 100 posts with expected signals, including hard negatives (a house bought in a video game, "my sister had a baby", housing market news, sarcasm, song lyrics, ads).
-- `npm run eval` prints precision@20 and per-type hits for two modes: keyword-only baseline vs. the signal engine.
+- `npm run eval` prints precision, recall, precision@20 and per-type hits for two modes: keyword-only baseline (`eval/metrics.ts`, no LLM) vs. the signal engine (D38).
 
 ## 13. Extension points (keep these easy)
 
