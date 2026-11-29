@@ -85,11 +85,11 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 
 ## Status
 
-- Current phase: **Phase 1 done. Next: Phase 2, signal engine.** See `docs/PLAN.md`.
+- Current phase: **Phase 2, signal engine, in progress.** See `docs/PLAN.md`.
 - Production: https://social-listening-outreach-agent.vercel.app (Vercel project `lirakfs-projects/social-listening-outreach-agent`, connected to GitHub `main`, so a push deploys). Production has its own APP_PASSWORD, SESSION_SECRET and CRON_SECRET and shares the one Neon database with local dev.
-- Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, `ingest()` fetch + dedupe from the "Fetch fresh" form, Drizzle schema migrated to Neon (Postgres 18), dedupe against the database checked live, 35 unit tests.
-- Next: Phase 2. Production still needs GROQ_API_KEY (and GEMINI_API_KEY for the fallback), a Bluesky app password and YOUTUBE_API_KEY once those features exist (`vercel env add NAME production --sensitive`).
-- Known: nothing is stored yet, so "seen before" stays 0 until Phase 2 persists posts. Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19). Dev and production share one database (D20).
+- Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, `ingest()` fetch + dedupe from the "Fetch fresh" form, Drizzle schema on Neon. Phase 2 so far (pure functions with unit tests, not yet called by `ingest()`): taxonomy and weights (`src/config/signals.ts`, `scoring.ts`), pre-filter (`src/lib/pipeline/prefilter.ts`, D22), LLM client with Groq to Gemini fallback (`src/lib/llm/`, D23), extraction with evidence check (`src/lib/pipeline/extract.ts`), scoring and aggregation (`score.ts`, `aggregate.ts`). 91 unit tests.
+- Next: wire pre-filter, extraction and aggregation into `ingest()`, then test extraction on the fixtures with a real `GROQ_API_KEY` in `.env.local`.
+- Known: the extraction prompt has never run against a real model (no keys yet). Albanian phrases in the taxonomy still need a native speaker's review. Nothing is stored yet. Persisting will write to the database production uses, so create the production Neon branch first (D20). Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19). Production still needs GROQ_API_KEY (and GEMINI_API_KEY + GEMINI_MODEL), a Bluesky app password and YOUTUBE_API_KEY (`vercel env add NAME production --sensitive`).
 - Next.js 16: middleware is now `proxy.ts`. Cache Components is off (D17). Read `node_modules/next/dist/docs/` before using unfamiliar APIs (see `AGENTS.md`).
 
 ## Commands

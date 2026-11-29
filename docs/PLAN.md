@@ -14,16 +14,18 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Record the first Bluesky fixtures
 
 ## Phase 2: Signal engine
-- [ ] `src/config/signals.ts` from `SIGNAL_TAXONOMY.md`, plus `scoring.ts`
-- [ ] Pre-filter (rules). Bluesky's `bot` author label is in the fixtures and is a cheap signal
-- [ ] LLM client: Groq primary, Gemini fallback on 429, plain `fetch`, settings in `src/config/llm.ts` (D21)
-- [ ] Extraction prompt + zod schema + evidence check
-- [ ] Scoring + person aggregation (unit tests)
+- [x] `src/config/signals.ts` from `SIGNAL_TAXONOMY.md`, plus `scoring.ts`
+- [x] Pre-filter (rules). Bluesky's `bot` author label is in the fixtures and is a cheap signal
+- [x] LLM client: Groq primary, Gemini fallback on 429, plain `fetch`, settings in `src/config/llm.ts` (D21)
+- [x] Extraction prompt + zod schema + evidence check
+- [x] Scoring + person aggregation (unit tests)
 - [ ] YouTube adapter (search videos, read comments) + pseudonymized fixtures
 - [ ] Mastodon adapter (hashtags) + pseudonymized fixtures
 - [ ] Fixture fallback with a "recorded data" flag
 - [ ] `expandQueries`: send phrase-bank phrases in quotes (Bluesky matches loose words otherwise, D18)
-- [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest
+- [ ] Wire pre-filter, extraction and aggregation into `ingest()`
+- [ ] Run extraction on the recorded fixtures with a real Groq key and tune the prompt; try Groq strict `json_schema` mode (D23)
+- [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest (create the production Neon branch first, D20)
 - [ ] Labeled eval set (60+ posts, including hard negatives). Pseudonymized, the repo is public
 
 ## Phase 3: Review experience
