@@ -44,3 +44,6 @@ yarn-error.log*
 # local Claude settings
 .claude/settings.local.json
 
+
+# misc
+*.pem

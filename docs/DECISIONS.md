@@ -71,3 +71,8 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 ### D16. Config over code
 - **Decision:** the taxonomy, weights, tone rules and prompts live in `src/config/`.
 - **Why:** these are the things most likely to change.
+
+### D17. Next.js 16 without Cache Components
+- **Decision:** `cacheComponents` (on by default in the Next.js 16 template) is turned off.
+- **Why:** every page is behind the shared login and shows live data from the database, so nothing can be prerendered. With Cache Components on, every cookie read must sit behind a `<Suspense>` boundary and every route is checked for "instant navigation", which adds code with no benefit here.
+- **Considered:** keeping it on and using `use cache: private` for the session. Worth revisiting only if pages get slow.
