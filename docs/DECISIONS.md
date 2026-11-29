@@ -1,0 +1,73 @@
+# Decisions
+
+Each entry: what was decided, why, and what else was considered. Add to it when a real trade-off is made.
+
+## Product
+
+### D1. A signal engine, not keyword search
+- **Decision:** treat keywords as seeds. Detect life-event signals with an LLM even when the keyword never appears, then score and aggregate them per person.
+- **Why:** people describe life moments indirectly ("got the keys today"). Keyword matching misses most of them and lets in noise. Several weak posts from one person can add up to a strong lead.
+- **Considered:** plain keyword search plus draft generation. Simpler, but low precision and recall.
+
+### D2. The four life events are examples
+- **Decision:** a configurable taxonomy covering new baby, home purchase, loss of a parent, new business, marriage, caring for parents, new job, kids starting school, divorce, and direct questions about life insurance.
+- **Why:** the listed events are illustrative. Config makes adding an event a one-line change.
+
+### D3. Third-party events are not leads
+- **Decision:** only signals where the author is the subject count ("my sister had a baby" does not).
+- **Why:** the person posting is not the one with the new need.
+
+### D4. Sensitive posts get gentle drafts, health is excluded
+- **Decision:** grief, divorce and difficult personal news get a condolence or support message with no product mention, marked "sensitive". Health conditions are excluded entirely.
+- **Why:** outreach to someone in a hard moment must be human first. Health data is a special category under GDPR, and outreach about it would be inappropriate.
+
+### D5. First messages never pitch
+- **Decision:** drafts respond to what the person said, never hide that the sender works at Amanet, and contain no insurance pitch, links or pressure.
+- **Why:** the brief asks for a genuine conversation. A pitch in a first message reads as spam and is likely to break platform rules.
+
+### D6. Human in the loop, copy and open
+- **Decision:** the app never posts. Approving a draft unlocks "copy and open the original post", and the reviewer sends it themselves. Every action is in an audit log.
+- **Why:** the requirement that nothing is sent automatically. Posting through each platform would also need per-platform login for each rep, which is a large extra scope.
+- **Considered:** posting after approval through each platform's API. A good next step.
+
+## Data sources
+
+### D7. Bluesky, YouTube comments, Mastodon, and manual import
+- **Why:** all three have official APIs that allow this kind of search for free. YouTube comments on life-event videos ("first time home buyer tips") are rich in first-person signals. Manual import covers Facebook, Instagram and Reddit without automated collection.
+
+### D8. No Reddit
+- **Why:** self-service Data API access closed in November 2025 under the Responsible Builder Policy, and new access requests stopped on 31 October 2026. Devvit apps only run inside communities the developer moderates, and commercial use of Reddit data needs written approval.
+- **Next step with more time:** a commercial data agreement with Reddit.
+
+### D9. No scraping of Facebook or Instagram
+- **Why:** Meta's terms forbid automated collection without permission, logged in or not (terms updated January 2025). The official options need app review: Threads keyword search needs the `threads_keyword_search` permission, and Instagram hashtag search is limited to 30 unique hashtags per 7 days and does not allow commenting.
+- **Next step with more time:** apply for Meta's official API access.
+
+### D10. X is optional
+- **Why:** X's API is pay-per-use (about $0.005 per post read). Cheap, but it adds a paid dependency. The adapter design makes it easy to add later.
+
+## Architecture
+
+### D11. Hybrid collection: daily collector plus "Fetch fresh"
+- **Decision:** a scheduled collector runs the taxonomy daily. The user's search reads the database instantly, and "Fetch fresh" runs the user's own keywords live through the same `ingest()` pipeline.
+- **Why:** search-only is slow (fetch plus LLM on every search), burns tight API quotas (YouTube search is 100 calls per day), and can never build per-person history. Collect-only misses new keywords.
+- **Note:** Vercel Hobby cron runs at most once per day, which is fine for life events. Hourly monitoring is one schedule change away.
+
+### D12. Store signals, not everything
+- **Decision:** a cheap pre-filter runs before the LLM. Posts with no signal are discarded and never stored (only their IDs, for dedupe). Stored data auto-deletes after 30 days. Dismissed people are deleted.
+- **Why:** publicly available personal data is still covered by data protection law. Storing the minimum also keeps costs down.
+
+### D13. Evidence must be quoted
+- **Decision:** every signal stores the exact quote that triggered it, and the code checks that the quote appears in the post.
+- **Why:** reviewers can see why someone is a lead, and invented evidence from the LLM gets caught.
+
+### D14. Recorded data as a visible fallback
+- **Decision:** if a source API fails or is rate-limited, the app uses recorded fixtures and shows a "recorded data" badge.
+- **Why:** a broken third-party API should not break the app, and hiding that the data is recorded would be misleading.
+
+### D15. Simple shared login
+- **Why:** the app runs on paid API keys, so it needs protection, but full user management is out of scope. The reviewer's name is captured at login for the audit log.
+
+### D16. Config over code
+- **Decision:** the taxonomy, weights, tone rules and prompts live in `src/config/`.
+- **Why:** these are the things most likely to change.

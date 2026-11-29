@@ -1,0 +1,108 @@
+# Social Listening Outreach Agent
+
+Project context for Claude. Read this file first, then the docs in `docs/` as needed.
+
+## What we are building
+
+A web app for a life insurance team. A user enters keywords or hashtags. The app finds people publicly talking about life moments that suggest they may need life insurance (a new baby, buying a home, losing a parent, starting a business, and more), collects what they said, and suggests a thoughtful reply or message for each person. A human reviews every message. Nothing is sent automatically.
+
+The core is a **signal engine**, not keyword search:
+
+- Keywords and hashtags are seeds. The life events above are examples, not the full scope.
+- The engine detects life-event signals even when a post never uses the keyword ("finally got the keys today" is a home purchase).
+- Signals are scored and aggregated **per person**, so several weak posts from one author can add up to a strong lead.
+
+Architecture: `docs/ARCHITECTURE.md`. Decisions and their reasons: `docs/DECISIONS.md`. Build order: `docs/PLAN.md`.
+
+## Hard requirements
+
+1. Use only public data or official APIs. Respect each platform's terms. **No scraping.**
+2. **Nothing is sent automatically.** A person reviews every message first.
+3. The code must stay readable and explainable line by line.
+
+## How to work in this repo
+
+- **Keep code simple and explainable.** Prefer plain functions and clear names over clever abstractions. Comment only what is not obvious. When you write or change code, say in a few sentences what it does and why.
+- **Small, meaningful commits** after each working step, with clear messages (for example `feat(sources): add Bluesky adapter`).
+- **Record real trade-offs** in `docs/DECISIONS.md`.
+- **Config over code.** The signal taxonomy, weights, prompts, tone rules and source settings live in `src/config/`, never inline.
+- **Ask before** adding a new dependency, paid service or infrastructure piece.
+- **Never commit secrets.** Keys live in `.env.local`. `.env.example` lists every variable.
+- At the end of a working session, run `/session-end` so the next chat starts with accurate status.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Next.js (App Router) + TypeScript (strict) |
+| UI | Tailwind CSS, shadcn/ui where it saves time |
+| Database | Postgres on Neon, Drizzle ORM and migrations |
+| AI | Anthropic API behind a small provider interface in `src/lib/llm/`. Every LLM output is validated with zod |
+| Tests | Vitest (scoring, pre-filter, normalization, adapters with fixtures) |
+| Hosting | Vercel |
+| Scheduling | Vercel Cron, once per day (Hobby plan minimum), plus a "Fetch fresh" button |
+
+## Architecture in one picture
+
+```
+Seeds (user keywords + taxonomy phrase bank)
+  -> Source adapters      Bluesky, YouTube comments, Mastodon hashtags, Manual import
+  -> Normalize + dedupe   one NormalizedPost shape, unique on (platform, externalId)
+  -> Pre-filter           cheap rules: language, length, brand/news/bot patterns
+  -> Signal extraction    LLM, structured output: type, tier, subject, timing, evidence, confidence
+  -> Store only signals   posts with no signal are discarded, never stored
+  -> Person aggregation   merge signals per author
+  -> Scoring              tier x event weight x confidence x recency x subject
+  -> Review queue         ranked people, evidence highlighted
+  -> Draft                LLM, tone rules, sensitive handling
+  -> Human review         approve / edit / reject, then copy + open the original post
+```
+
+Both the daily collector and the "Fetch fresh" button call the same `ingest(queries, sources)` function.
+
+## Sources
+
+| Source | Access | Notes |
+|---|---|---|
+| Bluesky | Official API, `app.bsky.feed.searchPosts`, free app password | Primary source. Keyword search |
+| YouTube | Data API v3, API key | `search.list` has its own bucket of 100 calls per day. `commentThreads.list` costs 1 unit. Read comments on life-event videos |
+| Mastodon | Public REST API, hashtag timelines, no auth | Full-text status search needs login, so use hashtags |
+| Manual import | Paste text + link | For Facebook, Instagram and Reddit posts a user finds while browsing. No automated collection |
+
+**Do not build:** Reddit API or Devvit collection, Facebook or Instagram scraping, Threads or Instagram APIs (need app review), X (paid). Reasons are in `docs/DECISIONS.md`.
+
+## Product rules
+
+- Third-party events ("my sister had a baby") are **not** leads. Only `subject: self`.
+- Health conditions are **excluded** at extraction.
+- Sensitive posts (grief, divorce, difficult personal news) get a gentle draft with **no product mention**, and a visible "sensitive" badge.
+- First messages never pitch insurance. They respond to what the person said, in a human tone, and never hide that the sender works at Amanet.
+- Store the minimum. Posts with no signal are never stored. Stored data auto-deletes after 30 days. Dismissed people are deleted.
+- Simple shared login on the app.
+- English and Albanian posts. Drafts follow the language of the post.
+- If a source API fails or is rate-limited, fall back to recorded fixtures and show a "recorded data" badge. Never hide it.
+
+## Status
+
+- Current phase: **Phase 1, foundation (not started).** See `docs/PLAN.md`.
+
+## Commands
+
+Fill these in once the app is scaffolded.
+
+```bash
+# npm run dev        start the dev server
+# npm run test       run unit tests
+# npm run eval       run the signal evaluation on the labeled set
+# npm run db:push    push the Drizzle schema to the database
+```
+
+## Custom commands
+
+**One-time setup (if `.claude/commands/` does not exist yet):**
+
+```bash
+mkdir -p .claude/commands && mv _setup/claude-commands/*.md .claude/commands/ && rmdir _setup/claude-commands _setup
+```
+
+- `/session-end`: update status and plan checkboxes, then propose a commit

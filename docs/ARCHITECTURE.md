@@ -1,0 +1,226 @@
+# Architecture
+
+This is the target design. Build it incrementally (see `PLAN.md`) and update this file when the design changes.
+
+## 1. Concepts
+
+| Term | Meaning |
+|---|---|
+| **Seed** | A keyword, phrase or hashtag that tells the system where to look. Comes from the user or the taxonomy phrase bank |
+| **Post** | Raw public content from a source, normalized into one shape |
+| **Signal** | Evidence in a post that the *author* is in a life moment linked to an insurance need |
+| **Person** | A unique author on one platform. Signals are aggregated per person |
+| **Lead** | A person whose combined score passes the threshold. Shown in the review queue |
+| **Draft** | A suggested reply or message for one lead. Only a human can approve it |
+
+## 2. Pipeline
+
+```
+ingest(queries, sources, options)
+  1. expandQueries      user keywords + phrase bank (+ optional LLM expansion) -> list of search queries
+  2. fetch              each SourceAdapter.search(query) -> NormalizedPost[]
+  3. dedupe             skip (platform, externalId) already processed
+  4. prefilter          cheap rules drop obvious noise before any LLM call
+  5. extractSignals     LLM in batches, zod-validated structured output
+  6. persist            store only posts that have >= 1 signal with subject "self"
+  7. aggregate          upsert Person, recompute person score
+  8. (on demand) draft  generate a draft when a reviewer opens a lead, or in batch for the top N
+```
+
+- **Daily collector:** Vercel Cron calls `/api/cron/collect` (protected by `CRON_SECRET`). It runs `ingest()` with the taxonomy phrase bank.
+- **Fetch fresh:** the search page calls `/api/ingest` with the user's own keywords and then shows results from the database.
+- **Search** itself only reads the database (filter by event type, source, score, date), so it is instant.
+
+## 3. Source adapters
+
+Every source implements one interface. Adding a source means adding one file and registering it.
+
+```ts
+// src/lib/sources/types.ts
+export type Platform = "bluesky" | "youtube" | "mastodon" | "manual";
+
+export interface NormalizedPost {
+  platform: Platform;
+  externalId: string;        // unique per platform
+  url: string;               // link to the original post
+  text: string;
+  postedAt: Date;
+  author: {
+    externalId: string;
+    handle: string;
+    displayName?: string;
+    profileUrl?: string;
+    bio?: string;
+  };
+  lang?: string;
+  raw?: unknown;             // original payload, for debugging only
+}
+
+export interface SourceAdapter {
+  platform: Platform;
+  search(query: string, opts: { limit: number; since?: Date }): Promise<NormalizedPost[]>;
+}
+```
+
+| Adapter | Endpoint | Auth | Notes |
+|---|---|---|---|
+| `bluesky.ts` | `app.bsky.feed.searchPosts` | App password -> `com.atproto.server.createSession` -> bearer token | `q`, `limit` up to 100, `sort=latest`, `cursor`. Verify at build time whether the public AppView still works without auth (sources conflict), but plan for auth |
+| `youtube.ts` | `search.list` (type=video) then `commentThreads.list` | API key | `search.list` has a separate bucket of 100 calls per day. `commentThreads.list` costs 1 unit. Cache video IDs per query. Use `relevanceLanguage` for sq/en |
+| `mastodon.ts` | `GET /api/v1/timelines/tag/:hashtag` | None | Hashtags only. Configurable list of instances. Strip HTML from `content` |
+| `manual.ts` | Form in the app | App login | Fields: platform label (Facebook, Instagram, Reddit, other), URL, author handle, text, date |
+
+**Fallback:** if an adapter throws or is rate-limited, `ingest()` loads `fixtures/<platform>/<slug>.json` and marks results `fromFixture: true`. The UI shows a "recorded data" badge. `USE_FIXTURES=true` forces fixture mode for demos and tests.
+
+**Limits:** cap posts per source per query (`config/sources.ts`, default 50). Respect each API's rate limits. Never retry in a tight loop.
+
+## 4. Signal taxonomy
+
+Lives in `src/config/signals.ts`. Draft content in `docs/SIGNAL_TAXONOMY.md`.
+
+```ts
+export interface SignalTypeConfig {
+  id: string;                 // "new_baby"
+  label: string;              // "New baby / pregnancy"
+  weight: number;             // business weight, 0..1
+  sensitive: boolean;         // gentle drafts, no product mention
+  excluded?: boolean;         // e.g. health: never a lead
+  phrases: { en: string[]; sq: string[] };  // phrase bank for search + prefilter
+  hashtags: string[];         // for Mastodon
+}
+```
+
+## 5. Signal extraction (LLM)
+
+One call per batch of about 10 posts. Prompt lives in `src/config/prompts/extract.ts`. Output validated with zod. Invalid output: retry once, then skip the batch and log it.
+
+```ts
+const Signal = z.object({
+  type: z.string(),                                  // must match a taxonomy id
+  tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  subject: z.enum(["self", "other", "unclear"]),
+  timing: z.enum(["past", "current", "upcoming"]),
+  evidence: z.string(),                              // exact quote from the post
+  confidence: z.number().min(0).max(1),
+});
+
+const PostAnalysis = z.object({
+  postId: z.string(),
+  language: z.enum(["en", "sq", "other"]),
+  exclude: z.enum(["none", "brand_or_ad", "news", "joke_or_fiction", "health", "likely_minor", "other"]),
+  signals: z.array(Signal),
+});
+```
+
+**Tiers (strongest first)**
+
+1. Direct intent: asking about protection ("what happens to my kids if something happens to me?")
+2. Event announced: "we just closed on our first house"
+3. Event implied: "finally got the keys today", "nursery's done, 36 weeks"
+4. New responsibility: "mortgage approved", "co-signed my brother's loan"
+
+**Evidence must be a substring of the post.** Check it in code and drop signals whose evidence is not found (a guard against invented evidence).
+
+## 6. Scoring
+
+All weights live in `src/config/scoring.ts`.
+
+```
+signalScore = tierWeight[tier] * eventWeight[type] * confidence * recency(postedAt) * subjectFactor[subject]
+
+recency(t)      = 0.5 ^ (ageDays / halfLifeDays)      // halfLifeDays default 30
+subjectFactor   = { self: 1.0, unclear: 0.5, other: 0 }
+tierWeight      = { 1: 1.0, 2: 0.85, 3: 0.7, 4: 0.5 }
+
+personScore = 1 - product(1 - signalScore_i)   // over that person's signals in the window
+```
+
+- The noisy-OR combination means several signals add up, but the score never passes 1.
+- The lead threshold and the top-N size per search live in config (default top 20).
+- Every score must be explainable in the UI: show each signal, its evidence, and its contribution.
+
+## 7. Drafting (LLM)
+
+Prompt lives in `src/config/prompts/draft.ts`. Tone rules live in `src/config/tone.ts`.
+
+- Responds to what the person actually said. Warm, specific, human.
+- No insurance pitch in a first message. No links. No pressure.
+- Never hides that the sender works at Amanet. Optional sign-off from config.
+- Sensitive signals: condolence or support only, no product mention.
+- Fit the platform's length limit (a Bluesky post is limited to 300 characters).
+- Language follows the post (English or Albanian).
+- Generate 1 draft per lead, with a "regenerate" button.
+
+## 8. Review flow (the human in the loop)
+
+```
+Lead list (ranked) -> Lead detail (signals + evidence + post links) -> Draft
+  -> Edit -> Approve -> "Copy and open post" (copies text, opens the original URL)
+  -> or Reject (optional reason) -> person dismissed and deleted
+```
+
+- Nothing is posted by the app. Approval only unlocks the copy and open action.
+- Every approve, edit, reject and copy is written to `audit_log` with the reviewer name.
+- A "do not contact" toggle per person.
+
+## 9. Data model (Drizzle, Postgres)
+
+```
+searches   id, query, sources[], createdBy, createdAt, lastRunAt
+people     id, platform, externalId, handle, displayName, profileUrl, bio,
+           score, lastSignalAt, status(new|reviewing|contacted|dismissed),
+           doNotContact, createdAt          unique(platform, externalId)
+posts      id, personId, platform, externalId, url, text, postedAt, lang,
+           fromFixture, fetchedAt, searchId?        unique(platform, externalId)
+signals    id, postId, personId, type, tier, subject, timing, evidence,
+           confidence, sensitive, score, createdAt
+drafts     id, personId, signalId, channel(reply|message), text, editedText,
+           status(pending|approved|rejected|actioned), reviewer, reviewedAt, createdAt
+audit_log  id, actor, action, entityType, entityId, meta(jsonb), at
+processed  platform, externalId, processedAt     // dedupe for posts with NO signal; stores no content
+```
+
+**Retention job** (inside the daily cron): delete posts, signals and drafts older than 30 days, people with no remaining signals, and dismissed people. `processed` rows older than 30 days are deleted too.
+
+## 10. Auth
+
+- One shared password in `APP_PASSWORD`. A login page sets a signed, httpOnly cookie. Next.js middleware protects every route except `/login` and the cron route.
+- The login form also asks for the reviewer's name, which is stored in the cookie and written to the audit log.
+
+## 11. Suggested folder layout
+
+```
+src/
+  app/
+    (auth)/login/
+    page.tsx                 search + lead list
+    leads/[id]/page.tsx      lead detail + draft review
+    import/page.tsx          manual import
+    api/ingest/route.ts      "Fetch fresh"
+    api/cron/collect/route.ts
+  lib/
+    sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, manual.ts, index.ts
+    pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts
+    llm/       client.ts
+    db/        schema.ts, client.ts, queries.ts
+    auth.ts
+  config/
+    signals.ts, scoring.ts, sources.ts, tone.ts
+    prompts/extract.ts, prompts/draft.ts
+fixtures/      recorded API responses per platform
+eval/          labeled-posts.json, run-eval.ts
+tests/
+```
+
+## 12. Evaluation
+
+- `eval/labeled-posts.json`: 60 to 100 posts with expected signals, including hard negatives (a house bought in a video game, "my sister had a baby", housing market news, sarcasm, song lyrics, ads).
+- `npm run eval` prints precision@20 and per-type hits for two modes: keyword-only baseline vs. the signal engine.
+
+## 13. Extension points (keep these easy)
+
+- Add a new life event -> one entry in `config/signals.ts`
+- Change a weight or the lead threshold -> `config/scoring.ts`
+- Change the tone of drafts -> `config/tone.ts` or `prompts/draft.ts`
+- Add a source -> one adapter file + register it
+- Run monitoring every hour -> call the existing collector from a schedule
+- Add a filter to the lead list (by event, source, language)
