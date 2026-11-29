@@ -16,6 +16,7 @@ export interface NormalizedPost {
     displayName?: string;
     profileUrl?: string;
     bio?: string;
+    isBot?: boolean; // the platform marks this account as automated
   };
   lang?: string;
   raw?: unknown; // original payload, for debugging only. Never stored.

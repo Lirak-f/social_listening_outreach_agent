@@ -54,6 +54,8 @@ export function normalizeBlueskyPost(view: BlueskyPostView): NormalizedPost {
       handle: view.author.handle,
       displayName: view.author.displayName || undefined,
       profileUrl,
+      // Accounts can label themselves "bot". Cheap and reliable, so the pre-filter uses it.
+      isBot: view.author.labels?.some((label) => label.val === "bot") || undefined,
     },
     lang: view.record.langs?.[0],
     raw: view,

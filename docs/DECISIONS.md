@@ -102,3 +102,9 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Risk:** Groq's free limits are small (around 30 requests and 8,000 tokens per minute on the larger models), so extraction batches must stay small. Exact limits are per account and shown in each console.
 - **Considered:** Anthropic (paid), GitHub Models (retired in July 2026). For real use with personal data, a paid tier with no training on inputs is the right choice, and the provider interface makes the switch one env var.
 
+
+### D22. Pre-filter: conservative rules, language checked by alphabet
+- **Decision:** the pre-filter drops only clear noise: bot-labelled accounts, posts with under 15 letters, text mostly outside the Latin alphabet, more than 6 hashtags, ad and news phrases ("now playing", "NMLS", "AI summary from"), and the same text posted by several authors. Everything else goes to the LLM.
+- **Why:** a post dropped here is never seen by anyone, so a wrong drop is a lost lead nobody notices. On the recorded Bluesky fixtures it drops 28 of 195 posts, all of them noise, and keeps every real move-in.
+- **Why the alphabet, not the language tag:** Bluesky's `langs` comes from the author's app settings and is often wrong ("We got the keys of the house today!" is tagged `fr`). English and Albanian both use Latin letters, so the alphabet is a safe cheap check. Telling English and Albanian apart from French or Spanish is left to the LLM (`language: "other"`).
+- **Considered:** a language-detection library. A new dependency, and short posts are where those libraries are least reliable.

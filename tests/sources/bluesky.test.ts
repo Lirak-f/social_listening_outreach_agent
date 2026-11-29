@@ -39,6 +39,14 @@ describe("normalizeBlueskyPost", () => {
     expect(post.postedAt.toISOString()).toBe("2026-11-28T10:00:00.000Z");
   });
 
+  it("flags accounts that carry the bot label", () => {
+    const bot = normalizeBlueskyPost(
+      view({ author: { did: "did:plc:abc123", handle: "b.bsky.social", labels: [{ val: "bot" }] } }),
+    );
+    expect(bot.author.isBot).toBe(true);
+    expect(normalizeBlueskyPost(view()).author.isBot).toBeUndefined();
+  });
+
   it("links by DID when the handle is invalid", () => {
     const post = normalizeBlueskyPost(
       view({ author: { did: "did:plc:abc123", handle: "handle.invalid" } }),
