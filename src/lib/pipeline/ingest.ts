@@ -7,7 +7,7 @@
 import { llmConfig } from "@/config/llm";
 import type { SignalTypeId } from "@/config/signals";
 import { sourcesConfig } from "@/config/sources";
-import { findSeenKeys, savePersistPlan, type SaveResult } from "@/lib/db/queries";
+import { findBlockedAuthorKeys, findSeenKeys, savePersistPlan, type SaveResult } from "@/lib/db/queries";
 import { getAdapter, isSourceAvailable } from "@/lib/sources";
 import { findFixture, type Fixture } from "@/lib/sources/fixtures";
 import { SourceError, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
@@ -42,6 +42,7 @@ export interface IngestResult {
   duplicates: number; // the same post returned by more than one query
   alreadySeen: number; // handled by an earlier run
   newPosts: number; // posts left after dedupe
+  doNotContact: number; // of those, posts by authors marked "do not contact": skipped, no LLM call
   prefilterDropped: Partial<Record<DropReason, number>>;
   analyzed: number; // posts the LLM answered for
   notAnalyzed: number; // over the per-run cap (llmConfig.maxPostsPerRun), left for a later run
@@ -58,6 +59,7 @@ export interface IngestDeps {
   getAdapter: (platform: Platform) => SourceAdapter;
   isSourceAvailable: (platform: Platform) => boolean;
   findSeenKeys: (posts: NormalizedPost[]) => Promise<Set<string>>;
+  findBlockedAuthorKeys: (posts: NormalizedPost[]) => Promise<Set<string>>; // "platform:authorId"
   extractSignals: (posts: NormalizedPost[]) => Promise<ExtractionResult>;
   savePersistPlan: (plan: PersistPlan, now: Date) => Promise<SaveResult>;
   findFixture: (platform: Platform, query: string) => Fixture | undefined;
@@ -69,6 +71,7 @@ const defaultDeps: IngestDeps = {
   getAdapter,
   isSourceAvailable,
   findSeenKeys,
+  findBlockedAuthorKeys,
   extractSignals: (posts) => extractSignals(posts),
   savePersistPlan,
   findFixture: (platform, query) => findFixture(platform, query),
@@ -129,8 +132,13 @@ export async function ingest(
   const seen = await deps.findSeenKeys(unique);
   const fresh = unique.filter((post) => !seen.has(postKey(post)));
 
+  // Authors a reviewer marked "do not contact" are never analyzed or stored again.
+  const blocked = await deps.findBlockedAuthorKeys(fresh);
+  const isBlocked = (post: NormalizedPost) => blocked.has(`${post.platform}:${post.author.externalId}`);
+  const blockedPosts = fresh.filter(isBlocked);
+
   // Step 4: pre-filter. Cheap rules, no LLM.
-  const { kept, dropped } = prefilter(fresh);
+  const { kept, dropped } = prefilter(fresh.filter((post) => !isBlocked(post)));
   const prefilterDropped: IngestResult["prefilterDropped"] = {};
   for (const { reason } of dropped) prefilterDropped[reason] = (prefilterDropped[reason] ?? 0) + 1;
 
@@ -145,6 +153,7 @@ export async function ingest(
 
   // Step 6: store posts with signals, and a `processed` row for every other handled post.
   const handledWithoutSignal = [
+    ...blockedPosts,
     ...dropped.map((d) => d.post),
     ...extraction.analyzed.filter((a) => a.signals.length === 0).map((a) => a.post),
   ];
@@ -166,6 +175,7 @@ export async function ingest(
     duplicates: fetched.length - unique.length,
     alreadySeen: unique.length - fresh.length,
     newPosts: fresh.length,
+    doNotContact: blockedPosts.length,
     prefilterDropped,
     analyzed: extraction.analyzed.length,
     notAnalyzed: kept.length - toAnalyze.length,

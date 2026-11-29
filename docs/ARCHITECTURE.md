@@ -169,8 +169,9 @@ Lead list (ranked) -> Lead detail (signals + evidence + post links) -> Draft
 ```
 
 - Nothing is posted by the app. Approval only unlocks the copy and open action.
-- Every approve, edit, reject and copy is written to `audit_log` with the reviewer name.
-- A "do not contact" toggle per person.
+- Every generate, approve, edit, reject and copy is written to `audit_log` with the reviewer name; `/audit` lists it.
+- A "do not contact" toggle per person, kept in `do_not_contact` so it outlives the person row; `ingest()` skips those authors before any LLM call (D36).
+- Statuses: draft `pending -> approved -> actioned` ("Back to editing" returns an approved draft to pending); person `new -> reviewing` (approved) `-> contacted` (copied).
 
 ## 9. Data model (Drizzle, Postgres)
 
@@ -187,9 +188,10 @@ drafts     id, personId, signalId, channel(reply|message), text, editedText,
            status(pending|approved|rejected|actioned), reviewer, reviewedAt, createdAt
 audit_log  id, actor, action, entityType, entityId, meta(jsonb), at
 processed  platform, externalId, processedAt     // dedupe for posts with NO signal; stores no content
+do_not_contact  platform, externalId, actor, createdAt   // author ids only; never deleted by retention (D36)
 ```
 
-**Retention job** (its own daily cron, `/api/cron/retention`, D28): delete posts, signals and drafts stored more than 30 days ago, and people with no remaining signals, in one `db.batch()` transaction. Dismissed people are deleted at once by the reject action, so there is no `dismissed` status. `processed` rows older than 30 days are deleted too.
+**Retention job** (its own daily cron, `/api/cron/retention`, D28): delete posts, signals and drafts stored more than 30 days ago, and people with no remaining signals, in one `db.batch()` transaction. Dismissed people are deleted at once by the reject action, so there is no `dismissed` status. `processed` rows older than 30 days are deleted too. `do_not_contact` and `audit_log` are kept.
 
 ## 10. Auth
 
@@ -203,7 +205,8 @@ src/
   app/
     (auth)/login/
     page.tsx                 search + lead list
-    leads/[id]/page.tsx      lead detail + draft review
+    leads/[id]/page.tsx      lead detail + draft review (actions.ts, review-controls.tsx)
+    audit/page.tsx           audit log
     lead-ui.tsx              highlighting, badges, score formula (shared)
     import/page.tsx          manual import
     api/ingest/route.ts      "Fetch fresh"
@@ -215,6 +218,7 @@ src/
     llm/       client.ts, chat.ts
     db/        schema.ts, client.ts, queries.ts
     leads.ts   group stored signals into scored leads for the UI
+    draft-rules.ts  sign-off and draft checks, shared by server and browser
     auth.ts
   config/
     signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts

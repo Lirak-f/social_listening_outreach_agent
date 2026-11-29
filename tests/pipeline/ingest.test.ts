@@ -64,6 +64,7 @@ function deps(
     getAdapter: () => adapter,
     isSourceAvailable: (platform) => platform === "bluesky",
     findSeenKeys: async () => new Set(seenIds.map((id) => postKey({ platform: "bluesky", externalId: id }))),
+    findBlockedAuthorKeys: async () => new Set(),
     extractSignals: extract,
     savePersistPlan: async (plan) => {
       savedPlans.push(plan);
@@ -245,5 +246,20 @@ describe("ingest", () => {
     const result = await ingest(["keys"], ["bluesky"], {}, deps({ keys: [post("1")] }, [], extract));
     expect(result.llmFailed).toBe(1);
     expect(result.people).toEqual([]);
+  });
+
+  it("skips authors marked do not contact: no LLM call, nothing stored, marked processed", async () => {
+    const seenByLlm: string[] = [];
+    const extract = async (posts: NormalizedPost[]) => {
+      seenByLlm.push(...posts.map((p) => p.externalId));
+      return fakeExtract(posts);
+    };
+    const d = deps({ keys: [post("1", "did:plc:blocked"), post("2", "did:plc:ok")] }, [], extract);
+    d.findBlockedAuthorKeys = async () => new Set(["bluesky:did:plc:blocked"]);
+    const result = await ingest(["keys"], ["bluesky"], {}, d);
+    expect(result.doNotContact).toBe(1);
+    expect(seenByLlm).toEqual(["2"]);
+    expect(result.people.map((p) => p.author.externalId)).toEqual(["did:plc:ok"]);
+    expect(savedPlans[0].processed).toContainEqual({ platform: "bluesky", externalId: "1" });
   });
 });

@@ -123,7 +123,9 @@ function Results({ result }: { result: IngestResponseJson }) {
     <div className="mt-6">
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {result.fetched} fetched, {result.duplicates} duplicates, {result.alreadySeen} seen before,{" "}
-        {result.newPosts} new. {dropped} dropped by the pre-filter, {result.analyzed} analyzed.{" "}
+        {result.newPosts} new.{" "}
+        {result.doNotContact > 0 && `${result.doNotContact} skipped (do not contact). `}
+        {dropped} dropped by the pre-filter, {result.analyzed} analyzed.{" "}
         <strong className="text-zinc-900 dark:text-zinc-100">
           {leads.length} {leads.length === 1 ? "lead" : "leads"} in this run
         </strong>

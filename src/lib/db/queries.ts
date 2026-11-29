@@ -7,9 +7,9 @@ import type { Tier } from "@/config/scoring";
 import type { LeadRow } from "@/lib/leads";
 import type { PersistPlan } from "@/lib/pipeline/persist";
 import { personScore, scoreSignal } from "@/lib/pipeline/score";
-import { postKey, type Platform } from "@/lib/sources/types";
+import { postKey, type NormalizedPost, type Platform } from "@/lib/sources/types";
 import { getDb } from "./client";
-import { auditLog, drafts, people, posts, processed, signals } from "./schema";
+import { auditLog, doNotContact, drafts, people, posts, processed, signals } from "./schema";
 
 type PostRef = { platform: Platform; externalId: string };
 
@@ -227,6 +227,11 @@ export async function listDrafts(personId: string): Promise<DraftRow[]> {
   return getDb().select().from(drafts).where(eq(drafts.personId, personId)).orderBy(desc(drafts.createdAt));
 }
 
+export async function getDraft(draftId: string): Promise<DraftRow | undefined> {
+  const [row] = await getDb().select().from(drafts).where(eq(drafts.id, draftId));
+  return row;
+}
+
 /** Store a new draft (status "pending") and log who asked for it, in one transaction. */
 export async function insertDraft(
   draft: { personId: string; signalId: string; channel: DraftRow["channel"]; text: string },
@@ -245,6 +250,131 @@ export async function insertDraft(
     }),
   ]);
   return id;
+}
+
+// ---- Review actions (ARCHITECTURE.md section 8). Each one writes an audit_log row. ----
+// Audit rows hold ids and the reviewer's name, never post text: they outlive the 30-day retention.
+
+type AuditEntry = typeof auditLog.$inferInsert;
+
+/**
+ * Change a draft only if it is in the expected state, so a stale page cannot, say, edit a
+ * draft someone else already approved. Returns the draft's person, or undefined if nothing
+ * matched. The audit row is written after the update (Neon's HTTP driver has no interactive
+ * transactions, and the update must decide whether there is anything to log).
+ */
+async function updateDraft(
+  draftId: string,
+  fromStatus: DraftRow["status"][],
+  set: Partial<typeof drafts.$inferInsert>,
+  audit: Omit<AuditEntry, "entityType" | "entityId">,
+  personStatus?: "reviewing" | "contacted",
+): Promise<{ personId: string } | undefined> {
+  const db = getDb();
+  const [row] = await db
+    .update(drafts)
+    .set(set)
+    .where(and(eq(drafts.id, draftId), inArray(drafts.status, fromStatus)))
+    .returning({ personId: drafts.personId });
+  if (!row) return undefined;
+  const meta = { personId: row.personId, ...(audit.meta as object | undefined) };
+  const auditRow = db.insert(auditLog).values({ ...audit, entityType: "draft", entityId: draftId, meta });
+  if (personStatus) {
+    await db.batch([auditRow, db.update(people).set({ status: personStatus }).where(eq(people.id, row.personId))]);
+  } else {
+    await auditRow;
+  }
+  return row;
+}
+
+export function saveDraftEdit(draftId: string, text: string, actor: string) {
+  return updateDraft(draftId, ["pending"], { editedText: text }, { actor, action: "draft.edit", meta: { length: text.length } });
+}
+
+export function approveDraft(draftId: string, actor: string) {
+  return updateDraft(
+    draftId,
+    ["pending"],
+    { status: "approved", reviewer: actor, reviewedAt: new Date() },
+    { actor, action: "draft.approve" },
+    "reviewing",
+  );
+}
+
+/** "Back to editing": an approved draft goes back to pending. */
+export function unapproveDraft(draftId: string, actor: string) {
+  return updateDraft(draftId, ["approved"], { status: "pending", reviewer: null, reviewedAt: null }, { actor, action: "draft.unapprove" });
+}
+
+/** "Copy and open post" was used. The reviewer posts it themselves; the app sends nothing. */
+export function markDraftCopied(draftId: string, actor: string) {
+  return updateDraft(draftId, ["approved", "actioned"], { status: "actioned" }, { actor, action: "draft.copy" }, "contacted");
+}
+
+/** Reject: the person is dismissed, which deletes them with their posts, signals and drafts. */
+export async function dismissPerson(personId: string, reason: string, actor: string): Promise<boolean> {
+  const db = getDb();
+  const deleted = await db.delete(people).where(eq(people.id, personId)).returning({ id: people.id });
+  if (deleted.length === 0) return false;
+  await db.insert(auditLog).values({
+    actor,
+    action: "person.dismiss",
+    entityType: "person",
+    entityId: personId,
+    meta: reason ? { reason } : null,
+  });
+  return true;
+}
+
+/**
+ * Turn "do not contact" on or off. The choice is kept in `do_not_contact` (platform + author id),
+ * which outlives the person row, so a new post cannot bring them back as a lead.
+ */
+export async function setDoNotContact(personId: string, on: boolean, actor: string): Promise<boolean> {
+  const db = getDb();
+  const [person] = await db
+    .select({ platform: people.platform, externalId: people.externalId })
+    .from(people)
+    .where(eq(people.id, personId));
+  if (!person) return false;
+  const key = and(eq(doNotContact.platform, person.platform), eq(doNotContact.externalId, person.externalId));
+  await db.batch([
+    db.update(people).set({ doNotContact: on }).where(eq(people.id, personId)),
+    on
+      ? db.insert(doNotContact).values({ ...person, actor }).onConflictDoNothing()
+      : db.delete(doNotContact).where(key),
+    db.insert(auditLog).values({
+      actor,
+      action: on ? "person.do_not_contact" : "person.contact_allowed",
+      entityType: "person",
+      entityId: personId,
+    }),
+  ]);
+  return true;
+}
+
+/** Which of these authors are marked do not contact? Returns "platform:authorId" keys. */
+export async function findBlockedAuthorKeys(posts: NormalizedPost[]): Promise<Set<string>> {
+  const blocked = new Set<string>();
+  const idsByPlatform = new Map<Platform, string[]>();
+  for (const post of posts) {
+    idsByPlatform.set(post.platform, [...(idsByPlatform.get(post.platform) ?? []), post.author.externalId]);
+  }
+  const db = getDb();
+  for (const [platform, ids] of idsByPlatform) {
+    const rows = await db
+      .select({ externalId: doNotContact.externalId })
+      .from(doNotContact)
+      .where(and(eq(doNotContact.platform, platform), inArray(doNotContact.externalId, [...new Set(ids)])));
+    for (const row of rows) blocked.add(`${platform}:${row.externalId}`);
+  }
+  return blocked;
+}
+
+export type AuditRow = typeof auditLog.$inferSelect;
+
+export async function listAudit(limit = 200): Promise<AuditRow[]> {
+  return getDb().select().from(auditLog).orderBy(desc(auditLog.at)).limit(limit);
 }
 
 export interface DeleteResult {

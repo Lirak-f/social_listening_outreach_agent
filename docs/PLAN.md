@@ -38,8 +38,8 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Search page: keywords, source filters, "Fetch fresh", ranked lead list read from the database (D34)
 - [x] Lead detail: signals, highlighted evidence, links to original posts, score breakdown
 - [x] Draft generation (tone rules, sensitive handling, English only for now, D26): "Write draft" button, rules checked in code (D35)
-- [ ] Edit, approve, reject, "copy and open post", do-not-contact
-- [ ] Audit log
+- [x] Edit, approve, reject, "copy and open post", do-not-contact (kept in its own table, skipped by ingest, D36)
+- [x] Audit log (every review action, `/audit` page)
 - [ ] Manual import page
 - [x] Retention job: `/api/cron/retention`, daily Vercel Cron at 03:00 UTC (D28)
 - [ ] Daily collector cron route: a few phrase-bank phrases per day, inside the Groq budget (D27, D30)

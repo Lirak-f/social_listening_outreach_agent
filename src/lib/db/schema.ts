@@ -149,3 +149,18 @@ export const processed = pgTable(
   },
   (t) => [primaryKey({ columns: [t.platform, t.externalId] })],
 );
+
+// Authors a reviewer marked "do not contact". Platform + author id only, no content.
+// Kept apart from `people` on purpose: people rows are deleted on dismiss and by the 30-day
+// retention job, but this choice must last, so the retention job leaves this table alone.
+// ingest() skips posts by these authors before any LLM call.
+export const doNotContact = pgTable(
+  "do_not_contact",
+  {
+    platform: platformEnum("platform").notNull(),
+    externalId: text("external_id").notNull(), // the author's id on that platform
+    actor: text("actor").notNull(), // the reviewer who set it
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.platform, t.externalId] })],
+);

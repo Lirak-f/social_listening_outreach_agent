@@ -3,7 +3,8 @@ import { draftSystemPrompt } from "@/config/prompts/draft";
 import { toneConfig } from "@/config/tone";
 import { buildLeads, type LeadRow } from "@/lib/leads";
 import type { LlmMessage } from "@/lib/llm/client";
-import { checkDraft, generateDraft, signOff, type DraftDeps } from "@/lib/pipeline/draft";
+import { checkDraft, namesCompany, signOff } from "@/lib/draft-rules";
+import { generateDraft, type DraftDeps } from "@/lib/pipeline/draft";
 
 const NOW = new Date();
 
@@ -64,6 +65,13 @@ describe("checkDraft", () => {
 
   it("matches whole words only", () => {
     expect(checkDraft("A quotable moment, truly", 300)).toEqual([]);
+  });
+});
+
+describe("namesCompany", () => {
+  it("accepts an edit that keeps the sign-off and rejects one that drops it", () => {
+    expect(namesCompany("Congrats!\n— Arta from amanet")).toBe(true);
+    expect(namesCompany("Congrats!")).toBe(false);
   });
 });
 

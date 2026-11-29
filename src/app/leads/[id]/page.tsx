@@ -5,10 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { scoringConfig } from "@/config/scoring";
+import { toneConfig } from "@/config/tone";
 import { listDrafts, listLeadRows, type DraftRow } from "@/lib/db/queries";
 import { buildLeads, type Lead } from "@/lib/leads";
 import { AppHeader } from "../../app-header";
 import { Badge, BreakdownFormula, Highlighted, formatDate } from "../../lead-ui";
+import { DraftEditor, PersonControls } from "./review-controls";
 import { WriteDraftButton } from "./write-draft-button";
 
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
@@ -118,29 +120,42 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
 }
 
 function DraftSection({ lead, draft }: { lead: Lead; draft: DraftRow | undefined }) {
+  // The post the draft replies to. If its signal is gone, fall back to the newest post.
+  const target = lead.posts.find((p) => p.signals.some((s) => s.id === draft?.signalId)) ?? lead.posts[0];
   return (
     <section className="mt-8">
       <h2 className="text-lg font-semibold">Draft</h2>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        A suggested first reply to the post with the strongest signal. Nothing is sent: a person reviews,
-        edits and posts it themselves.
+        A suggested first reply to the post with the strongest signal. Nothing is sent: approve it, then
+        &ldquo;Copy and open post&rdquo; copies the text and opens the post, and you reply there yourself.
       </p>
+      {lead.sensitive && (
+        <p className="mt-2">
+          <Badge kind="sensitive">sensitive: support only, no product mention</Badge>
+        </p>
+      )}
       {lead.doNotContact ? (
-        <p className="mt-3 text-sm">This person is marked do not contact, so no draft is written.</p>
+        <p className="mt-3 text-sm">This person is marked do not contact, so drafts are hidden.</p>
       ) : draft ? (
-        <div className="mt-3 rounded-md border border-zinc-300 p-3 dark:border-zinc-700">
-          <p className="whitespace-pre-wrap break-words text-sm">{draft.editedText ?? draft.text}</p>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-500">
-            <Badge kind="neutral">{draft.status}</Badge>
-            <span>{draft.channel}</span>
-            <span>written {formatDate(draft.createdAt)}</span>
-            <span>{(draft.editedText ?? draft.text).length} characters</span>
-            {lead.sensitive && <Badge kind="sensitive">sensitive: support only, no product mention</Badge>}
-          </div>
-        </div>
+        <DraftEditor
+          // Remount when the stored text changes, so the edit box starts from it.
+          key={`${draft.id}:${draft.editedText ?? draft.text}`}
+          draft={{
+            id: draft.id,
+            status: draft.status,
+            text: draft.editedText ?? draft.text,
+            reviewer: draft.reviewer,
+            reviewedAt: draft.reviewedAt ? formatDate(draft.reviewedAt) : null,
+          }}
+          postUrl={target.url}
+          maxLength={toneConfig.maxLength[lead.platform]}
+        />
       ) : (
         <WriteDraftButton personId={lead.id} />
       )}
+
+      <h2 className="mt-8 text-lg font-semibold">This person</h2>
+      <PersonControls personId={lead.id} doNotContact={lead.doNotContact} />
     </section>
   );
 }

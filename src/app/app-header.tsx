@@ -16,6 +16,9 @@ export async function AppHeader() {
           <Link href="/" className="underline">
             Leads
           </Link>
+          <Link href="/audit" className="underline">
+            Audit log
+          </Link>
         </nav>
       </div>
       {session && (
