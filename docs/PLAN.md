@@ -16,7 +16,8 @@ Build in this order. Each phase ends with a working, deployed app.
 ## Phase 2: Signal engine
 - [ ] `src/config/signals.ts` from `SIGNAL_TAXONOMY.md`, plus `scoring.ts`
 - [ ] Pre-filter (rules). Bluesky's `bot` author label is in the fixtures and is a cheap signal
-- [ ] LLM client + extraction prompt + zod schema + evidence check
+- [ ] LLM client: Groq primary, Gemini fallback on 429, plain `fetch`, settings in `src/config/llm.ts` (D21)
+- [ ] Extraction prompt + zod schema + evidence check
 - [ ] Scoring + person aggregation (unit tests)
 - [ ] YouTube adapter (search videos, read comments) + pseudonymized fixtures
 - [ ] Mastodon adapter (hashtags) + pseudonymized fixtures

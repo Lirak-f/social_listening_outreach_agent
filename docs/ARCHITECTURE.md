@@ -91,6 +91,8 @@ export interface SignalTypeConfig {
 
 ## 5. Signal extraction (LLM)
 
+**Provider (D21):** `src/lib/llm/client.ts` exposes one function, `completeJson(prompt, schema)`. It calls the provider set in `LLM_PROVIDER` (Groq by default) and, on a 429 or a failure, the one in `LLM_FALLBACK_PROVIDER` (Gemini by default). Each provider is a small file (`groq.ts`, `gemini.ts`) using plain `fetch`. Batch size, retries and backoff live in `src/config/llm.ts`. Groq's free tier allows only a few thousand tokens per minute, so keep batches small and wait on 429 before falling back. Before relying on `json_schema` structured output, check the provider docs that the chosen model supports it; otherwise use JSON mode and let zod do the validation.
+
 One call per batch of about 10 posts. Prompt lives in `src/config/prompts/extract.ts`. Output validated with zod. Invalid output: retry once, then skip the batch and log it.
 
 ```ts
@@ -200,11 +202,11 @@ src/
   lib/
     sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, manual.ts, index.ts
     pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts
-    llm/       client.ts
+    llm/       client.ts, groq.ts, gemini.ts
     db/        schema.ts, client.ts, queries.ts
     auth.ts
   config/
-    signals.ts, scoring.ts, sources.ts, tone.ts
+    signals.ts, scoring.ts, sources.ts, tone.ts, llm.ts
     prompts/extract.ts, prompts/draft.ts
 fixtures/      recorded API responses per platform
 eval/          labeled-posts.json, run-eval.ts

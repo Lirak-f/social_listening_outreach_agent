@@ -38,7 +38,7 @@ Architecture: `docs/ARCHITECTURE.md`. Decisions and their reasons: `docs/DECISIO
 | App        | Next.js (App Router) + TypeScript (strict)                                                                |
 | UI         | Tailwind CSS, shadcn/ui where it saves time                                                               |
 | Database   | Postgres on Neon, Drizzle ORM and migrations                                                              |
-| AI         | Anthropic API behind a small provider interface in `src/lib/llm/`. Every LLM output is validated with zod |
+| AI         | Groq free tier (OpenAI-compatible API), Gemini free tier as fallback on rate limits, behind a small provider interface in `src/lib/llm/` using plain `fetch` (no SDK). Every LLM output is validated with zod (D21) |
 | Tests      | Vitest (scoring, pre-filter, normalization, adapters with fixtures)                                       |
 | Hosting    | Vercel                                                                                                    |
 | Scheduling | Vercel Cron, once per day (Hobby plan minimum), plus a "Fetch fresh" button                               |
@@ -88,7 +88,7 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 - Current phase: **Phase 1 done. Next: Phase 2, signal engine.** See `docs/PLAN.md`.
 - Production: https://social-listening-outreach-agent.vercel.app (Vercel project `lirakfs-projects/social-listening-outreach-agent`, connected to GitHub `main`, so a push deploys). Production has its own APP_PASSWORD, SESSION_SECRET and CRON_SECRET and shares the one Neon database with local dev.
 - Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, `ingest()` fetch + dedupe from the "Fetch fresh" form, Drizzle schema migrated to Neon (Postgres 18), dedupe against the database checked live, 35 unit tests.
-- Next: Phase 2. Production still needs ANTHROPIC_API_KEY, a Bluesky app password and YOUTUBE_API_KEY once those features exist (`vercel env add NAME production --sensitive`).
+- Next: Phase 2. Production still needs GROQ_API_KEY (and GEMINI_API_KEY for the fallback), a Bluesky app password and YOUTUBE_API_KEY once those features exist (`vercel env add NAME production --sensitive`).
 - Known: nothing is stored yet, so "seen before" stays 0 until Phase 2 persists posts. Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19). Dev and production share one database (D20).
 - Next.js 16: middleware is now `proxy.ts`. Cache Components is off (D17). Read `node_modules/next/dist/docs/` before using unfamiliar APIs (see `AGENTS.md`).
 

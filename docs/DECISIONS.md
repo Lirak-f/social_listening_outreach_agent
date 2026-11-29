@@ -94,3 +94,11 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Why:** only one database exists, and nothing is stored before Phase 2, so there is no data to mix up yet.
 - **Risk:** from Phase 2, local test runs will write real leads into the production tables.
 - **Next step:** create a Neon branch for production before real collection starts (Phase 4 at the latest).
+
+### D21. Free AI providers: Groq first, Gemini as fallback
+- **Decision:** signal extraction and drafts use Groq's free tier through its OpenAI-compatible API. When Groq returns a rate-limit error (429) or fails, the client falls back to Gemini's free tier. Both are called with plain `fetch` behind `src/lib/llm/`, so the provider is one env var (`LLM_PROVIDER`).
+- **Why:** both free tiers need no card and cover this volume, since the pre-filter drops most posts before any LLM call and drafts are only generated when a lead is opened. Free tiers return a 429 instead of billing when a limit is hit.
+- **Why Groq first:** the posts are personal (babies, grief, divorce). Groq is reported not to train on API data. On Gemini's free tier, Google may use prompts to improve its products, human reviewers may read them, and its terms ask users not to submit personal data. The EEA, Switzerland and UK exception does not cover Kosovo.
+- **Risk:** Groq's free limits are small (around 30 requests and 8,000 tokens per minute on the larger models), so extraction batches must stay small. Exact limits are per account and shown in each console.
+- **Considered:** Anthropic (paid), GitHub Models (retired in July 2026). For real use with personal data, a paid tier with no training on inputs is the right choice, and the provider interface makes the switch one env var.
+
