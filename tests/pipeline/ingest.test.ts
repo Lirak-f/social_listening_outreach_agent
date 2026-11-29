@@ -237,6 +237,14 @@ describe("ingest", () => {
     expect(result.notAnalyzed).toBe(10);
   });
 
+  it("can analyze fewer posts than maxPostsPerRun, but never more", async () => {
+    const many = Array.from({ length: llmConfig.maxPostsPerRun + 5 }, (_, i) => post(String(i), `did:plc:${i}`));
+    const small = await ingest(["keys"], ["bluesky"], { maxPostsToAnalyze: 3 }, deps({ keys: many }));
+    expect(small.analyzed).toBe(3);
+    const big = await ingest(["keys"], ["bluesky"], { maxPostsToAnalyze: 1000 }, deps({ keys: many }));
+    expect(big.analyzed).toBe(llmConfig.maxPostsPerRun);
+  });
+
   it("reports posts whose LLM batch failed", async () => {
     const extract = async (posts: NormalizedPost[]): Promise<ExtractionResult> => ({
       analyzed: [],

@@ -31,7 +31,7 @@ ingest(queries, sources, options)
 
 In code, aggregation runs before persist, since the person grouping decides what is stored (`src/lib/pipeline/persist.ts`). Neon's HTTP driver has no interactive transactions, so people are upserted first, then posts, signals and `processed` rows go in one `db.batch()` (one transaction, post ids made in code), and finally each touched person's score is recomputed (`savePersistPlan` in `src/lib/db/queries.ts`).
 
-- **Daily collector:** Vercel Cron calls `/api/cron/collect` (protected by `CRON_SECRET`). It runs `ingest()` with the taxonomy phrase bank.
+- **Daily collector:** Vercel Cron calls `/api/cron/collect` at 06:00 UTC (protected by `CRON_SECRET`). It searches two event types a day in rotation and runs `ingest()` once per source: phrase-bank phrases on Bluesky, hashtags on Mastodon, at most 48 posts to the LLM in total (`src/lib/pipeline/collect.ts`, `src/config/collector.ts`, D37).
 - **Fetch fresh:** the search page calls `/api/ingest` with the user's own keywords and then shows results from the database.
 - **Search** itself only reads the database (filter by event type, source, below threshold), so it is instant. Scores are computed on read with today's recency (`buildLeads` in `src/lib/leads.ts`, D34).
 
@@ -214,14 +214,14 @@ src/
     api/cron/retention/route.ts
   lib/
     sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, manual.ts, index.ts
-    pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts
+    pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts, collect.ts
     llm/       client.ts, chat.ts
     db/        schema.ts, client.ts, queries.ts
     leads.ts   group stored signals into scored leads for the UI
     draft-rules.ts  sign-off and draft checks, shared by server and browser
     auth.ts
   config/
-    signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts
+    signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts, collector.ts
     prompts/extract.ts, prompts/draft.ts
 fixtures/      recorded API responses per platform
 eval/          labeled-posts.json, run-eval.ts

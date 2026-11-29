@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // Files read at runtime are only deployed if listed here.
   outputFileTracingIncludes: {
     "/api/ingest": ["./fixtures/**/*.json"],
-    "/api/cron/collect": ["./fixtures/**/*.json"], // the daily collector (not built yet)
+    "/api/cron/collect": ["./fixtures/**/*.json"], // the daily collector
   },
   turbopack: {
     rules: {

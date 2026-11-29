@@ -24,6 +24,7 @@ export interface IngestOptions {
   since?: Date;
   phraseBankTypes?: SignalTypeId[]; // also search these event types' phrase bank (the collector)
   maxQueries?: number; // default sourcesConfig.maxQueriesPerRun
+  maxPostsToAnalyze?: number; // default llmConfig.maxPostsPerRun; the collector splits it per source
 }
 
 export interface SourceFailure {
@@ -45,7 +46,7 @@ export interface IngestResult {
   doNotContact: number; // of those, posts by authors marked "do not contact": skipped, no LLM call
   prefilterDropped: Partial<Record<DropReason, number>>;
   analyzed: number; // posts the LLM answered for
-  notAnalyzed: number; // over the per-run cap (llmConfig.maxPostsPerRun), left for a later run
+  notAnalyzed: number; // over the per-run cap (llmConfig.maxPostsPerRun or maxPostsToAnalyze), left for a later run
   llmFailed: number; // their batch failed; tried again on a later run
   droppedSignals: ExtractionResult["droppedSignals"];
   people: PersonSummary[]; // everyone with at least one signal in this run, highest score first
@@ -144,7 +145,7 @@ export async function ingest(
 
   // Step 5: signal extraction, capped so one run stays inside the LLM's free tier and
   // Vercel's time limit.
-  const toAnalyze = kept.slice(0, llmConfig.maxPostsPerRun);
+  const toAnalyze = kept.slice(0, Math.min(options.maxPostsToAnalyze ?? Infinity, llmConfig.maxPostsPerRun));
   const extraction = await deps.extractSignals(toAnalyze);
 
   // Step 7 before 6: group signals per person and score them, so we know what to store.

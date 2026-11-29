@@ -41,7 +41,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Audit log (every review action, `/audit` page)
 - [ ] Manual import page
 - [x] Retention job: `/api/cron/retention`, daily Vercel Cron at 03:00 UTC (D28)
-- [ ] Daily collector cron route: a few phrase-bank phrases per day, inside the Groq budget (D27, D30)
+- [x] Daily collector cron route: two event types a day, one run per source, at most 48 posts to the LLM (D27, D30, D37)
 - [ ] `npm run eval`: add the keyword baseline and precision@20
 
 ## Phase 4: Polish
