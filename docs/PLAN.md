@@ -27,18 +27,19 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Run extraction on the recorded fixtures with a real Groq key and tune the prompt (D24)
 - [x] Try Groq strict `json_schema` mode: built behind `jsonSchema` in `src/config/llm.ts`, off on the free tier (D33)
 - [x] `ingest()` persists posts with signals and writes `processed` rows for the rest (into the shared database for now, D20)
-- [x] Labeled eval set (81 posts in `eval/labeled-posts.json`, 40 synthetic, including hard negatives) and `npm run eval` (precision, recall, per type, `EVAL_RUNS=3` for variance)
+- [x] Labeled eval set (71 posts in `eval/labeled-posts.json` after D26, including hard negatives) and `npm run eval` (precision, recall, per type, `EVAL_RUNS=3` for variance)
 - [ ] Review the eval labels
 
 ## Phase 3: Review experience
+- [ ] Replace production GROQ_API_KEY with the new key from `.env.local` (asked, not done)
 - [ ] Search page: keywords, source filters, "Fetch fresh", ranked lead list
 - [ ] Lead detail: signals, highlighted evidence, links to original posts, score breakdown
-- [ ] Draft generation (tone rules, sensitive handling, language follows the post)
+- [ ] Draft generation (tone rules, sensitive handling, English only for now, D26)
 - [ ] Edit, approve, reject, "copy and open post", do-not-contact
 - [ ] Audit log
 - [ ] Manual import page
 - [x] Retention job: `/api/cron/retention`, daily Vercel Cron at 03:00 UTC (D28)
-- [ ] Daily collector cron route
+- [ ] Daily collector cron route: a few phrase-bank phrases per day, inside the Groq budget (D27, D30)
 - [ ] `npm run eval`: add the keyword baseline and precision@20
 
 ## Phase 4: Polish
