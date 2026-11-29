@@ -34,7 +34,6 @@ Build in this order. Each phase ends with a working, deployed app.
 
 ## Phase 3: Review experience
 
-- [ ] Replace production GROQ_API_KEY with the new key from `.env.local` (asked, not done)
 - [x] Search page: keywords, source filters, "Fetch fresh", ranked lead list read from the database (D34)
 - [x] Lead detail: signals, highlighted evidence, links to original posts, score breakdown
 - [x] Draft generation (tone rules, sensitive handling, English only for now, D26): "Write draft" button, rules checked in code (D35)
