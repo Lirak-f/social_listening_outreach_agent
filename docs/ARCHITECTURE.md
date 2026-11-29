@@ -17,7 +17,8 @@ This is the target design. Build it incrementally (see `PLAN.md`) and update thi
 
 ```
 ingest(queries, sources, options)
-  1. expandQueries      user keywords + phrase bank (+ optional LLM expansion) -> list of search queries
+  1. expandQueries      user keywords + phrase bank (+ optional LLM expansion) -> list of search queries;
+                        multi-word phrases are quoted (D30)
   2. fetch              each SourceAdapter.search(query) -> NormalizedPost[]
   3. dedupe             skip (platform, externalId) already processed
   4. prefilter          cheap rules drop obvious noise before any LLM call

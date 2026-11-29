@@ -133,6 +133,11 @@ describe("ingest", () => {
     ]);
   });
 
+  it("searches a multi-word keyword as an exact phrase (D18)", async () => {
+    await ingest(["got the keys"], ["bluesky"], {}, deps({}));
+    expect(liveSearches).toEqual(['"got the keys"']);
+  });
+
   it("falls back to recorded data when the live search fails, and flags it", async () => {
     const result = await ingest(
       ["keys"],

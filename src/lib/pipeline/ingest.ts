@@ -5,19 +5,25 @@
 // Only posts with a signal about the author are stored (D12). See ./persist.ts.
 
 import { llmConfig } from "@/config/llm";
+import type { SignalTypeId } from "@/config/signals";
 import { sourcesConfig } from "@/config/sources";
 import { findSeenKeys, savePersistPlan, type SaveResult } from "@/lib/db/queries";
 import { getAdapter, isSourceAvailable } from "@/lib/sources";
 import { findFixture, type Fixture } from "@/lib/sources/fixtures";
 import { SourceError, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
 import { aggregatePeople, type PersonSummary } from "./aggregate";
+import { expandQueries } from "./expand";
 import { extractSignals, type ExtractionResult } from "./extract";
 import { planPersist, type PersistPlan } from "./persist";
 import { prefilter, type DropReason } from "./prefilter";
 
+export { cleanQueries } from "./expand";
+
 export interface IngestOptions {
   limit?: number; // posts per source per query
   since?: Date;
+  phraseBankTypes?: SignalTypeId[]; // also search these event types' phrase bank (the collector)
+  maxQueries?: number; // default sourcesConfig.maxQueriesPerRun
 }
 
 export interface SourceFailure {
@@ -76,7 +82,8 @@ export async function ingest(
   options: IngestOptions = {},
   deps: IngestDeps = defaultDeps,
 ): Promise<IngestResult> {
-  const queries = cleanQueries(rawQueries);
+  // Step 1: keywords (+ phrase bank) to search queries, phrases in quotes (D18).
+  const queries = expandQueries(rawQueries, { phraseBankTypes: options.phraseBankTypes, maxQueries: options.maxQueries });
   const limit = options.limit ?? sourcesConfig.perQueryLimit;
   const errors: SourceFailure[] = [];
   const fetched: NormalizedPost[] = [];
@@ -186,15 +193,6 @@ function loadRecorded(adapter: SourceAdapter, query: string, limit: number, deps
   }
 }
 
-/** Trim, drop empty and repeated keywords (ignoring case), and cap how many run at once. */
-export function cleanQueries(rawQueries: string[]): string[] {
-  const byLowercase = new Map<string, string>();
-  for (const raw of rawQueries) {
-    const query = raw.trim().replace(/\s+/g, " ");
-    if (query && !byLowercase.has(query.toLowerCase())) byLowercase.set(query.toLowerCase(), query);
-  }
-  return [...byLowercase.values()].slice(0, sourcesConfig.maxQueriesPerRun);
-}
 
 /** Keep the first copy of each post. Two queries often return the same post. */
 export function dedupeBatch(posts: NormalizedPost[]): NormalizedPost[] {

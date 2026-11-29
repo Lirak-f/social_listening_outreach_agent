@@ -156,3 +156,9 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Recorded posts are stored like live ones, with `from_fixture = true`.** Once handled they count as seen, so repeated fallbacks do not spend the LLM budget again, and the review queue can show the badge. They are deleted after 30 days like everything else.
 - **Trade-off:** fixtures are pseudonymized (D18), so recorded leads have made-up handles and their links do not open the real post. The banner says so. A recorded lead cannot be contacted; it shows what the engine finds.
 - **Deploy:** files read at runtime are only deployed if listed, so `next.config.ts` adds `fixtures/**/*.json` to `outputFileTracingIncludes` for `/api/ingest` and the future `/api/cron/collect` (checked in the build's trace files).
+
+### D30. Multi-word keywords are searched as exact phrases
+- **Decision:** `expandQueries()` puts quotes around every multi-word phrase: phrase-bank phrases and the user's own keywords. Single words, hashtags, and keywords that already use quotes or search operators (`-word`, `from:`, `#`, `@`, `OR`, `AND`) are sent as written.
+- **Why:** Bluesky matches the separate words of an unquoted phrase. Checked again on 2026-11-29: of 50 results for `got the keys`, 7 contained the phrase; for `"got the keys"`, 46 did. Loose matches cost LLM budget (D27) and find nothing.
+- **Trade-off:** a user who wants two words anywhere in a post must write them as separate keywords or use an operator. The form's help text says phrases are searched exactly.
+- **Also:** `ingest()` takes `phraseBankTypes` (and `maxQueries`) so the daily collector can search the taxonomy's phrases. The phrase bank has more than 30 phrases, far more than one day's LLM budget covers, so the collector must pick a few per day.

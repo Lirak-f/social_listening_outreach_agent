@@ -62,7 +62,7 @@ export function FetchFresh() {
     <section className="mt-8">
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <label htmlFor="keywords" className="text-sm font-medium">
-          Keywords or hashtags (comma-separated, quotes for exact phrases)
+          Keywords or hashtags, comma-separated. Phrases like got the keys are searched as exact phrases.
         </label>
         <textarea
           id="keywords"
