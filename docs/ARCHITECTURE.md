@@ -1,6 +1,6 @@
 # Architecture
 
-This is the target design. Build it incrementally (see `PLAN.md`) and update this file when the design changes.
+How the app is built, as it is now. Update this file when the design changes. The reasons behind each choice are in `DECISIONS.md` (D1, D2, ...).
 
 ## 1. Concepts
 
@@ -68,7 +68,7 @@ export interface SourceAdapter {
 
 | Adapter | Endpoint | Auth | Notes |
 |---|---|---|---|
-| `bluesky.ts` | `app.bsky.feed.searchPosts` | App password -> `com.atproto.server.createSession` -> bearer token | `q`, `limit` up to 100, `sort=latest`, `cursor`. Verify at build time whether the public AppView still works without auth (sources conflict), but plan for auth |
+| `bluesky.ts` | `app.bsky.feed.searchPosts` | App password -> `com.atproto.server.createSession` -> bearer token; anonymous `api.bsky.app` when no password is set | `q`, `limit` up to 100, `sort=latest`. Anonymous search returns the first page only and is undocumented, so production sets an app password (D18) |
 | `youtube.ts` | `search.list` (type=video) then `commentThreads.list` | API key | `search.list` costs 100 units (about 100 searches a day), `commentThreads.list` 1. 5 videos per query, newest comments first, only comments from the last 30 days. Video ids cached in memory for 6 hours. A used-up quota is reported as a rate limit (D31) |
 | `mastodon.ts` | `GET /api/v1/timelines/tag/:hashtag` | None | Hashtags only: a query becomes up to 3 hashtags (`hashtags.ts`: a phrase-bank phrase gives its event type's hashtags). Each tag is read on each instance in `MASTODON_INSTANCES`, merged by the post's global `uri`. HTML stripped, content warning kept. Authors with `noindex` or `indexable: false` are skipped, and posts older than 30 days (D32) |
 
@@ -168,7 +168,7 @@ Lead list (ranked) -> Lead detail (signals + evidence + post links) -> Draft
 ```
 
 - Nothing is posted by the app. Approval only unlocks the copy and open action.
-- Every generate, approve, edit, reject and copy is written to `audit_log` with the reviewer name; `/audit` lists it.
+- Every generate, approve, edit, reject and copy is written to `audit_log` with the reviewer name; `/audit` lists it. Each cron run adds a row with its counts (actor `cron`, D40).
 - A "do not contact" toggle per person, kept in `do_not_contact` so it outlives the person row; `ingest()` skips those authors before any LLM call (D36).
 - Statuses: draft `pending -> approved -> actioned` ("Back to editing" returns an approved draft to pending); person `new -> reviewing` (approved) `-> contacted` (copied).
 
@@ -188,23 +188,30 @@ drafts     id, personId, signalId, channel(reply|message), text, editedText,
 audit_log  id, actor, action, entityType, entityId, meta(jsonb), at
 processed  platform, externalId, processedAt     // dedupe for posts with NO signal; stores no content
 do_not_contact  platform, externalId, actor, createdAt   // author ids only; never deleted by retention (D36)
+login_attempts  id, ipKey, at            // HMAC of the client IP, rows older than 15 minutes deleted on each attempt (D41)
 ```
+
+`searches` and `posts.searchId` are in the schema but not written yet: "Fetch fresh" runs are not saved as searches.
 
 **Retention job** (its own daily cron, `/api/cron/retention`, D28): delete posts, signals and drafts stored more than 30 days ago, and people with no remaining signals, in one `db.batch()` transaction. Dismissed people are deleted at once by the reject action, so there is no `dismissed` status. `processed` rows older than 30 days are deleted too. `do_not_contact` and `audit_log` are kept.
 
 ## 10. Auth
 
-- One shared password in `APP_PASSWORD`. A login page sets a signed, httpOnly cookie. Next.js middleware protects every route except `/login` and the cron route.
+- One shared password in `APP_PASSWORD`. A login page sets a signed, httpOnly cookie (HMAC with `SESSION_SECRET`, 7 days). `src/proxy.ts` (Next.js 16's name for middleware) protects every route except `/login` and `/api/cron/*`. Pages redirect to the login, API routes answer 401, and every Server Action checks the session again.
 - The login form also asks for the reviewer's name, which is stored in the cookie and written to the audit log.
+- Rate limit (D41): more than 10 attempts from one IP in 15 minutes are refused without checking the password. Settings in `src/config/login.ts`.
+- Cron routes skip the login and check `Authorization: Bearer <CRON_SECRET>` instead (D28).
 
-## 11. Suggested folder layout
+## 11. Folder layout
 
 ```
 src/
   app/
-    (auth)/login/
-    page.tsx                 search + lead list
-    leads/[id]/page.tsx      lead detail + draft review (actions.ts, review-controls.tsx)
+    (auth)/login/            login page, form and Server Actions (login, logout)
+    page.tsx                 search + lead list (fetch-fresh.tsx is the "Fetch fresh" form)
+    loading.tsx, error.tsx   loading and error states for every page
+    app-header.tsx           header with navigation and log out
+    leads/[id]/page.tsx      lead detail + draft review (actions.ts, review-controls.tsx, not-found.tsx)
     audit/page.tsx           audit log
     lead-ui.tsx              highlighting, badges, score formula (shared)
     api/ingest/route.ts      "Fetch fresh"
@@ -217,18 +224,22 @@ src/
     db/        schema.ts, client.ts, queries.ts
     leads.ts   group stored signals into scored leads for the UI
     draft-rules.ts  sign-off and draft checks, shared by server and browser
-    auth.ts
+    auth.ts    session tokens, password and cron checks, login rate-limit key (no Next.js imports)
+    session.ts the session cookie, for Server Components and actions
+  proxy.ts     the login gate in front of every request
   config/
-    signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts, collector.ts
+    signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts, collector.ts, login.ts
     prompts/extract.ts, prompts/draft.ts
 fixtures/      recorded API responses per platform
-eval/          labeled-posts.json, run-eval.ts
+eval/          labeled-posts.json, metrics.ts, run-eval.eval.ts (own Vitest config)
+scripts/       record-*-fixtures.mts, pseudonymized recording per source
+drizzle/       SQL migrations 0000 to 0002
 tests/
 ```
 
 ## 12. Evaluation
 
-- `eval/labeled-posts.json`: 60 to 100 posts with expected signals, including hard negatives (a house bought in a video game, "my sister had a baby", housing market news, sarcasm, song lyrics, ads).
+- `eval/labeled-posts.json`: 71 posts with expected signals (D25, D26), including hard negatives (a house bought in a video game, "my sister had a baby", housing market news, sarcasm, song lyrics, ads).
 - `npm run eval` prints precision, recall, precision@20 and per-type hits for two modes: keyword-only baseline (`eval/metrics.ts`, no LLM) vs. the signal engine (D38).
 
 ## 13. Extension points (keep these easy)

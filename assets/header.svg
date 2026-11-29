@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="title desc">
+  <title id="title">Social Listening Outreach Agent</title>
+  <desc id="desc">Public posts such as "Finally got the keys today!" and "36 weeks and counting" are tagged with the life event they signal.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="300" fill="url(#bg)"/>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="118" font-size="54" font-weight="700" fill="#ffffff">Social Listening</text>
+    <text x="64" y="180" font-size="54" font-weight="700" fill="#ffffff">Outreach Agent</text>
+    <text x="64" y="226" font-size="21" fill="#cbd5e1">Finds life moments people share in public and suggests a human first message.</text>
+    <text x="64" y="258" font-size="17" fill="#7dd3fc">A person reviews every message. Nothing is sent automatically.</text>
+
+    <!-- Two example posts, each tagged with the life event it signals -->
+    <g transform="translate(860 46)">
+      <rect width="360" height="58" rx="14" fill="#1e293b" stroke="#334155"/>
+      <text x="22" y="37" font-size="19" fill="#e2e8f0">“Finally got the keys today!”</text>
+      <rect x="200" y="68" width="160" height="30" rx="15" fill="#14532d" stroke="#22c55e"/>
+      <text x="280" y="88" font-size="14" fill="#bbf7d0" text-anchor="middle">home purchase</text>
+    </g>
+    <g transform="translate(900 156)">
+      <rect width="320" height="58" rx="14" fill="#1e293b" stroke="#334155"/>
+      <text x="22" y="37" font-size="19" fill="#e2e8f0">“36 weeks and counting”</text>
+      <rect x="180" y="68" width="140" height="30" rx="15" fill="#3b0764" stroke="#a855f7"/>
+      <text x="250" y="88" font-size="14" fill="#e9d5ff" text-anchor="middle">new baby</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">How Social Listening Outreach Agent works</title>
+  <desc id="desc">The daily cron and the Fetch fresh button both run ingest: sources, normalize and dedupe, pre-filter, LLM signal extraction, then Postgres. Stored signals are scored per person, shown in a review queue, drafted by the LLM, reviewed by a person, and the reviewer copies the reply and posts it themselves.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="600" fill="#f8fafc"/>
+
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <!-- Row 1: what starts a run -->
+    <g>
+      <rect x="25" y="40" width="200" height="80" rx="10" fill="#e2e8f0" stroke="#64748b"/>
+      <text x="125" y="72" font-size="15" font-weight="700" fill="#0f172a">Vercel Cron</text>
+      <text x="125" y="96" font-size="12.5" fill="#475569">daily collector, 06:00 UTC</text>
+
+      <rect x="262" y="40" width="200" height="80" rx="10" fill="#e2e8f0" stroke="#64748b"/>
+      <text x="362" y="72" font-size="15" font-weight="700" fill="#0f172a">Fetch fresh</text>
+      <text x="362" y="96" font-size="12.5" fill="#475569">the reviewer's own keywords</text>
+
+      <rect x="975" y="40" width="200" height="80" rx="10" fill="#e2e8f0" stroke="#64748b"/>
+      <text x="1075" y="72" font-size="15" font-weight="700" fill="#0f172a">Vercel Cron</text>
+      <text x="1075" y="96" font-size="12.5" fill="#475569">retention, 03:00 UTC</text>
+    </g>
+    <line x1="125" y1="120" x2="125" y2="166" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="362" y1="120" x2="362" y2="166" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="1075" y1="120" x2="1075" y2="198" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Row 2: ingest() -->
+    <rect x="12" y="168" width="1176" height="160" rx="14" fill="none" stroke="#94a3b8" stroke-dasharray="6 5"/>
+    <text x="30" y="188" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#475569" text-anchor="start">ingest(queries, sources)</text>
+
+    <rect x="25" y="200" width="200" height="110" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="125" y="230" font-size="15" font-weight="700" fill="#0f172a">Sources</text>
+    <text x="125" y="253" font-size="12.5" fill="#334155">Bluesky search</text>
+    <text x="125" y="273" font-size="12.5" fill="#334155">YouTube comments</text>
+    <text x="125" y="293" font-size="12.5" fill="#334155">Mastodon hashtags</text>
+
+    <rect x="262" y="200" width="200" height="110" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="362" y="235" font-size="15" font-weight="700" fill="#0f172a">Normalize + dedupe</text>
+    <text x="362" y="262" font-size="12.5" fill="#334155">one post shape</text>
+    <text x="362" y="284" font-size="12.5" fill="#334155">skip posts seen before</text>
+
+    <rect x="500" y="200" width="200" height="110" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="600" y="235" font-size="15" font-weight="700" fill="#0f172a">Pre-filter</text>
+    <text x="600" y="262" font-size="12.5" fill="#334155">cheap rules: bots, ads,</text>
+    <text x="600" y="284" font-size="12.5" fill="#334155">news, language, length</text>
+
+    <rect x="738" y="200" width="200" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="838" y="235" font-size="15" font-weight="700" fill="#0f172a">Signal extraction</text>
+    <text x="838" y="262" font-size="12.5" fill="#334155">LLM: Groq, Gemini fallback</text>
+    <text x="838" y="284" font-size="12.5" fill="#334155">zod-checked, quoted evidence</text>
+
+    <rect x="975" y="200" width="200" height="110" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="1075" y="235" font-size="15" font-weight="700" fill="#0f172a">Neon Postgres</text>
+    <text x="1075" y="262" font-size="12.5" fill="#334155">posts with a signal only</text>
+    <text x="1075" y="284" font-size="12.5" fill="#334155">deleted after 30 days</text>
+
+    <line x1="225" y1="255" x2="260" y2="255" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="462" y1="255" x2="498" y2="255" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="700" y1="255" x2="736" y2="255" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="938" y1="255" x2="973" y2="255" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Row 3: review, right to left -->
+    <line x1="1075" y1="310" x2="1075" y2="398" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="975" y="400" width="200" height="110" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="1075" y="435" font-size="15" font-weight="700" fill="#0f172a">Score per person</text>
+    <text x="1075" y="462" font-size="12.5" fill="#334155">tier × weight × confidence</text>
+    <text x="1075" y="484" font-size="12.5" fill="#334155">× recency × subject</text>
+
+    <rect x="738" y="400" width="200" height="110" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="838" y="435" font-size="15" font-weight="700" fill="#0f172a">Review queue</text>
+    <text x="838" y="462" font-size="12.5" fill="#334155">ranked people,</text>
+    <text x="838" y="484" font-size="12.5" fill="#334155">evidence highlighted</text>
+
+    <rect x="500" y="400" width="200" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="600" y="435" font-size="15" font-weight="700" fill="#0f172a">Draft</text>
+    <text x="600" y="462" font-size="12.5" fill="#334155">LLM + tone rules in code</text>
+    <text x="600" y="484" font-size="12.5" fill="#334155">no pitch, gentle if sensitive</text>
+
+    <rect x="262" y="400" width="200" height="110" rx="10" fill="#fef3c7" stroke="#d97706"/>
+    <text x="362" y="435" font-size="15" font-weight="700" fill="#0f172a">Human review</text>
+    <text x="362" y="462" font-size="12.5" fill="#334155">approve · edit · reject</text>
+    <text x="362" y="484" font-size="12.5" fill="#334155">do not contact</text>
+
+    <rect x="25" y="400" width="200" height="110" rx="10" fill="#fef3c7" stroke="#d97706"/>
+    <text x="125" y="435" font-size="15" font-weight="700" fill="#0f172a">Copy and open post</text>
+    <text x="125" y="462" font-size="12.5" fill="#334155">the reviewer replies</text>
+    <text x="125" y="484" font-size="12.5" fill="#334155">the app sends nothing</text>
+
+    <line x1="975" y1="455" x2="940" y2="455" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="738" y1="455" x2="702" y2="455" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="500" y1="455" x2="464" y2="455" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="262" y1="455" x2="227" y2="455" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="600" y="560" font-size="13" fill="#475569">One Next.js app on Vercel. Every review action and every cron run is written to the audit log.</text>
+  </g>
+</svg>

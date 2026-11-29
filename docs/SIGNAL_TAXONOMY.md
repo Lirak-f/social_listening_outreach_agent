@@ -1,6 +1,6 @@
-# Signal taxonomy (draft)
+# Signal taxonomy
 
-Starting content for `src/config/signals.ts`. Weights are starting guesses, tune them with the eval set. **The app is English only for now (D26): the Albanian column is not used and is kept for when Albanian support returns.** The Albanian phrases are a first draft and need review for natural phrasing and common variants (with and without ë/ç, Gheg and Tosk forms).
+The readable version of `src/config/signals.ts`, which is the source of truth: change weights and phrases there and keep this table in step. Weights were tuned against the eval set (`npm run eval`). **The app is English only for now (D26): the Albanian column is not used and is kept for when Albanian support returns.** The Albanian phrases are a first draft and need review for natural phrasing and common variants (with and without ë/ç, Gheg and Tosk forms).
 
 ## Tiers
 

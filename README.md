@@ -1,42 +1,116 @@
+![Social Listening Outreach Agent](assets/header.svg)
+
 # Social Listening Outreach Agent
 
-A web app for a life insurance team. It finds people publicly sharing life moments that can change their need for life insurance (a new baby, buying a home, losing a parent, starting a business, and more). It explains why each person was flagged and suggests a thoughtful first reply. A person reviews every message. **Nothing is sent automatically:** an approved reply is copied to the clipboard, the original post opens, and the reviewer posts it there themselves.
+Almost nobody posts "I need life insurance". People post "finally got the keys today", "36 weeks and counting" or "first Christmas without my dad". These are the moments when a family's need for protection changes, and people share them in public every day. Keyword search is a poor way to find them. On our labeled test set of 71 posts, plain keyword matching flagged 27 posts that were not leads, so fewer than half of its hits were real (precision 0.43). It was fooled by other people's news, video games, housing headlines and ads.
 
-It uses only public data through official APIs: Bluesky search, YouTube comments and Mastodon hashtag timelines. There is no scraping.
+Social Listening Outreach Agent is a web app for a life insurance team. It reads public posts from Bluesky, YouTube comments and Mastodon, and a **signal engine** decides whether the *author* is going through a life moment, even when the keyword never appears. Signals add up per person, so several small hints from one author can make a strong lead. For each lead it shows the exact words that triggered it and suggests a warm first reply that responds to what the person said, with no sales pitch. A person reviews every message. **Nothing is sent automatically:** the reviewer copies the approved reply, the original post opens, and they post it themselves. On the same test set, the engine scored precision 1.00 and recall 0.96, and all of its top 20 leads were real.
 
-## How it works
+# Technologies
 
-Keywords are only seeds. The core is a **signal engine**: an LLM reads each post and decides whether its *author* is in a life moment, even when the keyword never appears ("finally got the keys today" is a home purchase). Signals are scored and added up per person, so several weak posts from one author can make a strong lead.
+Here is a diagram of how Social Listening Outreach Agent works. Two things start a run: a daily cron job and the **Fetch fresh** button. Both call the same `ingest()` function, so scheduled and on-demand searches behave the same way.
 
-```
-Seeds (your keywords + the taxonomy phrase bank)
-  -> Source adapters      Bluesky, YouTube comments, Mastodon hashtags
-  -> Normalize + dedupe   one post shape, unique on (platform, externalId)
-  -> Pre-filter           cheap rules: language, length, brand, news and bot patterns
-  -> Signal extraction    LLM, validated with zod: type, tier, subject, timing, evidence, confidence
-  -> Store only signals   posts with no signal are never stored
-  -> Person aggregation   signals merged per author
-  -> Scoring              tier x event weight x confidence x recency x subject
-  -> Review queue         ranked people, evidence highlighted
-  -> Draft                LLM, tone rules checked in code, gentle and product-free for sensitive posts
-  -> Human review         approve / edit / reject / do not contact, then copy and open the post
-```
+![Diagram: cron and Fetch fresh run ingest (sources, normalize, pre-filter, LLM extraction, Postgres); stored signals are scored per person, reviewed, drafted and approved by a person](assets/diagram.svg)
 
-Product rules built in:
+## Back-End
 
-- Only the author's own events count. "My sister had a baby" is not a lead.
-- Health conditions are excluded at extraction.
-- Grief, divorce and other difficult news get a "sensitive" badge and a supportive draft with no product mention.
-- First messages never pitch insurance and always say the sender works at Amanet.
-- Stored data is deleted after 30 days. Rejected people are deleted at once. "Do not contact" is remembered and stops that author from becoming a lead again.
-- English posts only for now.
-- If a source fails or is rate-limited, recorded fixtures are used and shown with a "recorded data" badge.
+### ▲ Next.js on Vercel
 
-On the eval set (71 labeled posts, `npm run eval`), the engine scored precision 1.00, recall 0.96 and precision@20 1.00. Keywords alone scored 0.43, 0.83 and 0.55 (D38).
+The whole app is one [Next.js 16](https://nextjs.org/) project with the App Router, hosted on [Vercel](https://vercel.com/). Route Handlers serve "Fetch fresh" (`/api/ingest`) and the two cron jobs, Server Actions handle every review button, and `src/proxy.ts` (Next.js 16's name for middleware) keeps every page behind the team login. A push to `main` deploys.
 
-## Running it locally
+[Vercel Cron](https://vercel.com/docs/cron-jobs) runs the daily collector at 06:00 UTC and the retention job at 03:00 UTC. The Hobby plan allows one run a day, which suits life events: nobody needs a new-home post within the hour. Vercel keeps runtime logs for only about an hour on that plan, so every cron run also writes its counts to the app's audit log.
 
-Needs Node.js 22 or newer and a Postgres database (the app uses [Neon](https://neon.tech)).
+### 🦋 Bluesky
+
+Bluesky is the main source. Its official [`app.bsky.feed.searchPosts`](https://docs.bsky.app/docs/api/app-bsky-feed-search-posts) API is free with an app password and searches all public posts. We found that it matches the separate words of an unquoted phrase: of 50 results for `got the keys`, only 7 contained the phrase, against 46 of 50 for `"got the keys"`. So every multi-word phrase is sent in quotes, and the LLM budget is not wasted on loose matches.
+
+### ▶️ YouTube Data API
+
+People rarely announce a pregnancy in a search-friendly way, but they do in the comments under "pregnancy announcement" or "first time home buyer tips" videos. The [YouTube Data API v3](https://developers.google.com/youtube/v3) finds 5 videos per query (`search.list`, 100 quota units) and reads their newest comments (`commentThreads.list`, 1 unit). Search is the scarce call, at about 100 a day, so the daily collector leaves YouTube out and it runs only when a reviewer asks for it.
+
+### 🐘 Mastodon
+
+Mastodon's [hashtag timelines](https://docs.joinmastodon.org/methods/timelines/#tag) are public and need no login, while full-text search does. So a query becomes hashtags: "got the keys" turns into #newhome, #firsthome and #homeowner. We skip every author who opted out of search (`noindex` or `indexable: false`), which was 9 to 12 of every 40 posts. That costs data, but collecting posts for outreach goes beyond discovery, and those authors said no.
+
+### 🧠 Groq and Gemini
+
+Signal extraction and drafts run on free LLM tiers: [Groq](https://console.groq.com/) first (`openai/gpt-oss-120b`), [Gemini](https://ai.google.dev/) as a fallback when Groq is rate-limited. Both speak the OpenAI chat format, so one small `fetch` function in `src/lib/llm/` serves both, with no SDK. Groq comes first because the posts are personal (babies, grief, divorce): Groq is reported not to train on API data, while Gemini's free tier may use prompts to improve Google's products.
+
+Every reply is checked with [zod](https://zod.dev/), and every signal must quote its evidence word for word from the post. A quote the code cannot find in the post is dropped, which catches invented evidence. The free tiers are small (Groq handles about 650 posts a day), so a cheap rule-based pre-filter drops bots, ads, news and spam before any LLM call.
+
+### 🗄️ Neon Postgres and Drizzle
+
+Data lives in [Neon](https://neon.tech/) serverless Postgres, through [Drizzle ORM](https://orm.drizzle.team/) and its SQL migrations. Neon's HTTP driver suits serverless functions, and `db.batch()` gives us transactions. We store the minimum: posts with no signal are never stored, only their ids so they are skipped next time. Everything else is deleted after 30 days, and a rejected person is deleted at once. A "do not contact" choice lives in its own table, so it outlasts the person's data. The login rate limit is kept here too, as hashed IPs that expire after 15 minutes.
+
+### 🧪 Vitest
+
+[Vitest](https://vitest.dev/) runs 216 unit tests on scoring, the pre-filter, the source adapters, the routes and the login. Adapter tests run on recorded API responses, which are pseudonymized when they are recorded, since the repository is public. `npm run eval` runs the real LLM on the labeled test set and compares the engine with keyword matching, through its own Vitest config so `npm test` never spends LLM budget.
+
+## Front-End
+
+### ⚛️ React 19 and Server Components
+
+Pages are React Server Components that read the database directly. Scores are computed when the page is read, with today's date, because a score decays as posts get older: the ranking, the score and its breakdown always agree. Filters are plain URL parameters, so a filtered view can be bookmarked and works without JavaScript. Client components are used only where the browser is needed: the Fetch fresh form, the draft editor and the copy-and-open button.
+
+### 🎨 Tailwind CSS
+
+The UI uses [Tailwind CSS 4](https://tailwindcss.com/) with dark mode and no component library. The screens are small (a lead list, a lead page, an audit log), and plain Tailwind keeps every line readable.
+
+### 🧑‍💻 Git and GitHub
+
+We kept the codebase small and explainable: small commits in the conventional commit format (`feat(sources): add Bluesky adapter`), and settings in `src/config/` rather than in code. Every real trade-off has an entry in [`docs/DECISIONS.md`](docs/DECISIONS.md), 41 so far. Each says what we decided, why, and what else we considered. The repository is public, so it holds no secrets and no real personal data.
+
+# Scripts
+
+To try the app, log in at https://social-listening-outreach-agent.vercel.app (ask the team for the password) or [run it locally](#run-it-yourself). Type keywords into **Fetch fresh**, for example `"got the keys", "we're expecting", #newhome`, and open a lead to see its evidence and write a draft.
+
+The posts below are made up. They show what the engine is built to decide, and each kind is covered by the labeled test set. LLM answers vary a little between runs.
+
+## Home purchase
+
+> Finally got the keys today! Three years of saving.
+
+**Lead:** home purchase, tier 3 (implied). "Buy a house" never appears in the post.
+
+## New baby
+
+> Nursery's finally done. 36 weeks tomorrow and I can't sit still.
+
+**Lead:** new baby, tier 3 (implied).
+
+## Someone else's baby
+
+> My sister had her baby last night, I'm an auntie!
+
+**Not a lead:** the author is not the subject. The sister has the new need, not the person posting.
+
+## A house in a game
+
+> Finally bought the big house in Animal Crossing, my villagers are thrilled
+
+**Not a lead:** fiction. Keyword matching flags this kind of post. The engine does not.
+
+## Grief
+
+> First Christmas without my dad. Miss you every day.
+
+**Lead, marked sensitive:** loss of a parent. The suggested draft offers condolence only, with no product mention.
+
+## Asking directly
+
+> Honest question for parents: do I need life insurance now that we have a kid?
+
+**Strongest kind of lead:** direct intent, tier 1. The first reply still answers the person, not with a pitch.
+
+## Health
+
+> Just got my diagnosis back, starting treatment next week.
+
+**Never a lead:** health conditions are excluded at extraction.
+
+# Run it yourself
+
+Needs Node.js 22 or newer and a Postgres database ([Neon](https://neon.tech/) has a free tier).
 
 ```bash
 npm install
@@ -45,13 +119,7 @@ npm run db:migrate           # create the tables
 npm run dev                  # http://localhost:3000
 ```
 
-Log in with any name (it goes in the audit log) and `APP_PASSWORD`. Then type keywords and press **Fetch fresh**, or wait for the daily collector.
-
-To try it without any API keys for the sources, set `USE_FIXTURES=true`: searches read the recorded data in `fixtures/`. Signal extraction and drafts still need a Groq or Gemini key.
-
-### Environment variables
-
-All of them are listed in [`.env.example`](.env.example). Keys go in `.env.local`, which is never committed.
+Log in with any name (it goes in the audit log) and `APP_PASSWORD`. To try it without source API keys, set `USE_FIXTURES=true`: searches then read the recorded data in `fixtures/`. Extraction and drafts still need a Groq or Gemini key.
 
 | Variable | Needed | What it is |
 | --- | --- | --- |
@@ -61,61 +129,31 @@ All of them are listed in [`.env.example`](.env.example). Keys go in `.env.local
 | `CRON_SECRET` | for crons | Protects `/api/cron/*`, 32+ characters. Vercel Cron sends it automatically |
 | `GROQ_API_KEY`, `GROQ_MODEL` | yes | Primary LLM (free tier) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | Fallback LLM when Groq is rate-limited |
-| `LLM_PROVIDER`, `LLM_FALLBACK_PROVIDER` | optional | `groq` / `gemini` by default, fallback can be `none` |
-| `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` | recommended | Without them Bluesky search is anonymous and returns the first page only |
-| `YOUTUBE_API_KEY` | optional | YouTube Data API v3. Without it YouTube searches fail and show recorded data |
+| `LLM_PROVIDER`, `LLM_FALLBACK_PROVIDER` | optional | `groq` and `gemini` by default. The fallback can be `none` |
+| `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` | recommended | Without them, Bluesky search is anonymous and returns the first page only |
+| `YOUTUBE_API_KEY` | optional | YouTube Data API v3. Without it, YouTube searches fail and show recorded data |
 | `MASTODON_INSTANCES` | optional | Comma-separated instances, no login needed |
 | `DRAFT_SIGNOFF` | optional | The sign-off added to drafts, for example "Arta from Amanet". Default: the reviewer's name plus "from Amanet" |
-| `USE_FIXTURES` | optional | `true` reads recorded data instead of live APIs |
-
-### Commands
+| `USE_FIXTURES` | optional | `true` reads recorded data instead of the live APIs |
 
 ```bash
-npm run dev          # dev server
-npm run test         # unit tests (Vitest)
+npm run test         # unit tests
 npm run typecheck    # Next route types + tsc
 npm run lint         # ESLint
 npm run build        # production build
 npm run db:generate  # new migration after changing src/lib/db/schema.ts
-npm run db:migrate   # apply migrations
 npm run eval         # engine vs keyword baseline (calls the real LLM)
 npm run fixtures:bluesky | fixtures:youtube | fixtures:mastodon   # re-record fixtures, pseudonymized
+curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/collect   # run the collector by hand
 ```
 
-Run the daily collector by hand:
+More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the design, [`docs/DECISIONS.md`](docs/DECISIONS.md) every trade-off, [`docs/SIGNAL_TAXONOMY.md`](docs/SIGNAL_TAXONOMY.md) the life events and their weights, and [`docs/PLAN.md`](docs/PLAN.md) the build order.
 
-```bash
-curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/collect
-```
+# Known limits
 
-## Deployment
-
-The app is hosted on Vercel, and a push to `main` deploys it. Set the same variables in the Vercel project. `vercel.json` schedules two crons:
-
-- `/api/cron/retention` at 03:00 UTC deletes data older than 30 days.
-- `/api/cron/collect` at 06:00 UTC searches two event types from the phrase bank, in rotation.
-
-Each cron run is written to the audit log (`/audit`) with its counts, since Vercel's Hobby plan keeps logs for about an hour.
-
-## Code map
-
-| Path | What is there |
-| --- | --- |
-| `src/config/` | Everything tunable: signal taxonomy, weights, prompts, tone rules, sources, collector, login limit |
-| `src/lib/sources/` | One adapter per platform, plus the recorded-data fallback |
-| `src/lib/pipeline/` | `ingest()` and its steps: expand, pre-filter, extract, persist, score, draft, collect, retention |
-| `src/lib/llm/` | A small provider interface over Groq and Gemini, plain `fetch`, no SDK |
-| `src/lib/db/` | Drizzle schema and every query |
-| `src/app/` | Pages (search, lead detail, audit), API routes and Server Actions |
-| `tests/`, `eval/` | Unit tests with fixtures, and the labeled eval set |
-
-More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every trade-off and its reason: [`docs/DECISIONS.md`](docs/DECISIONS.md). Build order and status: [`docs/PLAN.md`](docs/PLAN.md).
-
-## Known limits
-
-- **Small free-tier budgets** (D27). Groq handles about 650 posts a day and Gemini 20 requests a day. The collector sends at most 48 posts a day to the LLM. YouTube search costs 100 of its 10,000 daily quota units per query, so it is left out of the collector.
-- **Coverage.** Bluesky, YouTube comments and Mastodon hashtags only. Mastodon has no full-text search without a login. Facebook, Instagram, Threads, Reddit and X are not covered (official access needs app review or payment, D39).
-- **Answers vary a little between runs**, since the LLM is not fully deterministic (D24).
-- **Login** is one shared password, limited to 10 attempts per IP per 15 minutes (D41). A team behind one IP shares that limit.
-- **Dev and production share one database** for now (D20).
-- **English only** (D26).
+- **Small free-tier budgets.** Groq handles about 650 posts a day and Gemini 20 requests a day. The collector sends at most 48 posts a day to the LLM, which is a small sample of what is posted. A paid tier would lift this without code changes.
+- **Coverage.** Only Bluesky, YouTube comments and Mastodon hashtags. Facebook, Instagram, Threads, Reddit and X are left out because their terms forbid scraping, or official access needs app review or payment.
+- **English only** for now. An Albanian phrase bank is drafted in the taxonomy doc.
+- **Answers vary a little between runs**, since the LLM is not fully deterministic.
+- **One shared login**, limited to 10 attempts per IP per 15 minutes. A team behind one office IP shares that limit.
+- **One database** for development and production.

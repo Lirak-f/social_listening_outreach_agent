@@ -66,7 +66,7 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Why:** a broken third-party API should not break the app, and hiding that the data is recorded would be misleading.
 
 ### D15. Simple shared login
-- **Why:** the app runs on paid API keys, so it needs protection, but full user management is out of scope. The reviewer's name is captured at login for the audit log.
+- **Why:** the app spends API keys with small daily quotas (D27) and shows personal posts, so it needs protection, but full user management is out of scope. The reviewer's name is captured at login for the audit log.
 
 ### D16. Config over code
 - **Decision:** the taxonomy, weights, tone rules and prompts live in `src/config/`.
