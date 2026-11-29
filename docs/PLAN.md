@@ -6,7 +6,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] `git init`, first commit with the docs
 - [x] Scaffold Next.js + TypeScript + Tailwind, ESLint, Vitest
 - [x] Drizzle schema (`ARCHITECTURE.md` section 9), first migration (`drizzle/0000_init.sql`)
-- [ ] Create the Neon database, set `DATABASE_URL`, run `npm run db:migrate`
+- [x] Create the Neon database, set `DATABASE_URL`, run `npm run db:migrate`
 - [x] `src/lib/sources/types.ts` + Bluesky adapter (app password auth)
 - [x] `ingest()` skeleton: fetch, normalize, dedupe (no LLM yet), called from a button
 - [x] Simple shared login (proxy + cookie + reviewer name)
