@@ -69,7 +69,7 @@ export interface SourceAdapter {
 | Adapter | Endpoint | Auth | Notes |
 |---|---|---|---|
 | `bluesky.ts` | `app.bsky.feed.searchPosts` | App password -> `com.atproto.server.createSession` -> bearer token | `q`, `limit` up to 100, `sort=latest`, `cursor`. Verify at build time whether the public AppView still works without auth (sources conflict), but plan for auth |
-| `youtube.ts` | `search.list` (type=video) then `commentThreads.list` | API key | `search.list` has a separate bucket of 100 calls per day. `commentThreads.list` costs 1 unit. Cache video IDs per query. Use `relevanceLanguage` for sq/en |
+| `youtube.ts` | `search.list` (type=video) then `commentThreads.list` | API key | `search.list` costs 100 units (about 100 searches a day), `commentThreads.list` 1. 5 videos per query, newest comments first, only comments from the last 30 days. Video ids cached in memory for 6 hours. A used-up quota is reported as a rate limit (D31) |
 | `mastodon.ts` | `GET /api/v1/timelines/tag/:hashtag` | None | Hashtags only. Configurable list of instances. Strip HTML from `content` |
 | `manual.ts` | Form in the app | App login | Fields: platform label (Facebook, Instagram, Reddit, other), URL, author handle, text, date |
 

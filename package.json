@@ -15,7 +15,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "fixtures:bluesky": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/record-bluesky-fixtures.mts"
+    "fixtures:bluesky": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/record-bluesky-fixtures.mts",
+    "fixtures:youtube": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/record-youtube-fixtures.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

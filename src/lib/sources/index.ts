@@ -1,11 +1,13 @@
 // Registry of source adapters. To add a source: write its adapter, then add it here.
 
 import { createBlueskyAdapter } from "./bluesky";
+import { createYoutubeAdapter } from "./youtube";
 import type { Platform, SourceAdapter } from "./types";
 
 const factories: Partial<Record<Platform, () => SourceAdapter>> = {
   bluesky: () => createBlueskyAdapter(),
-  // youtube, mastodon: Phase 2. manual: Phase 3 (it is a form, not a search).
+  youtube: () => createYoutubeAdapter(),
+  // mastodon: Phase 2. manual: Phase 3 (it is a form, not a search).
 };
 
 // One instance per platform, so an adapter's login session is reused between calls.

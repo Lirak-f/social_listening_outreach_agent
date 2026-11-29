@@ -5,7 +5,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import type { Platform } from "@/lib/sources/types";
 import type { IngestResponseJson, PersonJson } from "./api/ingest/response";
+
+const SOURCE_LABELS: Record<Platform, string> = {
+  bluesky: "Bluesky",
+  youtube: "YouTube comments (about 100 searches a day)",
+  mastodon: "Mastodon",
+  manual: "Manual import",
+};
 
 type State =
   | { kind: "idle" }
@@ -27,8 +35,9 @@ async function readJson(res: Response): Promise<{ error?: string } | null> {
   }
 }
 
-export function FetchFresh() {
+export function FetchFresh({ sources, defaultSources }: { sources: Platform[]; defaultSources: Platform[] }) {
   const [keywords, setKeywords] = useState('"got the keys", "we\'re expecting"');
+  const [chosen, setChosen] = useState<Platform[]>(defaultSources.filter((s) => sources.includes(s)));
   const [state, setState] = useState<State>({ kind: "idle" });
   const router = useRouter();
 
@@ -39,7 +48,7 @@ export function FetchFresh() {
       const res = await fetch("/api/ingest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ queries: splitKeywords(keywords), sources: ["bluesky"] }),
+        body: JSON.stringify({ queries: splitKeywords(keywords), sources: chosen }),
       });
       // The session expired while the page was open: go and log in again.
       if (res.status === 401) {
@@ -71,9 +80,24 @@ export function FetchFresh() {
           rows={2}
           className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         />
+        <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <legend className="sr-only">Sources</legend>
+          {sources.map((source) => (
+            <label key={source} className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={chosen.includes(source)}
+                onChange={(e) =>
+                  setChosen(e.target.checked ? [...chosen, source] : chosen.filter((s) => s !== source))
+                }
+              />
+              {SOURCE_LABELS[source]}
+            </label>
+          ))}
+        </fieldset>
         <button
           type="submit"
-          disabled={state.kind === "loading" || splitKeywords(keywords).length === 0}
+          disabled={state.kind === "loading" || splitKeywords(keywords).length === 0 || chosen.length === 0}
           className="self-start rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
         >
           {state.kind === "loading" ? "Fetching…" : "Fetch fresh"}

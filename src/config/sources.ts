@@ -24,4 +24,22 @@ export const sourcesConfig = {
     // Access tokens last about two hours. Refresh well before that.
     sessionTtlMinutes: 90,
   },
+
+  youtube: {
+    // YouTube Data API v3, with YOUTUBE_API_KEY. https://developers.google.com/youtube/v3
+    baseUrl: "https://www.googleapis.com/youtube/v3",
+    // search.list is the scarce call: 100 quota units each, about 100 searches a day on the
+    // default quota. commentThreads.list costs 1 unit. So: few videos, many comments.
+    videosPerQuery: 5,
+    commentsPerVideo: 100, // API maximum per request, same 1-unit cost
+    searchOrder: "relevance" as const,
+    relevanceLanguage: "en", // English only for now (D26)
+    // Newest comments first, and skip old ones: they add almost nothing to a score
+    // (scoringConfig.windowDays) and would only spend LLM budget.
+    commentOrder: "time" as const,
+    maxCommentAgeDays: 30,
+    // Reuse a query's video list for this long, to save search quota. In memory, so it only
+    // helps within one running server instance.
+    videoCacheHours: 6,
+  },
 };

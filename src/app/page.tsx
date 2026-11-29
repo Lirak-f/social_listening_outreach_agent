@@ -1,5 +1,8 @@
 import { logout } from "./(auth)/login/actions";
+import { sourcesConfig } from "@/config/sources";
 import { getSession } from "@/lib/session";
+import { isSourceAvailable } from "@/lib/sources";
+import { PLATFORMS } from "@/lib/sources/types";
 import { FetchFresh } from "./fetch-fresh";
 
 export default async function Home() {
@@ -22,7 +25,11 @@ export default async function Home() {
         Find public posts about life moments. A person reviews every message. Nothing is sent
         automatically.
       </p>
-      <FetchFresh />
+      <FetchFresh
+        // "manual" is the import form (Phase 3), not something to search.
+        sources={PLATFORMS.filter((p) => p !== "manual" && isSourceAvailable(p))}
+        defaultSources={sourcesConfig.defaultSources}
+      />
     </main>
   );
 }

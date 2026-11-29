@@ -19,7 +19,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] LLM client: Groq primary, Gemini fallback on 429, plain `fetch`, settings in `src/config/llm.ts` (D21)
 - [x] Extraction prompt + zod schema + evidence check
 - [x] Scoring + person aggregation (unit tests)
-- [ ] YouTube adapter (search videos, read comments) + pseudonymized fixtures
+- [x] YouTube adapter (search videos, read comments) + pseudonymized fixtures (D31); source checkboxes in "Fetch fresh"
 - [ ] Mastodon adapter (hashtags) + pseudonymized fixtures
 - [x] Fixture fallback with a "recorded data" flag (D29)
 - [x] `expandQueries`: phrase-bank phrases and the user's multi-word keywords are sent in quotes (D18, D30)
