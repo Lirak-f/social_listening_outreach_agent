@@ -45,8 +45,10 @@ Build in this order. Each phase ends with a working, deployed app.
 
 ## Phase 4: Polish
 
+- [ ] Click through the review buttons in a browser once (Write draft, Approve, Copy and open post, Do not contact, Reject); so far only queries, rendering and types are checked
+- [ ] Check the first collector run (06:00 UTC) in the Vercel logs
 - [ ] Empty, loading and error states
-- [ ] Separate Neon branch for production data (D20)
+- [ ] Separate Neon branch for production data (D20), and drop the unused `manual` platform enum value then (D39)
 - [ ] Login rate limit: failed attempts per IP in Postgres, lockout after a threshold (D19)
 - [ ] Seed the production database by running the collector
 - [ ] README: what it is, how to run it, env vars, architecture summary, known limits
@@ -58,4 +60,6 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] LLM query expansion for user keywords
 - [ ] "Regenerate draft" with a tone option
 - [ ] More frequent monitoring via a GitHub Actions schedule
+- [ ] Share the per-run LLM cap fairly across queries in `ingest()` (posts reach the LLM in fetch order, D37)
+- [ ] Contact form for details a person shares in conversation (asked about, not wanted for now)
 - [ ] X adapter behind a flag
