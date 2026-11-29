@@ -19,6 +19,7 @@ export interface NormalizedPost {
     isBot?: boolean; // the platform marks this account as automated
   };
   lang?: string;
+  fromFixture?: boolean; // recorded data, used because the live API failed (D14)
   raw?: unknown; // original payload, for debugging only. Never stored.
 }
 
@@ -30,10 +31,12 @@ export interface SearchOptions {
 export interface SourceAdapter {
   platform: Platform;
   search(query: string, opts: SearchOptions): Promise<NormalizedPost[]>;
+  // Turn a recorded API response from fixtures/<platform>/ back into posts (D14).
+  parseRecorded(response: unknown): NormalizedPost[];
 }
 
 // Thrown by adapters so ingest() can tell a rate limit apart from other failures
-// (and, from Phase 2, fall back to recorded fixtures).
+// (and fall back to recorded fixtures).
 // `message` is short and safe to show in the UI. `detail` holds the raw API response
 // body for server logs only.
 export class SourceError extends Error {

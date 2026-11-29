@@ -108,7 +108,7 @@ export async function savePersistPlan(plan: PersistPlan, now: Date): Promise<Sav
         text: post.text,
         postedAt: post.postedAt,
         lang: post.lang ?? null,
-        fromFixture: false, // the fixture fallback is not built yet
+        fromFixture: post.fromFixture ?? false,
       });
       for (const s of postSignals) {
         signalRows.push({

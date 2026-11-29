@@ -172,6 +172,8 @@ export function createBlueskyAdapter(options: BlueskyAdapterOptions = {}): Sourc
 
   return {
     platform: "bluesky",
+    // Fixtures hold a raw searchPosts response (see scripts/record-bluesky-fixtures.mts).
+    parseRecorded: (response) => parseSearchResponse(response).posts,
     async search(query: string, opts: SearchOptions): Promise<NormalizedPost[]> {
       const results: NormalizedPost[] = [];
       let cursor: string | undefined;

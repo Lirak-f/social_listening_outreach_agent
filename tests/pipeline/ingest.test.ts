@@ -35,23 +35,30 @@ async function fakeExtract(posts: NormalizedPost[]): Promise<ExtractionResult> {
   };
 }
 
-// A fake Bluesky that returns fixed posts per query, and a fake "already seen" list.
 // Plans handed to the fake database, so tests can check what would be stored.
 let savedPlans: PersistPlan[] = [];
+// Queries the fake Bluesky was asked live.
+let liveSearches: string[] = [];
 
+// A fake Bluesky that returns fixed posts per query, a fake "already seen" list, and fake
+// recordings: `recorded` maps a query to the posts its fixture holds.
 function deps(
   postsByQuery: Record<string, NormalizedPost[] | Error>,
   seenIds: string[] = [],
   extract: IngestDeps["extractSignals"] = fakeExtract,
+  recorded: Record<string, NormalizedPost[]> = {},
 ): IngestDeps {
   savedPlans = [];
+  liveSearches = [];
   const adapter: SourceAdapter = {
     platform: "bluesky",
     async search(query) {
+      liveSearches.push(query);
       const result = postsByQuery[query] ?? [];
       if (result instanceof Error) throw result;
       return result;
     },
+    parseRecorded: (response) => response as NormalizedPost[],
   };
   return {
     getAdapter: () => adapter,
@@ -68,6 +75,9 @@ function deps(
         processed: plan.processed.length,
       };
     },
+    findFixture: (_platform, query) =>
+      recorded[query] ? { query, recordedAt: "2026-11-29T12:00:00Z", response: recorded[query] } : undefined,
+    useFixtures: () => false,
     now: () => NOW,
   };
 }
@@ -119,7 +129,37 @@ describe("ingest", () => {
 
     expect(result.newPosts).toBe(1);
     expect(result.errors).toEqual([
-      { platform: "bluesky", query: "broken", message: "Bluesky 429: slow down", rateLimited: true },
+      { platform: "bluesky", query: "broken", message: "Bluesky 429: slow down", rateLimited: true, usedRecordedData: false },
+    ]);
+  });
+
+  it("falls back to recorded data when the live search fails, and flags it", async () => {
+    const result = await ingest(
+      ["keys"],
+      ["bluesky"],
+      {},
+      deps({ keys: new SourceError("bluesky", "Bluesky 503", 503) }, [], fakeExtract, { keys: [post("r1")] }),
+    );
+    expect(result.recordedPosts).toBe(1);
+    expect(result.errors[0]).toMatchObject({ query: "keys", usedRecordedData: true });
+    expect(result.people[0].posts[0].post.fromFixture).toBe(true);
+    expect(savedPlans[0].people[0].posts[0].post.fromFixture).toBe(true);
+  });
+
+  it("never uses recorded data while the live search works", async () => {
+    const result = await ingest(["keys"], ["bluesky"], {}, deps({ keys: [post("1")] }, [], fakeExtract, { keys: [post("r1")] }));
+    expect(result.recordedPosts).toBe(0);
+    expect(result.people[0].posts[0].post.fromFixture).toBeUndefined();
+  });
+
+  it("with USE_FIXTURES on, uses recordings only and never calls the live API", async () => {
+    const d = deps({ keys: [post("1")] }, [], fakeExtract, { keys: [post("r1")] });
+    d.useFixtures = () => true;
+    const result = await ingest(["keys", "other"], ["bluesky"], {}, d);
+    expect(liveSearches).toEqual([]);
+    expect(result.recordedPosts).toBe(1);
+    expect(result.errors).toEqual([
+      expect.objectContaining({ query: "other", message: expect.stringMatching(/No recorded data/) }),
     ]);
   });
 

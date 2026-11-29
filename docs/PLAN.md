@@ -21,7 +21,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Scoring + person aggregation (unit tests)
 - [ ] YouTube adapter (search videos, read comments) + pseudonymized fixtures
 - [ ] Mastodon adapter (hashtags) + pseudonymized fixtures
-- [ ] Fixture fallback with a "recorded data" flag
+- [x] Fixture fallback with a "recorded data" flag (D29)
 - [ ] `expandQueries`: send phrase-bank phrases in quotes (Bluesky matches loose words otherwise, D18)
 - [x] Wire pre-filter, extraction and aggregation into `ingest()`; "Fetch fresh" shows ranked people with evidence and score breakdown
 - [x] Run extraction on the recorded fixtures with a real Groq key and tune the prompt (D24)

@@ -8,6 +8,7 @@ import { llmConfig } from "@/config/llm";
 import { sourcesConfig } from "@/config/sources";
 import { findSeenKeys, savePersistPlan, type SaveResult } from "@/lib/db/queries";
 import { getAdapter, isSourceAvailable } from "@/lib/sources";
+import { findFixture, type Fixture } from "@/lib/sources/fixtures";
 import { SourceError, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
 import { aggregatePeople, type PersonSummary } from "./aggregate";
 import { extractSignals, type ExtractionResult } from "./extract";
@@ -24,12 +25,14 @@ export interface SourceFailure {
   query?: string;
   message: string;
   rateLimited: boolean;
+  usedRecordedData: boolean; // recorded posts were used instead of live ones (D14)
 }
 
 export interface IngestResult {
   queries: string[];
   sources: Platform[];
   fetched: number; // posts the sources returned in total
+  recordedPosts: number; // of those, recorded data rather than live (shown with a badge, D14)
   duplicates: number; // the same post returned by more than one query
   alreadySeen: number; // handled by an earlier run
   newPosts: number; // posts left after dedupe
@@ -51,6 +54,8 @@ export interface IngestDeps {
   findSeenKeys: (posts: NormalizedPost[]) => Promise<Set<string>>;
   extractSignals: (posts: NormalizedPost[]) => Promise<ExtractionResult>;
   savePersistPlan: (plan: PersistPlan, now: Date) => Promise<SaveResult>;
+  findFixture: (platform: Platform, query: string) => Fixture | undefined;
+  useFixtures: () => boolean; // USE_FIXTURES=true: never call the live APIs
   now: () => Date;
 }
 
@@ -60,6 +65,8 @@ const defaultDeps: IngestDeps = {
   findSeenKeys,
   extractSignals: (posts) => extractSignals(posts),
   savePersistPlan,
+  findFixture: (platform, query) => findFixture(platform, query),
+  useFixtures: () => process.env.USE_FIXTURES === "true",
   now: () => new Date(),
 };
 
@@ -77,23 +84,34 @@ export async function ingest(
   // Step 2: fetch. One source and one query at a time, to stay well inside rate limits.
   for (const platform of new Set(sources)) {
     if (!deps.isSourceAvailable(platform)) {
-      errors.push({ platform, message: "This source is not available yet.", rateLimited: false });
+      errors.push({ platform, message: "This source is not available yet.", rateLimited: false, usedRecordedData: false });
       continue;
     }
     const adapter = deps.getAdapter(platform);
     for (const query of queries) {
+      if (deps.useFixtures()) {
+        const recorded = loadRecorded(adapter, query, limit, deps);
+        if (recorded) fetched.push(...recorded);
+        else {
+          const message = "No recorded data for this keyword (USE_FIXTURES is on).";
+          errors.push({ platform, query, message, rateLimited: false, usedRecordedData: false });
+        }
+        continue;
+      }
       try {
         fetched.push(...(await adapter.search(query, { limit, since: options.since })));
       } catch (error) {
-        // One failing source or query must not stop the rest.
-        // Phase 2: fall back to recorded fixtures here and flag them.
-        // The full error (with the raw API response) goes to the server log only.
+        // One failing source or query must not stop the rest. Use recorded data if we have
+        // some for this query, and say so (D14). The full error goes to the server log only.
         console.error(`ingest: ${platform} failed for "${query}"`, error);
+        const recorded = loadRecorded(adapter, query, limit, deps);
+        if (recorded) fetched.push(...recorded);
         errors.push({
           platform,
           query,
           message: error instanceof Error ? error.message : String(error),
           rateLimited: error instanceof SourceError && error.rateLimited,
+          usedRecordedData: Boolean(recorded),
         });
       }
     }
@@ -137,6 +155,7 @@ export async function ingest(
     queries,
     sources: [...new Set(sources)],
     fetched: fetched.length,
+    recordedPosts: fetched.filter((p) => p.fromFixture).length,
     duplicates: fetched.length - unique.length,
     alreadySeen: unique.length - fresh.length,
     newPosts: fresh.length,
@@ -150,6 +169,21 @@ export async function ingest(
     storeError,
     errors,
   };
+}
+
+/** Recorded posts for this query, flagged as such, or undefined if there is no usable recording. */
+function loadRecorded(adapter: SourceAdapter, query: string, limit: number, deps: IngestDeps) {
+  try {
+    const fixture = deps.findFixture(adapter.platform, query);
+    if (!fixture) return undefined;
+    return adapter
+      .parseRecorded(fixture.response)
+      .slice(0, limit)
+      .map((post) => ({ ...post, fromFixture: true }));
+  } catch (error) {
+    console.error(`ingest: recorded data for "${query}" could not be read`, error);
+    return undefined;
+  }
 }
 
 /** Trim, drop empty and repeated keywords (ignoring case), and cap how many run at once. */

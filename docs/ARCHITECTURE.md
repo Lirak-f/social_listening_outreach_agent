@@ -72,7 +72,7 @@ export interface SourceAdapter {
 | `mastodon.ts` | `GET /api/v1/timelines/tag/:hashtag` | None | Hashtags only. Configurable list of instances. Strip HTML from `content` |
 | `manual.ts` | Form in the app | App login | Fields: platform label (Facebook, Instagram, Reddit, other), URL, author handle, text, date |
 
-**Fallback:** if an adapter throws or is rate-limited, `ingest()` loads `fixtures/<platform>/<slug>.json` and marks results `fromFixture: true`. The UI shows a "recorded data" badge. `USE_FIXTURES=true` forces fixture mode for demos and tests.
+**Fallback (D29):** if an adapter throws or is rate-limited, `ingest()` looks in `fixtures/<platform>/` for the recording whose `query` matches (ignoring case and quotes), parses it with the adapter's `parseRecorded()`, and marks the posts `fromFixture: true`. No matching recording means no fallback: the error is shown as it is. The UI shows a "recorded data" banner and badge, and the posts are stored with `from_fixture = true`. `USE_FIXTURES=true` uses recordings only and never calls the live APIs. `next.config.ts` ships `fixtures/` with the routes that call `ingest()`.
 
 **Limits:** cap posts per source per query (`config/sources.ts`, default 50). Respect each API's rate limits. Never retry in a tight loop.
 

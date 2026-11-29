@@ -112,6 +112,13 @@ function Results({ result }: { result: IngestResponseJson }) {
         </p>
       )}
 
+      {result.recordedPosts > 0 && (
+        <p role="status" className="mt-2 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">
+          {result.recordedPosts} posts are recorded data, not live: the live source failed or recorded mode
+          (USE_FIXTURES) is on. They are marked &quot;recorded data&quot; below. Their author names are
+          pseudonyms, so their links do not open real posts.
+        </p>
+      )}
       {result.llmFailed > 0 && (
         <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
           {result.llmFailed} posts could not be analyzed (the AI provider failed, is rate limited, or has no API key).
@@ -127,6 +134,7 @@ function Results({ result }: { result: IngestResponseJson }) {
           {e.platform}
           {e.query ? ` "${e.query}"` : ""}: {e.rateLimited ? "rate limited. " : ""}
           {e.message}
+          {e.usedRecordedData ? " Showing recorded data instead." : ""}
         </p>
       ))}
 
@@ -150,6 +158,11 @@ function Person({ person }: { person: PersonJson }) {
         <span>@{person.handle}</span>
         <span>{person.platform}</span>
         {!person.isLead && <span>below threshold</span>}
+        {person.fromFixture && (
+          <span className="rounded bg-sky-100 px-1.5 py-0.5 font-medium text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+            recorded data
+          </span>
+        )}
         {person.sensitive && (
           <span className="rounded bg-violet-100 px-1.5 py-0.5 font-medium text-violet-800 dark:bg-violet-950 dark:text-violet-200">
             sensitive

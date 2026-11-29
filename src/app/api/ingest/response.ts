@@ -26,7 +26,8 @@ export interface PersonJson {
   score: number;
   isLead: boolean;
   sensitive: boolean; // at least one sensitive signal: gentle draft, no product mention
-  posts: { url: string; text: string; postedAt: string; signals: SignalJson[] }[];
+  fromFixture: boolean; // at least one post is recorded data, not live (D14)
+  posts: { url: string; text: string; postedAt: string; fromFixture: boolean; signals: SignalJson[] }[];
 }
 
 export type IngestResponseJson = Omit<IngestResult, "people"> & { people: PersonJson[] };
@@ -37,6 +38,7 @@ function toPersonJson(person: PersonSummary): PersonJson {
     url: post.url,
     text: post.text,
     postedAt: post.postedAt.toISOString(),
+    fromFixture: post.fromFixture ?? false,
     signals: signals.map((s) => ({
       type: s.type,
       label: getSignalType(s.type)?.label ?? s.type,
@@ -57,6 +59,7 @@ function toPersonJson(person: PersonSummary): PersonJson {
     score: person.score,
     isLead: person.isLead,
     sensitive: posts.some((p) => p.signals.some((s) => s.sensitive)),
+    fromFixture: posts.some((p) => p.fromFixture),
     posts,
   };
 }

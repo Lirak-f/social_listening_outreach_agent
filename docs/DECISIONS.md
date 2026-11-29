@@ -149,3 +149,10 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Kept:** `audit_log`, which records who did what. Revisit if audit entries start to hold post text.
 - **Auth:** the proxy lets `/api/cron/*` through without a session, so the route checks `Authorization: Bearer <CRON_SECRET>` in constant time (`isCronRequest`). Without a CRON_SECRET of at least 32 characters it refuses every request.
 - **Checked live on 2026-11-29** with rows backdated by 40 days: exactly those were deleted, the real rows stayed.
+
+### D29. Recorded-data fallback: only for the same keyword, always flagged
+- **Decision:** when a live search fails, `ingest()` uses the fixture recorded for the same keyword (matched ignoring case and quotes), never a different one. With no matching recording, the error is shown and nothing is filled in. `USE_FIXTURES=true` uses recordings only.
+- **Why:** showing posts for another keyword would look like real results for this one. D14 asks that recorded data is never hidden, so it carries a banner, a per-person badge and a note on the failed query.
+- **Recorded posts are stored like live ones, with `from_fixture = true`.** Once handled they count as seen, so repeated fallbacks do not spend the LLM budget again, and the review queue can show the badge. They are deleted after 30 days like everything else.
+- **Trade-off:** fixtures are pseudonymized (D18), so recorded leads have made-up handles and their links do not open the real post. The banner says so. A recorded lead cannot be contacted; it shows what the engine finds.
+- **Deploy:** files read at runtime are only deployed if listed, so `next.config.ts` adds `fixtures/**/*.json` to `outputFileTracingIncludes` for `/api/ingest` and the future `/api/cron/collect` (checked in the build's trace files).
