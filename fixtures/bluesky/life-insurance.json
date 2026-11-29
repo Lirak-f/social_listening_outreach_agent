@@ -1,0 +1,823 @@
+{
+  "query": "\"life insurance\"",
+  "recordedAt": "2026-11-29T12:50:12.662Z",
+  "pseudonymized": true,
+  "response": {
+    "posts": [
+      {
+        "uri": "at://did:plc:c5ce5a2dfd9f5feb17713ffc/app.bsky.feed.post/3n3h3pannn22q",
+        "indexedAt": "2026-11-29T11:15:51.142Z",
+        "author": {
+          "did": "did:plc:c5ce5a2dfd9f5feb17713ffc",
+          "handle": "user-c5ce5a2d.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "My employer has posted record net earnings this year.Billions$ per quarter.CEOs will get multi million$ bonuses.We workers in 2027 will pay 30% more for health insurance,have our company-paid life insurance cut in half,lose 2 paid holidays,& have merit raises capped at 2%.",
+          "createdAt": "2026-11-29T11:15:50.065Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:96b4ba0a1320c97098f9e535/app.bsky.feed.post/3n3h2ku4szk2f",
+        "indexedAt": "2026-11-29T10:55:29.544Z",
+        "author": {
+          "did": "did:plc:96b4ba0a1320c97098f9e535",
+          "handle": "user-96b4ba0a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "with parappa's life insurance money she could open her own casino",
+          "createdAt": "2026-11-29T10:55:28.982Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:113642606bcaa35e0642db9f/app.bsky.feed.post/3n3gz6b3a7l2v",
+        "indexedAt": "2026-11-29T10:30:32.745Z",
+        "author": {
+          "did": "did:plc:113642606bcaa35e0642db9f",
+          "handle": "user-11364260.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Magic Johnson’s former insurer put $12.3 billion into businesses tied to Dodgers owner Mark Walter, who is now under federal investigation\n\nEquiTrust Life Insurance, Magic Johnson’s former insurance company, directed $12.3 billion into businesses controlled by or affiliated with Los Angeles Dodgers…",
+          "createdAt": "2026-11-29T10:30:32Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:d77cdd70bee88789e43e1552/app.bsky.feed.post/3n3gugha5ms2b",
+        "indexedAt": "2026-11-29T09:05:41.043Z",
+        "author": {
+          "did": "did:plc:d77cdd70bee88789e43e1552",
+          "handle": "user-d77cdd70.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I have discovered just now that the same illustration was used on a Christmas and New Year greetings card sent by officers of the General Post Office in London to their overseas colleagues in 1884. This example, sent to South Africa, appeared in an auction catalogue in 2021.",
+          "createdAt": "2026-11-29T09:05:38.789Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5ced63600c8ab3a79fda73e6/app.bsky.feed.post/3n3grjacocu25",
+        "indexedAt": "2026-11-29T08:13:31.649Z",
+        "author": {
+          "did": "did:plc:5ced63600c8ab3a79fda73e6",
+          "handle": "user-5ced6360.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Most business insurance counts as a cost for a sole trader in 2026-27: public liability, tools, van, employers' liability, professional indemnity. Life insurance and income protection for you personally don't. Keep them out of your expenses.",
+          "createdAt": "2026-11-29T08:13:30.525Z",
+          "langs": [
+            "en-GB"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:af8e7dd51751f21819848f70/app.bsky.feed.post/3n3gdzpsrjc2i",
+        "indexedAt": "2026-11-29T04:12:12.048Z",
+        "author": {
+          "did": "did:plc:af8e7dd51751f21819848f70",
+          "handle": "user-af8e7dd5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Like I was never going to buy life insurance from Erin Andrew’s but NOW SHE IS DEAD TO ME.",
+          "createdAt": "2026-11-29T04:12:11.714Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:d4160f929a4056a92a033eff/app.bsky.feed.post/3n3g7xntibs2g",
+        "indexedAt": "2026-11-29T02:59:28.047Z",
+        "author": {
+          "did": "did:plc:d4160f929a4056a92a033eff",
+          "handle": "user-d4160f92.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Dude, my dad had a life insurance policy out on me I didn't find out until my first trip to rehab, lol.",
+          "createdAt": "2026-11-29T02:59:27.563Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:6da1000b670e2554ccd417b3/app.bsky.feed.post/3n3fzmwlkus2g",
+        "indexedAt": "2026-11-29T01:06:09.840Z",
+        "author": {
+          "did": "did:plc:6da1000b670e2554ccd417b3",
+          "handle": "user-6da1000b.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "www.linkedin.com/pulse/united...",
+          "createdAt": "2026-11-29T01:06:05.190Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:9b2b4ad58f897f06c1cf96b3/app.bsky.feed.post/3n3fykyupff2i",
+        "indexedAt": "2026-11-29T00:47:07.146Z",
+        "author": {
+          "did": "did:plc:9b2b4ad58f897f06c1cf96b3",
+          "handle": "user-9b2b4ad5.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "-> New VA hospital\n\n-> City takes out life insurance on Chuck Surack before putting him under the guillotine, with the proceeds going towards turning the Heliport turned into a 1777-foot tower called \"One Universe Trade Center\"",
+          "createdAt": "2026-11-29T00:47:05.936Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:6e63d481a6d683efd67b0c48/app.bsky.feed.post/3n3fxj565jk2e",
+        "indexedAt": "2026-11-29T00:28:11.244Z",
+        "author": {
+          "did": "did:plc:6e63d481a6d683efd67b0c48",
+          "handle": "user-6e63d481.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Thanksmas dinner conversation.\n\nBrother: I'm going to retire in a few years. I don't want to be like Dad. He was only retired two years before he died.\n\nMe: I'll retire when Andy comes home and finds me slumped over dead at my work computer. Then he can retire on the life insurance payout.",
+          "createdAt": "2026-11-29T00:28:10.389Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f6fd85c4584aab4f81be8a48/app.bsky.feed.post/3n3fsykex5d2g",
+        "indexedAt": "2026-11-28T23:07:19.543Z",
+        "author": {
+          "did": "did:plc:f6fd85c4584aab4f81be8a48",
+          "handle": "user-f6fd85c4.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Life Insurance in Retirement: Keep It or Drop It?",
+          "createdAt": "2026-11-28T23:07:17+00:00"
+        }
+      },
+      {
+        "uri": "at://did:plc:69dfd377474785672164b36e/app.bsky.feed.post/3n3fsskraeq2h",
+        "indexedAt": "2026-11-28T23:03:58.642Z",
+        "author": {
+          "did": "did:plc:69dfd377474785672164b36e",
+          "handle": "user-69dfd377.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Wilcac Life $21M Lapse-Notice Settlement — California Life Insurance Policies\n\nClaim deadline Jan 6, 2027 · proof needed · $21M. Wilcac Life, Texas Life and Wilton Reassurance will pay…\n\nhttps://www.passiveaction.org/wilcac-life-21m-lapse-notice-settlement-california-life-insurance-policies-302020",
+          "createdAt": "2026-11-28T23:03:57Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:3161aa23d9b0090a0e8e2f20/app.bsky.feed.post/3n3fqqqey3c2t",
+        "indexedAt": "2026-11-28T22:27:09.348Z",
+        "author": {
+          "did": "did:plc:3161aa23d9b0090a0e8e2f20",
+          "handle": "user-3161aa23.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I can't wait for Rocco Becht to be selling life insurance or installing solar panels or whatever instead of being the starting quarterback for my favorite college team.",
+          "createdAt": "2026-11-28T22:27:09.225Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f6748e422893bcd73f83fde2/app.bsky.feed.post/3n3fpgnyvnk2k",
+        "indexedAt": "2026-11-28T22:03:38.444Z",
+        "author": {
+          "did": "did:plc:f6748e422893bcd73f83fde2",
+          "handle": "user-f6748e42.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Did you know you can buy life insurance on other people... now that's creepy",
+          "createdAt": "2026-11-28T22:03:37.447Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f5896ed8c9e63dd968d81c2a/app.bsky.feed.post/3n3fe5odu6s2l",
+        "indexedAt": "2026-11-28T18:41:46.440Z",
+        "author": {
+          "did": "did:plc:f5896ed8c9e63dd968d81c2a",
+          "handle": "user-f5896ed8.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Doesn't abolish anything, but who would pay them if they already had coverage.  Go sell life insurance guys",
+          "createdAt": "2026-11-28T18:41:44.656Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:103fbacad986a9d25698f8ef/app.bsky.feed.post/3n3fdfh6cts23",
+        "indexedAt": "2026-11-28T18:28:12.246Z",
+        "author": {
+          "did": "did:plc:103fbacad986a9d25698f8ef",
+          "handle": "user-103fbaca.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I think it would be more beneficial as somebody bought them the life insurance. Otherwise, once again, we’re putting the onus of racism on the victims. It shouldn’t be their financial ￼responsibility to correct somebody else’s behavior.",
+          "createdAt": "2026-11-28T18:28:11.828Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5bc7fb434cdaea47d5a06e62/app.bsky.feed.post/3n3fbwwh7752q",
+        "indexedAt": "2026-11-28T18:02:11.446Z",
+        "author": {
+          "did": "did:plc:5bc7fb434cdaea47d5a06e62",
+          "handle": "user-5bc7fb43.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "The Year-End Beneficiary Review: Retirement Account Designations Most People Forget",
+          "createdAt": "2026-11-28T18:02:10Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:8ad96388445f96ec78de137d/app.bsky.feed.post/3n3f7dmbct22l",
+        "indexedAt": "2026-11-28T17:15:37.644Z",
+        "author": {
+          "did": "did:plc:8ad96388445f96ec78de137d",
+          "handle": "user-8ad96388.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "#Florida man poisons woman's food, hoping to collect her insurance. www.fox13news.com/news/florida... via @someone",
+          "createdAt": "2026-11-28T17:15:35.090Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:94d93697ca003054c18b6bf4/app.bsky.feed.post/3n3f6zthbjs26",
+        "indexedAt": "2026-11-28T17:10:07.449Z",
+        "author": {
+          "did": "did:plc:94d93697ca003054c18b6bf4",
+          "handle": "user-94d93697.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Transamerica is an American financial services & insurance company offering life insurance, annuities, retirement plans, and investments to 10.2 million customers. If it only served trans athletes they’d have only 7 customers.",
+          "createdAt": "2026-11-28T17:10:07.084Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e86d53c4bf3e72a97c1243d7/app.bsky.feed.post/3n3f6rizkvm24",
+        "indexedAt": "2026-11-28T17:05:28.640Z",
+        "author": {
+          "did": "did:plc:e86d53c4bf3e72a97c1243d7",
+          "handle": "user-e86d53c4.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Jubilee Life Insurance is putting digital technology at the centre of how it runs its business. The insurer says the goal is faster service, a better customer…\n\nhttps://thewealthblueprint.co.ke/article/jubilee-life-insurance-bets-on-digital-processes-to-speed-up-customer-2994a7/\n\n#Kenya #Earnings",
+          "createdAt": "2026-11-28T17:05:27.514Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:fa7192d3937a2724083bfc2b/app.bsky.feed.post/3n3f6gimwq224",
+        "indexedAt": "2026-11-28T16:59:19.548Z",
+        "author": {
+          "did": "did:plc:fa7192d3937a2724083bfc2b",
+          "handle": "user-fa7192d3.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "New on the site: what insurers did with the chain's debt. Nineteen life-insurance books bought $302m of Oracle in Q1 and $50m since. They bought $344m of the capacity operators' debt this year, a layer almost absent a year ago.\nirates.today/capex.html#holders",
+          "createdAt": "2026-11-28T16:59:18.200Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:951853368c0c517e81d761d3/app.bsky.feed.post/3n3f3btu7gs2c",
+        "indexedAt": "2026-11-28T16:03:01.949Z",
+        "author": {
+          "did": "did:plc:951853368c0c517e81d761d3",
+          "handle": "user-95185336.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "My retirement plan! Die while I’m still working and have life insurance through my employer, so I can pay off the mortgage and student loans - my wife can enjoy her golden years and my kids can start on an even playing field. It’s the modern American dream!",
+          "createdAt": "2026-11-28T16:03:00.968Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:0e5844f6a1cbadd11d943945/app.bsky.feed.post/3n3f37xuyuh24",
+        "indexedAt": "2026-11-28T16:01:59.050Z",
+        "author": {
+          "did": "did:plc:0e5844f6a1cbadd11d943945",
+          "handle": "user-0e5844f6.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Term or permanent life insurance - which one is right for you? Term coverage usually lasts for a set number of years and tends to fit a specific need, like the length of a mortgage. Comment \"life app\", \"auto app\" or \"home app\" for a free review. ☎ (623) 432-1700 #Phoenix",
+          "createdAt": "2026-11-28T16:01:56.979Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:6bedd3189d022bf6d151786f/app.bsky.feed.post/3n3f2z2fy7s26",
+        "indexedAt": "2026-11-28T15:58:06.243Z",
+        "author": {
+          "did": "did:plc:6bedd3189d022bf6d151786f",
+          "handle": "user-6bedd318.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "I guess that beats providing life insurance to your employees…",
+          "createdAt": "2026-11-28T15:58:05.860Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:3f145dd9499474b3c911e77d/app.bsky.feed.post/3n3f2es6xu22e",
+        "indexedAt": "2026-11-28T15:46:45.941Z",
+        "author": {
+          "did": "did:plc:3f145dd9499474b3c911e77d",
+          "handle": "user-3f145dd9.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "I just don’t get life insurance. Why would I want to give my family a financial incentive to kill me?",
+          "createdAt": "2026-11-28T15:46:46.153Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5a6bc51ed28958ae946e3478/app.bsky.feed.post/3n3era2igkk2f",
+        "indexedAt": "2026-11-28T13:03:04.454Z",
+        "author": {
+          "did": "did:plc:5a6bc51ed28958ae946e3478",
+          "handle": "user-5a6bc51e.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I only know this because he's my life insurance guy",
+          "createdAt": "2026-11-28T13:03:03.403Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5991f7fa191c78b60984c572/app.bsky.feed.post/3n3eoyissut2j",
+        "indexedAt": "2026-11-28T12:23:02.744Z",
+        "author": {
+          "did": "did:plc:5991f7fa191c78b60984c572",
+          "handle": "user-5991f7fa.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "It’s not true that people who work at or attend Hudson can’t get life insurance. It’s just harder to find and more expensive. #HudsonCares",
+          "createdAt": "2026-11-28T12:23:02.7463427Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:9ab38ba0b06653e3dba96a69/app.bsky.feed.post/3n3elizcmnk24",
+        "indexedAt": "2026-11-28T11:20:42.345Z",
+        "author": {
+          "did": "did:plc:9ab38ba0b06653e3dba96a69",
+          "handle": "user-9ab38ba0.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Why are all web services so shit these days. Went to upload a document for my mums life insurance, broken link, went to check my insurance policy for water damage cover, docs not available today, went to buy an online gift card, not today sorry another broken link 😡",
+          "createdAt": "2026-11-28T11:20:41.693Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:b34913e791708a5e00d3b196/app.bsky.feed.post/3n3ej5er32c2o",
+        "indexedAt": "2026-11-28T10:38:24.445Z",
+        "author": {
+          "did": "did:plc:b34913e791708a5e00d3b196",
+          "handle": "user-b34913e7.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "ngl seeing the explicit details of my tumultuous mental health journey written starkly, casually and succinctly in notes requested by my life insurance provider was unpleasant and embarrassing. Privacy is dead. We are just units to be counted and sorted.\nwww.theguardian.com/society/2026...",
+          "createdAt": "2026-11-28T10:38:23.573Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:177f123c6272ce21dc6c248d/app.bsky.feed.post/3n3edhmj46k2t",
+        "indexedAt": "2026-11-28T08:56:46.048Z",
+        "author": {
+          "did": "did:plc:177f123c6272ce21dc6c248d",
+          "handle": "user-177f123c.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "i just don't know if it's compatible with over 60s life insurance. will you have time to finish it? Will finishing it invalidate your life insurance? can you share it with the sad donkeys?",
+          "createdAt": "2026-11-28T08:56:44.794Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:177f123c6272ce21dc6c248d/app.bsky.feed.post/3n3ed7pjxb22t",
+        "indexedAt": "2026-11-28T08:52:20.444Z",
+        "author": {
+          "did": "did:plc:177f123c6272ce21dc6c248d",
+          "handle": "user-177f123c.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "the ads are certainly chaotic. 90% charities and life insurance, and then \"have you considered buying an entire wheel of parmesan for Christmas?\"",
+          "createdAt": "2026-11-28T08:52:19.533Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:59a37c8f33cf603e4b86de6b/app.bsky.feed.post/3n3e2t3c6jk24",
+        "indexedAt": "2026-11-28T06:22:06.843Z",
+        "author": {
+          "did": "did:plc:59a37c8f33cf603e4b86de6b",
+          "handle": "user-59a37c8f.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I wish there was such a thing as a pro wrestling union. These guys should hsve insurance. Should have life insurance. Should be able to take care of their families post mortem.",
+          "createdAt": "2026-11-28T06:22:05.718Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:921f9b3fef6251fc54ca67d1/app.bsky.feed.post/3n3dtoqjxf22h",
+        "indexedAt": "2026-11-28T04:14:24.541Z",
+        "author": {
+          "did": "did:plc:921f9b3fef6251fc54ca67d1",
+          "handle": "user-921f9b3f.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Does your employer/company have a life insurance policy on you?",
+          "createdAt": "2026-11-28T04:14:24.027Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:c4152a0fc7d5bfdb815f5b93/app.bsky.feed.post/3n3dsydt6cc2w",
+        "indexedAt": "2026-11-28T04:01:53.443Z",
+        "author": {
+          "did": "did:plc:c4152a0fc7d5bfdb815f5b93",
+          "handle": "user-c4152a0f.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "For-profit insurance companies moved in, unencumbered by the Blues' charitable mission. They accepted only younger, healthier patients on whom they could make a profit. They charged different rates, depending on factors like age, as they had long done with life insurance.",
+          "createdAt": "2026-11-28T04:01:52.003Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e221a7d68f99872230d20514/app.bsky.feed.post/3n3drwuhdc22j",
+        "indexedAt": "2026-11-28T03:43:11.644Z",
+        "author": {
+          "did": "did:plc:e221a7d68f99872230d20514",
+          "handle": "user-e221a7d6.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Good question. The $9,938 is interest only. Add-ons like extended warranties, GAP or credit life insurance are usually rolled into the loan, so you pay interest on them too. If one is required to get the loan, US law counts it in the finance charge and APR.",
+          "createdAt": "2026-11-28T03:43:09.070Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:7e7da560d874f044db1d3bff/app.bsky.feed.post/3n3dqx5pojc2t",
+        "indexedAt": "2026-11-28T03:25:25.642Z",
+        "author": {
+          "did": "did:plc:7e7da560d874f044db1d3bff",
+          "handle": "user-7e7da560.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Suicide exclusion generally only apply to any death within the first two years of the policy from issue date. Some states do not allow a suicide provision in life insurance policies.",
+          "createdAt": "2026-11-28T03:25:25.053Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:a3d6a9c8b4642229b5410184/app.bsky.feed.post/3n3dqox3a5226",
+        "indexedAt": "2026-11-28T03:20:51.746Z",
+        "author": {
+          "did": "did:plc:a3d6a9c8b4642229b5410184",
+          "handle": "user-a3d6a9c8.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Most life insurance policies now have a suicide clause that excludes payouts for suicidal death.",
+          "createdAt": "2026-11-28T03:20:49.660Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e2102c258a40b321e8c572f0/app.bsky.feed.post/3n3dq72fx3k2j",
+        "indexedAt": "2026-11-28T03:11:56.750Z",
+        "author": {
+          "did": "did:plc:e2102c258a40b321e8c572f0",
+          "handle": "user-e2102c25.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Are there any other costs of credit to be added to that interest charge.\nWhat would be that new charge of credit.\n\nLike  fees that creep in at initiation or warranty or credit life insurance that are loaded as  'must  haves'.",
+          "createdAt": "2026-11-28T03:11:56.284Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:401b813ed83c309d88603ff4/app.bsky.feed.post/3n3dlv4dra22q",
+        "indexedAt": "2026-11-28T01:54:49.447Z",
+        "author": {
+          "did": "did:plc:401b813ed83c309d88603ff4",
+          "handle": "user-401b813e.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "That's not true. My father committed suicide when I was a child, and the life insurance benefits were put into a trust for my college education.",
+          "createdAt": "2026-11-28T01:54:47.795Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:861f0052d5eb86d92eef6e4f/app.bsky.feed.post/3n3dkygdbes24",
+        "indexedAt": "2026-11-28T01:38:48.849Z",
+        "author": {
+          "did": "did:plc:861f0052d5eb86d92eef6e4f",
+          "handle": "user-861f0052.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "www.linkedin.com/pulse/united...",
+          "createdAt": "2026-11-28T01:38:45.189Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:6da1000b670e2554ccd417b3/app.bsky.feed.post/3n3dkxlnqus24",
+        "indexedAt": "2026-11-28T01:38:19.745Z",
+        "author": {
+          "did": "did:plc:6da1000b670e2554ccd417b3",
+          "handle": "user-6da1000b.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "www.linkedin.com/pulse/united...",
+          "createdAt": "2026-11-28T01:38:17.223Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:279f962c0bdac28681397b6a/app.bsky.feed.post/3n3dk7ttrys23",
+        "indexedAt": "2026-11-28T01:25:01.045Z",
+        "author": {
+          "did": "did:plc:279f962c0bdac28681397b6a",
+          "handle": "user-279f962c.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I imagine if there’s an insurance policy, it may require an autopsy to rule out suicide. Isn’t suicide always a death that cancels the payout for life insurance?",
+          "createdAt": "2026-11-28T01:25:00.492Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:539b29fac73015b5826011b1/app.bsky.feed.post/3n3dk6xajw22j",
+        "indexedAt": "2026-11-28T01:24:30.651Z",
+        "author": {
+          "did": "did:plc:539b29fac73015b5826011b1",
+          "handle": "user-539b29fa.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "i was told by a JUDGE I had to cash in my father's life insurance policies to qualify for a home health aide, so we did, taking a massive haircut to afterwards be told he still made too much at $3200 despite having a $1100 lot rent for his mobile home. i personally had to do home healthcare.",
+          "createdAt": "2026-11-28T01:24:30.513Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:b86c82929968f226dbebfa5b/app.bsky.feed.post/3n3bt6j7l22gp",
+        "indexedAt": "2026-11-28T00:46:05.740Z",
+        "author": {
+          "did": "did:plc:b86c82929968f226dbebfa5b",
+          "handle": "user-b86c8292.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "The NAIC Life Insurance Policy Locator is a free search for beneficiaries of a person who has died. It asks insurers to look for life insurance policies and annuities. Not affiliated with the NAIC.\n\npassiveyolk.com/unclaimed-money/naic-life-insurance-policy-locator/\n\n#UnclaimedMoney",
+          "createdAt": "2026-11-28T00:46:04.398Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:d8b9a581ffae9be4b0fe289e/app.bsky.feed.post/3n3dgsckyn222",
+        "indexedAt": "2026-11-28T00:23:46.046Z",
+        "author": {
+          "did": "did:plc:d8b9a581ffae9be4b0fe289e",
+          "handle": "user-d8b9a581.bsky.example",
+          "labels": [
+            {
+              "val": "bot"
+            }
+          ]
+        },
+        "record": {
+          "text": "Understanding Your Options\n\nLife insurance and annuities are tools; the goal is peace of mind for your family. This is for people who have never reviewed their coverage.\nCA Insurance Lic. #0E31432 | Agency #0F64148\nhttps://gfisolutionsinc.com/",
+          "createdAt": "2026-11-28T00:22:14Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:4f95be14566a63e717b48603/app.bsky.feed.post/3n3dgb7fykc22",
+        "indexedAt": "2026-11-28T00:14:11.945Z",
+        "author": {
+          "did": "did:plc:4f95be14566a63e717b48603",
+          "handle": "user-4f95be14.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Does she have life insurance on her boyfriend….?🤔",
+          "createdAt": "2026-11-28T00:14:11.220Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:01ccadd89ddf7ecad2aa03e5/app.bsky.feed.post/3n3deu52xmc2c",
+        "indexedAt": "2026-11-27T23:48:59.642Z",
+        "author": {
+          "did": "did:plc:01ccadd89ddf7ecad2aa03e5",
+          "handle": "user-01ccadd8.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Another thing dont mention what 500 k life insurance per parent plus 3 400 dollar houses",
+          "createdAt": "2026-11-27T23:48:58.810Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f6fd85c4584aab4f81be8a48/app.bsky.feed.post/3n3dck3nxpg2a",
+        "indexedAt": "2026-11-27T23:07:35.055Z",
+        "author": {
+          "did": "did:plc:f6fd85c4584aab4f81be8a48",
+          "handle": "user-f6fd85c4.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "How Divorce Affects Your Life Insurance Policy",
+          "createdAt": "2026-11-27T23:07:33+00:00"
+        }
+      },
+      {
+        "uri": "at://did:plc:2ffd2feab8459e13754eed75/app.bsky.feed.post/3n3dcaorgts26",
+        "indexedAt": "2026-11-27T23:02:18.442Z",
+        "author": {
+          "did": "did:plc:2ffd2feab8459e13754eed75",
+          "handle": "user-2ffd2fea.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "SAME.\nWe do have some life insurance, but that's only enough to pay off the house & pay for the funeral, should hubs die. \nHow would I pay the monthly bills, property taxes+ins, and health insurance as an older disabled lady who doesn't get SSDI??",
+          "createdAt": "2026-11-27T23:02:18.802Z",
+          "langs": [
+            "en"
+          ]
+        }
+      }
+    ]
+  }
+}

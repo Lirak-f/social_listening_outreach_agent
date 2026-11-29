@@ -1,0 +1,753 @@
+{
+  "query": "\"closing day\"",
+  "recordedAt": "2026-11-29T12:50:12.345Z",
+  "pseudonymized": true,
+  "response": {
+    "posts": [
+      {
+        "uri": "at://did:plc:a1b20be15ecf586792cd3155/app.bsky.feed.post/3n3frgkw6ss2x",
+        "indexedAt": "2026-11-28T22:39:22.051Z",
+        "author": {
+          "did": "did:plc:a1b20be15ecf586792cd3155",
+          "handle": "user-a1b20be1.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "No games close and every rivalry game is a blowout or in process of one. What a horrible closing day to the season. This is what you get with an expanded playoff.",
+          "createdAt": "2026-11-28T22:39:21.694Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:0c4ff749894ba095808d6223/app.bsky.feed.post/3n3ezq6hvs22q",
+        "indexedAt": "2026-11-28T15:35:15.042Z",
+        "author": {
+          "did": "did:plc:0c4ff749894ba095808d6223",
+          "handle": "user-0c4ff749.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Dhaka, your calendar just filled up! 🔥\nA rooftop rave, runway shows, cosplay and a stage thriller. Here’s what’s on November 29–December 7, 2026.\n\nSUNDAY • NOVEMBER 29\n🎬 European Union Film Festival 2026 | Closing day | Alliance Française de Dhaka & BRAC University Auditorium",
+          "createdAt": "2026-11-28T15:35:08.703408Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:f7c6441b364956973a1d8bba/app.bsky.feed.post/3n3exyhbgjq2k",
+        "indexedAt": "2026-11-28T15:04:05.141Z",
+        "author": {
+          "did": "did:plc:f7c6441b364956973a1d8bba",
+          "handle": "user-f7c6441b.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Closing day is not the finish line in Miami.\n\nFlood is a separate policy from homeowners. Homestead is filed by March 1. Shutters get checked before June 1, not during a warning. Wind mitigation prices your wind coverage.\n\nWhich one did nobody tell you about? Drop the number.",
+          "createdAt": "2026-11-28T15:04:03.063Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:c09957862695534025cb0e3e/app.bsky.feed.post/3n3cpiaevhd2x",
+        "indexedAt": "2026-11-27T17:26:31.153Z",
+        "author": {
+          "did": "did:plc:c09957862695534025cb0e3e",
+          "handle": "user-c0995786.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Oaklawn opens its 2026-27 meet today, first post 1:30 PM ET. The feature is the $150,000 Hot Springs Stakes for 3-year-olds at a mile, Race 9, about 5:20 PM ET. Doublecents, a blowout winner on closing day last season, is the 3-1 program favorite. 🏇 #HorseRacing #Oaklawn",
+          "createdAt": "2026-11-27T17:26:30.900069Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:83c14e32fc08d26b8c87ece1/app.bsky.feed.post/3n3cdxwqwf227",
+        "indexedAt": "2026-11-27T14:00:33.508Z",
+        "author": {
+          "did": "did:plc:83c14e32fc08d26b8c87ece1",
+          "handle": "user-83c14e32.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "🏡Visit www.loansbyglenycia.com/ today to start working toward your own closing day.\n\nGlenycia Bixby NMLS #2648875 | United Direct Lending NMLS #1749719\n#Realestateterms #MortgageEducation #loansbyglenycia #uniteddirectlending #mortgage #realestate #home #ClosingDate #RealEstateClosing #HomeClosing",
+          "createdAt": "2026-11-27T14:00:32.754Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:0f0d14a5be9e411e8fc743f9/app.bsky.feed.post/3n3c6aqlwz72l",
+        "indexedAt": "2026-11-27T12:18:06.144Z",
+        "author": {
+          "did": "did:plc:0f0d14a5be9e411e8fc743f9",
+          "handle": "user-0f0d14a5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "FYI: Bologna's FIVI wine market offers 8,000 wines on its closing day #Bologna #WineMarket #FIVI #Winemakers #WineTasting",
+          "createdAt": "2026-11-27T12:18:05Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:6a0f318024dabb1d1680a294/app.bsky.feed.post/3n3by2eipzm2m",
+        "indexedAt": "2026-11-27T10:27:09.648Z",
+        "author": {
+          "did": "did:plc:6a0f318024dabb1d1680a294",
+          "handle": "user-6a0f3180.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "",
+          "createdAt": "2026-11-27T10:27:09Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:98640147ba04f887d2cb6d7c/app.bsky.feed.post/3n3ajayes5223",
+        "indexedAt": "2026-11-26T20:29:47.941Z",
+        "author": {
+          "did": "did:plc:98640147ba04f887d2cb6d7c",
+          "handle": "user-98640147.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "For 4 days, Mocoa's streets, auditoriums, parks pulsed with energy of the 5th Festival of Water, Life,& Mountain\nClosing day, a Concert for Water and Life brought together voices in song, declaring the mountain must not be touched & water is worth more than copper.\nmail.google.com/mail/u/0/#in...",
+          "createdAt": "2026-11-26T20:29:45.843Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5ee6f35883e9c3e72a5ade28/app.bsky.feed.post/3n3a35gpzpc2s",
+        "indexedAt": "2026-11-26T16:17:14.645Z",
+        "author": {
+          "did": "did:plc:5ee6f35883e9c3e72a5ade28",
+          "handle": "user-5ee6f358.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "On the closing day of November 2026, I’m bound for the epicenter of the City of Peace and Justice.\n\n#InternationalCriminalCourt #ICC",
+          "createdAt": "2026-11-26T16:17:14.295Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:0a25e6c910263df5a77f3314/app.bsky.feed.post/3n3a2kqea7k23",
+        "indexedAt": "2026-11-26T16:06:48.143Z",
+        "author": {
+          "did": "did:plc:0a25e6c910263df5a77f3314",
+          "handle": "user-0a25e6c9.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "On the closing day of November 2026, I’m bound for the epicenter of the City of Peace and Justice.\n\n#InternationalCriminalCourt #ICC",
+          "createdAt": "2026-11-26T16:06:46.863Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:9ef615d3f8eff6eba7e4b105/app.bsky.feed.post/3n35mp432v22k",
+        "indexedAt": "2026-11-25T16:53:23.143Z",
+        "author": {
+          "did": "did:plc:9ef615d3f8eff6eba7e4b105",
+          "handle": "user-9ef615d3.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "It's closing day at Finger Lakes this afternoon. Let's show them some love. Watch and wager at Iron Bets!\n#horseplayerfirst\nironbetsracing.com\nFree PP's: www.equibase.com/content/Cust...",
+          "createdAt": "2026-11-25T16:53:21.500Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f648cad5840d32c52467b4f5/app.bsky.feed.post/3n35jryr5md2t",
+        "indexedAt": "2026-11-25T16:01:18.245Z",
+        "author": {
+          "did": "did:plc:f648cad5840d32c52467b4f5",
+          "handle": "user-f648cad5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Takethemoneyhoney makes her graded debut against nine rivals in the $300,000 Chilukki Stakes (G3) on Churchill Downs' closing-day card. Built is entered earlier in the $250,000 Cherokee Mile.",
+          "createdAt": "2026-11-25T16:01:17.387Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:0d2b9f460fc4c8a7965b5e34/app.bsky.feed.post/3n34rcano7b2e",
+        "indexedAt": "2026-11-25T08:43:00.050Z",
+        "author": {
+          "did": "did:plc:0d2b9f460fc4c8a7965b5e34",
+          "handle": "user-0d2b9f46.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "BEYOND Growth day is set to start shortly! Here's a quick run down of today's programme:\n\nHere's what's on today at the Lowry, MediaCity:\n\n 👉 beyondconference.org/b26/schedule\n\n_ _ _ \n\n📷 Keisha Thompson closing Day 1 at BEYOND, photo by Pro Vision Photography",
+          "createdAt": "2026-11-25T08:42:58.608Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e346eecaea91954ccb4d1ae7/app.bsky.feed.post/3n2yht655xl22",
+        "indexedAt": "2026-11-23T15:42:51.240Z",
+        "author": {
+          "did": "did:plc:e346eecaea91954ccb4d1ae7",
+          "handle": "user-e346eeca.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "crowdstrike agreed on november 23 to buy zscaler in an all-stock deal at an enterprise value of about us$43.9 billion. if the deal closes, crowdstrike reaches its us$10 billion annual recurring revenue goal on closing day, at least two years before its fiscal 2030 deadline.",
+          "createdAt": "2026-11-23T15:42:50.435Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:253aa12505010eca7ab05a4e/app.bsky.feed.post/3n2yfo5ehvh2s",
+        "indexedAt": "2026-11-23T15:04:15.247Z",
+        "author": {
+          "did": "did:plc:253aa12505010eca7ab05a4e",
+          "handle": "user-253aa125.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "After the strategy, negotiations, and closing day, clients say the same thing: I didn't know real estate could feel like this. Confident. Clear. No regrets. #DFWRealEstate #SmartMove #GailSights",
+          "createdAt": "2026-11-23T15:04:13.213Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:70f3e35732bb63a6a513e759/app.bsky.feed.post/3n2yaj5slks2x",
+        "indexedAt": "2026-11-23T13:32:01.449Z",
+        "author": {
+          "did": "did:plc:70f3e35732bb63a6a513e759",
+          "handle": "user-70f3e357.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "💙 Go Blue for AMR\nAntimicrobial resistance (AMR) is one of the top 10 global health threats identified by the World Health Organization (WHO).\nTo mark the closing day of World Antimicrobial Awareness Week, observed from 18–24 November, #IFIC is proud to support the #Go_Blue for AMR campaign.\n 💙",
+          "createdAt": "2026-11-23T13:31:58.395Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:14a2b21ec2d114e5884d09f3/app.bsky.feed.post/3n2x6ha7wzs2s",
+        "indexedAt": "2026-11-23T03:22:29.240Z",
+        "author": {
+          "did": "did:plc:14a2b21ec2d114e5884d09f3",
+          "handle": "user-14a2b21e.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I am listening to \"Clémentine — Nuits sonores 2026\" (Closing day @ nuits-sonores, Lyon | May 2026) soundcloud.com/clementine-f...",
+          "createdAt": "2026-11-23T03:22:26.597Z",
+          "langs": [
+            "ja"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:62fe3bd441228aba9d822a45/app.bsky.feed.post/3n2wwa7rplc2y",
+        "indexedAt": "2026-11-23T00:55:22.856Z",
+        "author": {
+          "did": "did:plc:62fe3bd441228aba9d822a45",
+          "handle": "user-62fe3bd4.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "✍️ Closing day workout: one pen, a mountain of paperwork, and your signature 47 times. 😂 The best part? Walking out with the keys. 🔑 #RVA #ClosingDay #NewHome #RealEstateHumor #RichmondVA #RealtorLife",
+          "createdAt": "2026-11-23T00:55:21.310Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:4b41ee70e8596e400915cff0/app.bsky.feed.post/3n2wjdm3qf22c",
+        "indexedAt": "2026-11-22T21:04:36.545Z",
+        "author": {
+          "did": "did:plc:4b41ee70e8596e400915cff0",
+          "handle": "user-4b41ee70.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "i need this game to end so i can make it to the theater for my child’s last song of closing day of her play.",
+          "createdAt": "2026-11-22T21:04:36.251Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:c09957862695534025cb0e3e/app.bsky.feed.post/3n2werjhncf2h",
+        "indexedAt": "2026-11-22T19:42:54.655Z",
+        "author": {
+          "did": "did:plc:c09957862695534025cb0e3e",
+          "handle": "user-c0995786.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Del Mar's Pick 6 carryover is $140,826 going into today, and next Sunday's closing day is a mandatory payout. Do you take a shot today or save your money for the mandatory? 🏇",
+          "createdAt": "2026-11-22T19:42:54.198920Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:c43bbcf36be2e376bd2ed133/app.bsky.feed.post/3n2wah4igk22w",
+        "indexedAt": "2026-11-22T18:25:31.444Z",
+        "author": {
+          "did": "did:plc:c43bbcf36be2e376bd2ed133",
+          "handle": "user-c43bbcf3.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Bad luck at gambling, on a first reading. More deeply, 10 January 1972 is the closing day of his retrospective at the Grand Palais in Paris, which opened on oct. 27, 1971, three days after his partner George Dyer killed himself in his hotel room. I suppose both levels operate together here”",
+          "createdAt": "2026-11-22T18:25:30.433Z",
+          "langs": [
+            "it"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:d962fbf7e838d1dcfd86d868/app.bsky.feed.post/3n2w2j5civm2b",
+        "indexedAt": "2026-11-22T16:39:16.546Z",
+        "author": {
+          "did": "did:plc:d962fbf7e838d1dcfd86d868",
+          "handle": "user-d962fbf7.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Scholars, Clergy and Mediators Urge ‘Stubborn Nonviolence’ as Satyagraha Series Concludes\n\nBy Messenger Civic & Peace Desk  GOLDMAN MILL — Hundreds of residents, students. and visiting peace researchers filled the Goldman Mill Convention Center on Dietrich Bonhoeffer Way on Saturday for the closing…",
+          "createdAt": "2026-11-22T16:39:15Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:41ee549c42964d914f8e7f05/app.bsky.feed.post/3n2vobesb4f2q",
+        "indexedAt": "2026-11-22T13:00:11.446Z",
+        "author": {
+          "did": "did:plc:41ee549c42964d914f8e7f05",
+          "handle": "user-41ee549c.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Closing day at the nursery is today! Take home some new buddies to help us clean out and get ready for next year ⭐️ all plants 15% off in person\nwww.BeechHollowFarms.com \nThu-Sun 10-4.\n389 North Clarendon Ave. \n#nativeplants #softlandings #bloomscrolling #pollinators #wildlifehabitat #birdhabitat",
+          "createdAt": "2026-11-22T13:00:10+00:00"
+        }
+      },
+      {
+        "uri": "at://did:plc:0f0d14a5be9e411e8fc743f9/app.bsky.feed.post/3n2vlqbvp6m2o",
+        "indexedAt": "2026-11-22T12:14:50.451Z",
+        "author": {
+          "did": "did:plc:0f0d14a5be9e411e8fc743f9",
+          "handle": "user-0f0d14a5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Bologna's FIVI wine market offers 8,000 wines on its closing day #Bologna #FIVI #WineMarket #IndependentWinemakers #WineTasting",
+          "createdAt": "2026-11-22T12:14:49Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:6aba4ab4b229ade4e527aea8/app.bsky.feed.post/3n2u34zwvw52l",
+        "indexedAt": "2026-11-21T21:45:04.746Z",
+        "author": {
+          "did": "did:plc:6aba4ab4b229ade4e527aea8",
+          "handle": "user-6aba4ab4.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Mainichi Nihongo · Day 7\n\nこの漢字は何と読みますか？\nKono kanji wa nan to yomimasu ka?\n\n\"How do you read this kanji?\" Point at a sign or menu and ask.\n\nSwipe for today's reading + a J-cert-style quiz. Reply with your answer!\n\n#LearnJapanese",
+          "createdAt": "2026-11-21T21:45:03.966391+00:00",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:a1f4ce59377ad630bd37fbfe/app.bsky.feed.post/3n2tr4uuuv22k",
+        "indexedAt": "2026-11-21T18:46:02.041Z",
+        "author": {
+          "did": "did:plc:a1f4ce59377ad630bd37fbfe",
+          "handle": "user-a1f4ce59.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Overtime in Antalya: DAY 11 at COP31\n\nOn Friday—the official closing day of COP31 in Antalya—the summit spilled into classic weekend overtime. Inside the main plenary arena, a cross-regional coalition spanning the European Union, Panama, Vanuatu, and Guatemala threw down a hard red line: they…",
+          "createdAt": "2026-11-21T18:46:01Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:0412b0ac02f2b8eb71e4e95f/app.bsky.feed.post/3n2tf4afytk2q",
+        "indexedAt": "2026-11-21T15:10:57.641Z",
+        "author": {
+          "did": "did:plc:0412b0ac02f2b8eb71e4e95f",
+          "handle": "user-0412b0ac.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Today is closing day for “A Midsummer Night’s Dream” at the Hopeloft in Bridgeton! Hope to see you all there! www.millvillepubliclibrary.org/en/\n\n#ftwproductions #shakespeare #theatre #show #amidsummernightsdream",
+          "createdAt": "2026-11-21T15:10:54.931Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e97d0fef94b848c535704b86/app.bsky.feed.post/3n2t6wbcpof2m",
+        "indexedAt": "2026-11-21T13:20:12.246Z",
+        "author": {
+          "did": "did:plc:e97d0fef94b848c535704b86",
+          "handle": "user-e97d0fef.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "A jury found the man who started the Palisades Fire guilty of arson — a fire that burned more than 23,000 acres and took 12 lives.\n\nThe agents families trust most are the ones who keep showing up long after closing day. That's why we built Homeowner HQ. — Steven",
+          "createdAt": "2026-11-21T13:20:09.653282Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:555ae1239a207dd5a2af5689/app.bsky.feed.post/3n2szisxacl2t",
+        "indexedAt": "2026-11-21T11:43:12.642Z",
+        "author": {
+          "did": "did:plc:555ae1239a207dd5a2af5689",
+          "handle": "user-555ae123.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Poetics in Exile presents CLOSING DAY\n\nA reading in protest of the University at Buffalo Administration's ongoing destruction of the legacy and future of the renowned UB Poetics Program…...",
+          "createdAt": "2026-11-21T11:43:11Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:929795d2aadd820b0f13cb9b/app.bsky.feed.post/3n2shfnmp2222",
+        "indexedAt": "2026-11-21T06:19:20.442Z",
+        "author": {
+          "did": "did:plc:929795d2aadd820b0f13cb9b",
+          "handle": "user-929795d2.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "I saw Eric Stewart, out of 10cc, looking confused outside W.H. Smith's in Dorking.\n\nI told him it wasn't open 'coz Wednesday was 'Early Closing Day'.",
+          "createdAt": "2026-11-21T06:19:18.468Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f946900036ef244a6bb1343e/app.bsky.feed.post/3n2r3a72jks2b",
+        "indexedAt": "2026-11-20T17:08:53.756Z",
+        "author": {
+          "did": "did:plc:f946900036ef244a6bb1343e",
+          "handle": "user-f9469000.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "From Bergen to Venice. My first Études began in Bergen. Tomorrow, this cycle comes to a close in Venice on the closing day of the Biennale Arte. A meaningful full-circle moment.\n\n#SingSistahSing #DunkelDiva #LoveMyTribe❤️",
+          "createdAt": "2026-11-20T17:08:49.837393459Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:1bba846f9b6eff1c9f3467a6/app.bsky.feed.post/3n2qzvchnts2p",
+        "indexedAt": "2026-11-20T16:44:53.047Z",
+        "author": {
+          "did": "did:plc:1bba846f9b6eff1c9f3467a6",
+          "handle": "user-1bba846f.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "UN climate talks run into overtime as countries clash over fossil fuel cuts",
+          "createdAt": "2026-11-20T16:44:51Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:bf9618d62c5440094ebf7298/app.bsky.feed.post/3n2qzmka5c22t",
+        "indexedAt": "2026-11-20T16:40:01.045Z",
+        "author": {
+          "did": "did:plc:bf9618d62c5440094ebf7298",
+          "handle": "user-bf9618d6.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "tito235.com/2026/11/20/f...\n\nAre governments changing the systems that drive ecological destruction, or mainly improving the language they use to describe their commitments?\n\n#COP31 #COP17 #ClimateEmergency #Humanity #FridayForFuture #ClimateChange #Thanksgiving #Biodiversity #News #ClimateNews",
+          "createdAt": "2026-11-20T16:39:57.728Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:10c62032a7c215d5d45e3f2a/app.bsky.feed.post/3n2qozp5pdk2t",
+        "indexedAt": "2026-11-20T13:30:28.646Z",
+        "author": {
+          "did": "did:plc:10c62032a7c215d5d45e3f2a",
+          "handle": "user-10c62032.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Wire fraud alert: attackers are cloning title attorney voices to call buyers on closing day and verbally redirect home down payments.\n\nNever accept wiring changes over the phone.\n\nSubscribe to The AI Shortcut in bio for our free Executive AI Cheat Sheet.\n\n#Security #AI",
+          "createdAt": "2026-11-20T13:30:27.900Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:8bd4e825c17b77b6280ccf7c/app.bsky.feed.post/3n2qi3hq3522a",
+        "indexedAt": "2026-11-20T11:26:55.447Z",
+        "author": {
+          "did": "did:plc:8bd4e825c17b77b6280ccf7c",
+          "handle": "user-8bd4e825.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "#LetsCOP: Today is the official closing day of #COP31 & by any measure it’s far from over. It’s now that the fights ramp up. We're calling on govs to reject what’s on the table as a shameful abdication of their duties to deliver finance, phase-out & protection for people, not gifts to polluters.\n\nA🧵",
+          "createdAt": "2026-11-20T11:26:11.061Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:56f344accc26fbd5b7f01975/app.bsky.feed.post/3n2pblkm74l2n",
+        "indexedAt": "2026-11-19T23:57:15.759Z",
+        "author": {
+          "did": "did:plc:56f344accc26fbd5b7f01975",
+          "handle": "user-56f344ac.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Tonight 6 PM BC time: Day 22, closing-day coordinator.\n\nEnter: charter.arkserv.ca/enter\nWatch: charter.arkserv.ca/watch\nBook: charter.arkserv.ca/book",
+          "createdAt": "2026-11-19T23:57:14.258Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:33e5e1dee8f72d8aa1d5aa3c/app.bsky.feed.post/3n2n5cwdr3s24",
+        "indexedAt": "2026-11-19T03:35:38.042Z",
+        "author": {
+          "did": "did:plc:33e5e1dee8f72d8aa1d5aa3c",
+          "handle": "user-33e5e1de.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Across a closing day, as the\nsun slowly withdraws its presence,\nclouds stretch in anticipation of\nnight’s soothing serenade\n\nComes the night\n\n#Verse\n#Poetry\n#Sunset\n#ComesTheNight",
+          "createdAt": "2026-11-19T03:35:30.886Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:b54e6a1b4a0bff02b2adcfa7/app.bsky.feed.post/3n2kclpej4d2l",
+        "indexedAt": "2026-11-18T00:31:56.949Z",
+        "author": {
+          "did": "did:plc:b54e6a1b4a0bff02b2adcfa7",
+          "handle": "user-b54e6a1b.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Closing Day Reality Gap\n\nExpect delays in receiving tenant records after closing.\n\nhttps://www.alpinekansascity.com/2026/11/16/buying-rental-property-with-tenants-in-place-handoff/\n\n#KansasCityRealEstate #KansasCityRentalProperty #PropertyManagement #RentalProperty #TenantManagement",
+          "createdAt": "2026-11-18T00:31:54.746Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:c522de4a8926ed45da2c5ee6/app.bsky.feed.post/3n2gnezi22p2d",
+        "indexedAt": "2026-11-16T13:34:23.546Z",
+        "author": {
+          "did": "did:plc:c522de4a8926ed45da2c5ee6",
+          "handle": "user-c522de4a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Picture the Facebook link on an ice cream parlor's business listings on Google and Bing Maps, opening a page that stops at a closing-day sign. A family asking about spring hours there waits on an answer.\n\nhttps://LocalCitationServices.com/our-services\n\n#LocalCitations",
+          "createdAt": "2026-11-16T13:34:22.812Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:0b7679ecf4b670c2be177ae2/app.bsky.feed.post/3n2g777u4prd3",
+        "indexedAt": "2026-11-16T11:22:29.448Z",
+        "author": {
+          "did": "did:plc:0b7679ecf4b670c2be177ae2",
+          "handle": "user-0b7679ec.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Mozambique’s Moreira Chonguiça makes Ronnie Scott’s debut with two London Jazz Festival shows\n\nThe award-winning…\n\nhttps://pressportal.co.za/leisure-and-entertainment/story/by3s82m2dibshaqv6xou-20261116.html\n\n#pressrelease #AfricaNewsroom #bizcommunity #publicrelations #africa #southafrica",
+          "createdAt": "2026-11-16T11:22:22.001532Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f52364dc8fd927a3c514358e/app.bsky.feed.post/3n2ga7zupas2h",
+        "indexedAt": "2026-11-16T09:38:57.441Z",
+        "author": {
+          "did": "did:plc:f52364dc8fd927a3c514358e",
+          "handle": "user-f52364dc.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "The award-winning saxophonist brings his seven-piece ensemble to Soho on Sunday 22 November, the closing day of the EFG London Jazz Festival. LONDON, UK • Mozambican saxophonist, composer and bandleader Moreira Chonguiça will make his Ronnie Scott’s debut on Sunday 22 November 2026, with…",
+          "createdAt": "2026-11-16T09:38:22+00:00"
+        }
+      },
+      {
+        "uri": "at://did:plc:10a4f7d4e3709aa0acee5400/app.bsky.feed.post/3n2enecneom2a",
+        "indexedAt": "2026-11-15T18:28:39.747Z",
+        "author": {
+          "did": "did:plc:10a4f7d4e3709aa0acee5400",
+          "handle": "user-10a4f7d4.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "That's it exactly. The owners who handle it best usually have the next thing on the calendar before closing day, even something small: a board seat, some teaching, a few mornings a week helping the buyer's team. The identity needs somewhere to land.",
+          "createdAt": "2026-11-15T18:28:39.285783Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:2d2e04c45438bd3f7bffd07c/app.bsky.feed.post/3n2cwrsnuw42x",
+        "indexedAt": "2026-11-15T02:11:57.542Z",
+        "author": {
+          "did": "did:plc:2d2e04c45438bd3f7bffd07c",
+          "handle": "user-2d2e04c4.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Trump arrives in Manila for closing day of 49th ASEAN summit\n\nAI summary from 4 sources. #News #WorldNews #Philippines",
+          "createdAt": "2026-11-15T02:11:08Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:c539054ab37865ed21dc5577/app.bsky.feed.post/3n2ctalwdws2r",
+        "indexedAt": "2026-11-15T01:08:40.350Z",
+        "author": {
+          "did": "did:plc:c539054ab37865ed21dc5577",
+          "handle": "user-c539054a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Happy birthday Wendy. You were fundamental to my learning and personal growth. Reign eternal 👑 \n\nyoutu.be/CPUytYXw7UI?...",
+          "createdAt": "2026-11-15T01:08:38.063Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:338a1662730eb0684e6685f6/app.bsky.feed.post/3n2bhqds7wa23",
+        "indexedAt": "2026-11-14T12:10:02.353Z",
+        "author": {
+          "did": "did:plc:338a1662730eb0684e6685f6",
+          "handle": "user-338a1662.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Aaron's FHA file hinges on one date, and it isn't closing day or the day he gets the keys. After a work gap of six months or more, his months in his current line of work are counted to case number assignment. Know that date before you apply.",
+          "createdAt": "2026-11-14T12:10:01.125Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:bcb7e5bfb14078d9468060cf/app.bsky.feed.post/3n2a6bjfau72g",
+        "indexedAt": "2026-11-13T23:48:02.077Z",
+        "author": {
+          "did": "did:plc:bcb7e5bfb14078d9468060cf",
+          "handle": "user-bcb7e5bf.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Closing Day 1: Voice of VCs — Sahir Ali, Mohsin Khan and Michael Torres.\nInvestors help decide which mechanism becomes a medicine, by criteria scientists rarely see.\nUncomfortable? Worth hearing 🌟\n\n#CTS2026 #ISGD #GlomerularDisease #Biotech #ClinicalTrials\n tobias-b-huber.bsky.social",
+          "createdAt": "2026-11-13T23:48:00.712749Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:9ef615d3f8eff6eba7e4b105/app.bsky.feed.post/3n27dof2jyk2q",
+        "indexedAt": "2026-11-13T15:52:03.574Z",
+        "author": {
+          "did": "did:plc:9ef615d3f8eff6eba7e4b105",
+          "handle": "user-9ef615d3.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "It's closing day at Horseshoe Indy!\nWatch and wager at Iron Bets!\n11.99% low takeout Pick 5!\n#horseplayerfirst\nironbetsracing.com\nFree DRF PP's: promos.drf.com/horseshoe-in...",
+          "createdAt": "2026-11-13T15:52:01.537Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:253aa12505010eca7ab05a4e/app.bsky.feed.post/3n27awmxmxe2o",
+        "indexedAt": "2026-11-13T15:02:57.978Z",
+        "author": {
+          "did": "did:plc:253aa12505010eca7ab05a4e",
+          "handle": "user-253aa125.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Offer accepted - now what? Inspection, appraisal, title search, final walk-through, closing day. Each step manageable with a guide. #DFWRealEstate #SmartMove #GailSights",
+          "createdAt": "2026-11-13T15:02:55.865Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:d4698807c35f7d4b28eb2e39/app.bsky.feed.post/3n2737ys7wk2w",
+        "indexedAt": "2026-11-13T13:20:49.078Z",
+        "author": {
+          "did": "did:plc:d4698807c35f7d4b28eb2e39",
+          "handle": "user-d4698807.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "almost as good as the 2024 crowdstrike outage happening during the closing day of easst/4s",
+          "createdAt": "2026-11-13T13:20:48.986Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:75ea0889813103f240f6c486/app.bsky.feed.post/3n24uxxoflc2y",
+        "indexedAt": "2026-11-12T16:23:58.673Z",
+        "author": {
+          "did": "did:plc:75ea0889813103f240f6c486",
+          "handle": "user-75ea0889.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Closing Day 1 of the 1st Global Supply Chains Forum, panellists highlighted key points to tackle during the next day, including: value chain collaboration, lifecycle approach to product design, local communities' needs for a circular future that does not recycle toxics.",
+          "createdAt": "2026-11-12T16:23:37.431Z",
+          "langs": [
+            "en"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -76,3 +76,9 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Decision:** `cacheComponents` (on by default in the Next.js 16 template) is turned off.
 - **Why:** every page is behind the shared login and shows live data from the database, so nothing can be prerendered. With Cache Components on, every cookie read must sit behind a `<Suspense>` boundary and every route is checked for "instant navigation", which adds code with no benefit here.
 - **Considered:** keeping it on and using `use cache: private` for the session. Worth revisiting only if pages get slow.
+
+### D18. Bluesky: app password if set, anonymous AppView otherwise; quote phrases
+- **Found on 2026-11-29:** `public.api.bsky.app` returns 403 for `searchPosts`, but `api.bsky.app` answers without a token. The adapter logs in with the app password when `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` are set (the documented route) and falls back to anonymous access otherwise, so local development works with no account.
+- **Risk:** anonymous search is undocumented and may stop. Production should always set an app password.
+- **Found:** search matches separate words unless the phrase is quoted. `got the keys` returned unrelated posts, while `"got the keys"` returned real move-ins plus song lyrics. Phrase-bank queries must be sent in quotes (Phase 2, `expandQueries`).
+- **Fixtures** hold real public posts, trimmed to the fields the adapter reads (no avatars, counts or embeds). They are test data, so they are not covered by the 30-day retention rule. If the repository becomes public, pseudonymize the handles first.

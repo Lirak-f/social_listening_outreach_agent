@@ -1,0 +1,818 @@
+{
+  "query": "\"we're expecting\"",
+  "recordedAt": "2026-11-29T12:50:11.993Z",
+  "pseudonymized": true,
+  "response": {
+    "posts": [
+      {
+        "uri": "at://did:plc:10817a711645a35ff82c881a/app.bsky.feed.post/3n3h7wvvi7c2j",
+        "indexedAt": "2026-11-29T12:31:42.248Z",
+        "author": {
+          "did": "did:plc:10817a711645a35ff82c881a",
+          "handle": "user-10817a71.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We labor to make a house a home, then every time we're expecting visitors, we rush to turn it back into a house.\n-Robert Breault",
+          "createdAt": "2026-11-29T12:31:42.200Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:d840719ac7b785da96aa951a/app.bsky.feed.post/3n3h7iasbsk24",
+        "indexedAt": "2026-11-29T12:23:31.149Z",
+        "author": {
+          "did": "did:plc:d840719ac7b785da96aa951a",
+          "handle": "user-d840719a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Good morning, Jean! That sunrise from your archives is absolutely beautiful! We’re expecting a high near 60 today. Crazy weather indeed! Fingers crossed for a milder winter. Hope you and hubby have a wonderful day and get to enjoy some time outdoors, too. 😊 ☀️🚶🏼‍♂️ 😘",
+          "createdAt": "2026-11-29T12:23:30.314Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f9e837c55b40375c13daf5f5/app.bsky.feed.post/3n3h3n4tjcc2k",
+        "indexedAt": "2026-11-29T11:14:39.450Z",
+        "author": {
+          "did": "did:plc:f9e837c55b40375c13daf5f5",
+          "handle": "user-f9e837c5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We’re expecting to loose a few people over it",
+          "createdAt": "2026-11-29T11:14:38.966Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:166f57bab1be1d23bc5fd4cd/app.bsky.feed.post/3n3gpnmvzzs2n",
+        "indexedAt": "2026-11-29T07:40:11.939Z",
+        "author": {
+          "did": "did:plc:166f57bab1be1d23bc5fd4cd",
+          "handle": "user-166f57ba.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "WE're expecting 39 later this week where I am and gosh air con is a saviour \n\nShare and/ support plz",
+          "createdAt": "2026-11-29T07:40:10.923Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:46b960e01b86f499c9ed3091/app.bsky.feed.post/3n3fzong4u62u",
+        "indexedAt": "2026-11-29T01:07:04.048Z",
+        "author": {
+          "did": "did:plc:46b960e01b86f499c9ed3091",
+          "handle": "user-46b960e0.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "11/28/26: We're expecting a quiet Sunday as clouds move in. Our next chance at rain and snow arrives Monday. https://localnews8.com/weather/local-forecast/2026/11/28/stormy-weather-arriving-late-sunday-into-monday/   ",
+          "createdAt": "2026-11-29T01:07:02.627Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:943ccc77aac594401df6e3dd/app.bsky.feed.post/3n3fqskvfrja2",
+        "indexedAt": "2026-11-28T22:28:13.347Z",
+        "author": {
+          "did": "did:plc:943ccc77aac594401df6e3dd",
+          "handle": "user-943ccc77.bsky.example",
+          "labels": [
+            {
+              "val": "bridged-from-bridgy-fed-web"
+            }
+          ]
+        },
+        "record": {
+          "text": "",
+          "createdAt": "2026-11-28T18:07:03.000Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:cb53c27390e6ea5563ffc72b/app.bsky.feed.post/3n3evca6qf22m",
+        "indexedAt": "2026-11-28T14:15:56.649Z",
+        "author": {
+          "did": "did:plc:cb53c27390e6ea5563ffc72b",
+          "handle": "user-cb53c273.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Tactically, this will take some working out even for the most knowledgeable of fans.\nI'm guessing with Santos playing, we're expecting an aerial battle.\n#SWFC",
+          "createdAt": "2026-11-28T14:15:51.448Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:a1302f8f820a8d5ff4ce40cc/app.bsky.feed.post/3n3ev3mxaoc2m",
+        "indexedAt": "2026-11-28T14:12:10.545Z",
+        "author": {
+          "did": "did:plc:a1302f8f820a8d5ff4ce40cc",
+          "handle": "user-a1302f8f.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "T-Rump is a bully. Unlike his spineless GOP congressional enablers, we’re expecting our Blue Wavers to stand up to (and hopefully crush the spirit of) this malignant narcissist",
+          "createdAt": "2026-11-28T14:12:09.958Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:06f99409e9f6f21185709b09/app.bsky.feed.post/3n3e3zym2ss2x",
+        "indexedAt": "2026-11-28T06:43:51.245Z",
+        "author": {
+          "did": "did:plc:06f99409e9f6f21185709b09",
+          "handle": "user-06f99409.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Car goes in for inspection Monday. We're expecting a high repair bill, maybe a comvo about replacement entirely. And we love somewhere where walking and public transit are both impossible.",
+          "createdAt": "2026-11-28T06:43:51.511Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:fbffc04aecc7d1305a37f44a/app.bsky.feed.post/3n3dmbvjrzc2g",
+        "indexedAt": "2026-11-28T02:01:57.745Z",
+        "author": {
+          "did": "did:plc:fbffc04aecc7d1305a37f44a",
+          "handle": "user-fbffc04a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "…that’s right! \n.. was there much rain there today!?\nWe’re expecting another big rain stone this weekend.. no complaints from me ..we can use all of it! 👏👏👏",
+          "createdAt": "2026-11-28T02:01:56.864Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:343bf207506fd652c0b37855/app.bsky.feed.post/3n3djszh2wk2v",
+        "indexedAt": "2026-11-28T01:17:50.442Z",
+        "author": {
+          "did": "did:plc:343bf207506fd652c0b37855",
+          "handle": "user-343bf207.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "lol fair enough. we’re expecting",
+          "createdAt": "2026-11-28T01:17:50.170Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5ebcdcd260c0b1cfaf9db254/app.bsky.feed.post/3n3cwkxzrbw2n",
+        "indexedAt": "2026-11-27T19:33:20.046Z",
+        "author": {
+          "did": "did:plc:5ebcdcd260c0b1cfaf9db254",
+          "handle": "user-5ebcdcd2.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Flyers Governor releases statement as Matvei Michkov scratched vs. Canucks",
+          "createdAt": "2026-11-27T19:33:19Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:4db22d3fd58f0af41dc4fe48/app.bsky.feed.post/3n3csjmqf4226",
+        "indexedAt": "2026-11-27T18:21:00.450Z",
+        "author": {
+          "did": "did:plc:4db22d3fd58f0af41dc4fe48",
+          "handle": "user-4db22d3f.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Between Yaga’s ending, PNW turkey tornado and this nonsense. I’m starting to think there is always be three #Canucks",
+          "createdAt": "2026-11-27T18:20:58.791Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:49e2024b9408e36bda53ee6d/app.bsky.feed.post/3n3crkjyzlk2v",
+        "indexedAt": "2026-11-27T18:03:36.047Z",
+        "author": {
+          "did": "did:plc:49e2024b9408e36bda53ee6d",
+          "handle": "user-49e2024b.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Lovely. #Flyers\n\n[Friedman] We’re expecting an official announcement shortly from the Flyers, but there is word Matvei Michkov won’t play vs Vancouver this afternoon due to a violation of team rules.",
+          "createdAt": "2026-11-27T18:03:35.742Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:fdcd5023c495948b01ca246b/app.bsky.feed.post/3n3cri6hrzl23",
+        "indexedAt": "2026-11-27T18:02:16.657Z",
+        "author": {
+          "did": "did:plc:fdcd5023c495948b01ca246b",
+          "handle": "user-fdcd5023.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We’re expecting an official announcement shortly from the Flyers, but there is word Matvei Michkov won’t play vs Vancouver this afternoon due to a violation of team rules. \n\nWe will see what further details (if any) might be provided.",
+          "createdAt": "2026-11-27T18:02:16.296416Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:684b8a08ca4c38d7fbac883e/app.bsky.feed.post/3n3cri64pks25",
+        "indexedAt": "2026-11-27T18:02:16.343Z",
+        "author": {
+          "did": "did:plc:684b8a08ca4c38d7fbac883e",
+          "handle": "user-684b8a08.bsky.example",
+          "labels": [
+            {
+              "val": "bot"
+            }
+          ]
+        },
+        "record": {
+          "text": "We’re expecting an official announcement shortly from the Flyers, but there is word Matvei Michkov won’t play vs Vancouver this afternoon due to a violation of team rules. \n\nWe will see what further details (if any) might be provided.",
+          "createdAt": "2026-11-27T18:02:15.171Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:858b63ffc42881ebb03a4b63/app.bsky.feed.post/3n3c7euahk22x",
+        "indexedAt": "2026-11-27T12:38:18.254Z",
+        "author": {
+          "did": "did:plc:858b63ffc42881ebb03a4b63",
+          "handle": "user-858b63ff.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "gods, it's frigid this morning >.<\nI think I heard and felt my clockwork shiver, lmao. we're expecting snow possibly today, and I am NOT ready for it. guh.",
+          "createdAt": "2026-11-27T12:38:17.790Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:b206711636481e9bfc47b1da/app.bsky.feed.post/3n3c2uwlea22a",
+        "indexedAt": "2026-11-27T11:17:49.945Z",
+        "author": {
+          "did": "did:plc:b206711636481e9bfc47b1da",
+          "handle": "user-b2067116.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Yep. AND we’re expecting a hotter than normal summer, with some areas of Australia expecting more flooding than normal.",
+          "createdAt": "2026-11-27T11:17:48.409Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:af7bed2339cfc59a66196a4b/app.bsky.feed.post/3n3c2sejiv226",
+        "indexedAt": "2026-11-27T11:16:25.442Z",
+        "author": {
+          "did": "did:plc:af7bed2339cfc59a66196a4b",
+          "handle": "user-af7bed23.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "What are going to be the romance book trends of 2027? @someone, on @someone, has some thoughts: bookriot.com/romance-book...",
+          "createdAt": "2026-11-27T11:16:22.359Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:34f10f2982313d5f165ceb3b/app.bsky.feed.post/3n3bnbx3ze22r",
+        "indexedAt": "2026-11-27T07:14:33.348Z",
+        "author": {
+          "did": "did:plc:34f10f2982313d5f165ceb3b",
+          "handle": "user-34f10f29.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Hopes for a beach day for you 🤞\nI believe we’re expecting a wet day",
+          "createdAt": "2026-11-27T07:14:32.776Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e5b6bc0768cb8f344db16250/app.bsky.feed.post/3n3b24hab4s2m",
+        "indexedAt": "2026-11-27T01:31:29.155Z",
+        "author": {
+          "did": "did:plc:e5b6bc0768cb8f344db16250",
+          "handle": "user-e5b6bc07.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "\"I feel like Marvel is hiding a much bigger twist than we're expecting\" like no there's no genius plan behind it they cast the worst actor for the role because they knew it'd make them money.",
+          "createdAt": "2026-11-27T01:31:27.270Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e201be4891dcc7e30e4ebf55/app.bsky.feed.post/3n3aubc6m2s2k",
+        "indexedAt": "2026-11-26T23:46:48.451Z",
+        "author": {
+          "did": "did:plc:e201be4891dcc7e30e4ebf55",
+          "handle": "user-e201be48.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "In 2016, I started hosting a transplants Thanksgiving with 9 people.\nBy 2019, we'd grown to 19 people.\nFor some reason, the following year we only had 2.\nIn 2024, we approached peak levels with 17 people.\nLast year we canceled due to COVID.\n\nThis year we're expecting 27. 🙏\nI love this community",
+          "createdAt": "2026-11-26T23:46:47.295Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e1f9f739fc906f8982234515/app.bsky.feed.post/3n3akwvgagc2x",
+        "indexedAt": "2026-11-26T20:59:55.741Z",
+        "author": {
+          "did": "did:plc:e1f9f739fc906f8982234515",
+          "handle": "user-e1f9f739.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Isn't this old news? I am sure I read months ago that the Carney government had put down money for additional parts for future jets over and above the 28 ( ? ) we're expecting to be delivered. I think we have a total of 48 jets on order with a down payment. \nIMO that is enough - Gripen for the rest.",
+          "createdAt": "2026-11-26T20:59:54.688Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:b206711636481e9bfc47b1da/app.bsky.feed.post/3n3afncs67k2q",
+        "indexedAt": "2026-11-26T19:25:06.852Z",
+        "author": {
+          "did": "did:plc:b206711636481e9bfc47b1da",
+          "handle": "user-b2067116.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "the one certainty for the entire continent of Australia is hotter than usual months ahead. Some areas will have more rainfall and flooding than usual. And, of course, we’re expecting thunderstorms because it’s spring and summer.  \nwww.youtube.com/watch?v=EQ-r...",
+          "createdAt": "2026-11-26T19:25:04.461Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:50a4befcf15a1cc1af1bd893/app.bsky.feed.post/3n3abtzr6gk2e",
+        "indexedAt": "2026-11-26T18:17:14.949Z",
+        "author": {
+          "did": "did:plc:50a4befcf15a1cc1af1bd893",
+          "handle": "user-50a4befc.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Yes, State of Emergency in NJ. It's that bad. We're expecting 70mph gusts in the boondocks.",
+          "createdAt": "2026-11-26T18:17:14.904Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:58e0b9275207659f146dca58/app.bsky.feed.post/3n3abstdaz22b",
+        "indexedAt": "2026-11-26T18:16:34.247Z",
+        "author": {
+          "did": "did:plc:58e0b9275207659f146dca58",
+          "handle": "user-58e0b927.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We're expecting the nor'easter about 5 pm, lasting through noon tomorrow. Batteries, charged stuff, candles all at the ready.",
+          "createdAt": "2026-11-26T18:16:34.604Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:d785bf6212d527bcd3dd31da/app.bsky.feed.post/3n37yabytyc2a",
+        "indexedAt": "2026-11-26T15:25:20.047Z",
+        "author": {
+          "did": "did:plc:d785bf6212d527bcd3dd31da",
+          "handle": "user-d785bf62.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Yeah we're expecting rain here too although it hasn't started yet. Gonna take the trash out before it does.\nSister is picking me up later for T-day dinner.",
+          "createdAt": "2026-11-26T15:25:08.781Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:29698ae696a5d63c2fe7f622/app.bsky.feed.post/3n37syiwt3k2y",
+        "indexedAt": "2026-11-26T13:51:20.442Z",
+        "author": {
+          "did": "did:plc:29698ae696a5d63c2fe7f622",
+          "handle": "user-29698ae6.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Lucky! Gah.❄️❄️ We're expecting some after 9:00 tonight. Hope so!",
+          "createdAt": "2026-11-26T13:51:18.905Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:65ff2aae1208d2287b0a443a/app.bsky.feed.post/3n37s6dihac2o",
+        "indexedAt": "2026-11-26T13:36:41.349Z",
+        "author": {
+          "did": "did:plc:65ff2aae1208d2287b0a443a",
+          "handle": "user-65ff2aae.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "we're expecting severe weather here, too, heavy winds, rain, your situation has me scared lol",
+          "createdAt": "2026-11-26T13:36:40.782Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:81ae8d78884867d37ff4a94e/app.bsky.feed.post/3n37lbwc2oc2p",
+        "indexedAt": "2026-11-26T11:33:26.142Z",
+        "author": {
+          "did": "did:plc:81ae8d78884867d37ff4a94e",
+          "handle": "user-81ae8d78.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Love, exciting and new, come aboard, we’re expecting you",
+          "createdAt": "2026-11-26T11:33:24.965Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:5b5009fc8aca606c0e7fa138/app.bsky.feed.post/3n374j3wzzc27",
+        "indexedAt": "2026-11-26T07:08:59.949Z",
+        "author": {
+          "did": "did:plc:5b5009fc8aca606c0e7fa138",
+          "handle": "user-5b5009fc.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Apparently, we’re expecting the first snow today. So far, all we have is a grey sky and the general feeling that winter is keeping us waiting. Not exactly a winter wonderland just yet. ☁️❄️\n\n#FirstSnow #NovemberDays",
+          "createdAt": "2026-11-26T07:08:59.648Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:8f5026063b9458e49dd22294/app.bsky.feed.post/3n36ovcutzc2t",
+        "indexedAt": "2026-11-26T03:05:17.652Z",
+        "author": {
+          "did": "did:plc:8f5026063b9458e49dd22294",
+          "handle": "user-8f502606.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "hrm. maybe it's just specific places when hurricanes or whatever is expected\n\nit seems we have them all over in california pretty much whenever we're expecting a storm.",
+          "createdAt": "2026-11-26T03:05:17.186Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:27d66ec1e986e579374169bd/app.bsky.feed.post/3n36m6c6gss2n",
+        "indexedAt": "2026-11-26T02:16:40.249Z",
+        "author": {
+          "did": "did:plc:27d66ec1e986e579374169bd",
+          "handle": "user-27d66ec1.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Days 75 and 76 we've finished off panel 11 and got a start on panel 12! Faster than I anticipated, I'm still waiting on the colors I need for this panel in the mail 😳 It says it'll be here Monday but we're expecting sooner, maybe Friday. We'll see! Oh, and Snowdrift starts uploading on the 27th!!",
+          "createdAt": "2026-11-26T02:16:37.211Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:89a5312a38989b059bf8877c/app.bsky.feed.post/3n36iupjsfc27",
+        "indexedAt": "2026-11-26T01:17:35.251Z",
+        "author": {
+          "did": "did:plc:89a5312a38989b059bf8877c",
+          "handle": "user-89a5312a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We're expecting a big storm in New York tomorrow so they've postponed the Macy's parade til Saturday. Luckily @someone has got you covered for Thanksgiving parade-related insanity:\nyoutu.be/u2Yb3_VL13c?...",
+          "createdAt": "2026-11-26T01:17:34.446Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:c554fbe55658d8b08349d8d7/app.bsky.feed.post/3n36e2nap2s2h",
+        "indexedAt": "2026-11-25T23:51:25.446Z",
+        "author": {
+          "did": "did:plc:c554fbe55658d8b08349d8d7",
+          "handle": "user-c554fbe5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "let's see if this bus will arrive in trenton in time for me to transfer to the train to philly. currently we're expecting a 12 minute gap for transfer.",
+          "createdAt": "2026-11-25T23:51:24.672Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:39c4f8c05d51900288980258/app.bsky.feed.post/3n36dmxzzvc2x",
+        "indexedAt": "2026-11-25T23:43:50.557Z",
+        "author": {
+          "did": "did:plc:39c4f8c05d51900288980258",
+          "handle": "user-39c4f8c0.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "The Thanksgiving table gets longer every year—we’re expecting more than 30 family, friends, colleagues, & students for Thanksgiving tomorrow!",
+          "createdAt": "2026-11-25T23:43:46.217Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:90ed1b6a468c58422b240ccd/app.bsky.feed.post/3n367x4icm223",
+        "indexedAt": "2026-11-25T22:37:52.051Z",
+        "author": {
+          "did": "did:plc:90ed1b6a468c58422b240ccd",
+          "handle": "user-90ed1b6a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We're expecting a call from a doctor or I wouldn't have answered. It was in the right area code.",
+          "createdAt": "2026-11-25T22:37:51.464Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:94ab8417cfefc232e98c90d7/app.bsky.feed.post/3n366pyaets2a",
+        "indexedAt": "2026-11-25T22:16:00.647Z",
+        "author": {
+          "did": "did:plc:94ab8417cfefc232e98c90d7",
+          "handle": "user-94ab8417.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "I ordered a tiny pride badge from a well known company. Email from EVRI, usual \"we're expecting your parcel\". FFS, it would have fitted in a normal envelope! Long story short, EVRI lost it, company offerred replacement, I said \"only if Royal Mail\", they said \"Can't guarantee, luck of the draw\" 🤦🏼‍♀️",
+          "createdAt": "2026-11-25T22:15:58.387Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:00bc7a0a8c224ea81abd71e4/app.bsky.feed.post/3n364skgqes27",
+        "indexedAt": "2026-11-25T21:41:40.151Z",
+        "author": {
+          "did": "did:plc:00bc7a0a8c224ea81abd71e4",
+          "handle": "user-00bc7a0a.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "All due respect, given that tomorrow we're expecting a legit all-out noreaster, it's basically a safety issue.\n\nNYC already had several very majorcl events, festivals and concerts and such, cancelled this year.\n\nwww.cbsnews.com/newyork/news...",
+          "createdAt": "2026-11-25T21:41:37.095Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:e51a9bdd6a28204e9c4b0ff0/app.bsky.feed.post/3n363m2soxr27",
+        "indexedAt": "2026-11-25T21:20:05.856Z",
+        "author": {
+          "did": "did:plc:e51a9bdd6a28204e9c4b0ff0",
+          "handle": "user-e51a9bdd.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We've had to cover something with a black box.\nRight now we can't say why.\nSome other things we're expecting to \"censor\" in the future:\n\n• \"A big present with a sticker on it\"\n• \"Something on a wall, in a black house\"\n• \"Written on a chalkboard\"",
+          "createdAt": "2026-11-25T21:20:02.21506700Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:f313046511df592610598661/app.bsky.feed.post/3n35zlmszc22y",
+        "indexedAt": "2026-11-25T20:44:04.147Z",
+        "author": {
+          "did": "did:plc:f313046511df592610598661",
+          "handle": "user-f3130465.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "These are the games where we desperately need a player to put his foot on the ball and look up. \n\nThis desperation shit is out undoing a lot of times. \n\nOutstanding from Seimen again. But fuck we’re expecting far too much from him already. \n\n#VfB",
+          "createdAt": "2026-11-25T20:44:03.489Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:84ce76b51b2f7102e275d02e/app.bsky.feed.post/3n35wyh3pw22l",
+        "indexedAt": "2026-11-25T19:57:30.945Z",
+        "author": {
+          "did": "did:plc:84ce76b51b2f7102e275d02e",
+          "handle": "user-84ce76b5.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We're expecting GOOD to MODERATE air quality for the holiday weekend with significant wind and rain. Visit pscleanair.gov/burnban for the latest air quality burn ban status",
+          "createdAt": "2026-11-25T19:57:32.464Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:458f0587e464c79054997fa2/app.bsky.feed.post/3n35wwtcnkc2r",
+        "indexedAt": "2026-11-25T19:56:38.453Z",
+        "author": {
+          "did": "did:plc:458f0587e464c79054997fa2",
+          "handle": "user-458f0587.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Not sure if I should try to cook dinner tomorrow with the 50MPH wind gusts we're expecting ALL FRIGGING DAY.  \n\nTrees are going to be falling like republicans in the midterms, and that means power outages.",
+          "createdAt": "2026-11-25T19:56:38.166Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:20df12da27525ab97d39a66a/app.bsky.feed.post/3n35wpmij422w",
+        "indexedAt": "2026-11-25T19:52:40.746Z",
+        "author": {
+          "did": "did:plc:20df12da27525ab97d39a66a",
+          "handle": "user-20df12da.bsky.example",
+          "labels": [
+            {
+              "val": "!no-unauthenticated"
+            }
+          ]
+        },
+        "record": {
+          "text": "Goddamn I hate this administration.\n\nThe assertion that the CEO of our leading chip manufacturer was fucking a Chinese spy is what we're expecting you to investigate, you fucking moron! \n\nwww.tiktok.com/@someone",
+          "createdAt": "2026-11-25T19:52:36.137Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:44863a5c5700df8e68e5d83b/app.bsky.feed.post/3n35suczkvk2k",
+        "indexedAt": "2026-11-25T18:43:39.448Z",
+        "author": {
+          "did": "did:plc:44863a5c5700df8e68e5d83b",
+          "handle": "user-44863a5c.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "News is fragged. I think it's going to suck until January at least. \n\nWe're expecting snow soon too. \n\nStay warm...\n\n🤘❤️",
+          "createdAt": "2026-11-25T18:43:39.010Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:fcb65add55e54df62bbc9022/app.bsky.feed.post/3n35jfisbwk26",
+        "indexedAt": "2026-11-25T15:54:19.156Z",
+        "author": {
+          "did": "did:plc:fcb65add55e54df62bbc9022",
+          "handle": "user-fcb65add.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "We’re expecting a “cold front” in the 60s. That’s laughable.",
+          "createdAt": "2026-11-25T15:54:18.074Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:ec2fb45c48f59fbec54b3cea/app.bsky.feed.post/3n35ibdol7k2m",
+        "indexedAt": "2026-11-25T15:34:05.240Z",
+        "author": {
+          "did": "did:plc:ec2fb45c48f59fbec54b3cea",
+          "handle": "user-ec2fb45c.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Good morning and happy Wednesday, Jim. It’s cold here too, and we’re expecting rain all day tomorrow and all day Friday, so I feel for the folks who are traveling. Wishing you and yours a wonderful upcoming holiday weekend, my friend. 👋☕️😁🫶￼",
+          "createdAt": "2026-11-25T15:34:04.750Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:1f2af5ab8a237aa64d368f28/app.bsky.feed.post/3n35hatohdu2i",
+        "indexedAt": "2026-11-25T15:16:00.043Z",
+        "author": {
+          "did": "did:plc:1f2af5ab8a237aa64d368f28",
+          "handle": "user-1f2af5ab.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "Adrian Goodwin - McLaren F1 - Associate Director, Car Race Engineering: We’re expecting another close battle in Qatar between ourselves and the leading teams. \n\n📸McLaren",
+          "createdAt": "2026-11-25T15:15:54.227Z",
+          "langs": [
+            "en"
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:f7047f6052044e3890815f2d/app.bsky.feed.post/3n35czj7znk2i",
+        "indexedAt": "2026-11-25T14:00:14.347Z",
+        "author": {
+          "did": "did:plc:f7047f6052044e3890815f2d",
+          "handle": "user-f7047f60.bsky.example",
+          "labels": []
+        },
+        "record": {
+          "text": "What We’re Tracking Cool week continues Nighttime lows near 20° Dry holiday travel We’re expecting to see more cloud cover today for the majority of our area; however, one or two areas of flu…",
+          "createdAt": "2026-11-25T14:00:13.391Z"
+        }
+      }
+    ]
+  }
+}
