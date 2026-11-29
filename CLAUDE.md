@@ -106,7 +106,7 @@ npm run db:migrate        # apply migrations to DATABASE_URL
 npm run db:push           # push the schema directly (quick local iteration)
 npm run db:studio         # browse the database in Drizzle Studio
 npm run fixtures:bluesky  # re-record fixtures/bluesky/*.json
-# npm run eval            # Phase 3: signal evaluation on the labeled set
+npm run eval              # signal engine on eval/labeled-posts.json (calls the real LLM; EVAL_RUNS=3 for variance)
 ```
 
 ## Custom commands

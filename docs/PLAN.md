@@ -27,7 +27,8 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Run extraction on the recorded fixtures with a real Groq key and tune the prompt (D24)
 - [ ] Try Groq strict `json_schema` mode (D23)
 - [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest (create the production Neon branch first, D20)
-- [ ] Labeled eval set (60+ posts, including hard negatives). Pseudonymized, the repo is public
+- [x] Labeled eval set (81 posts in `eval/labeled-posts.json`, 40 synthetic, including hard negatives) and `npm run eval` (precision, recall, per type, `EVAL_RUNS=3` for variance)
+- [ ] Review the eval labels, especially the Albanian posts
 
 ## Phase 3: Review experience
 - [ ] Search page: keywords, source filters, "Fetch fresh", ranked lead list
@@ -37,7 +38,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Audit log
 - [ ] Manual import page
 - [ ] Daily cron route + retention job
-- [ ] `npm run eval`: keyword baseline vs signal engine, precision@20
+- [ ] `npm run eval`: add the keyword baseline and precision@20
 
 ## Phase 4: Polish
 - [ ] Empty, loading and error states

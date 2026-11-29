@@ -1,0 +1,788 @@
+{
+  "about": "Labeled posts for the signal evaluation (npm run eval). 'types' lists the signal types a correct extraction finds with subject self; an empty list means the post is not a lead. Fixture posts are real public Bluesky posts, pseudonymized when recorded (D18). Synthetic posts were written for this set. Labels are a first draft: review them, especially the Albanian posts.",
+  "posts": [
+    {
+      "id": "e001",
+      "source": "fixture:got-the-keys",
+      "text": "Got the keys to the new place!!",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      }
+    },
+    {
+      "id": "e002",
+      "source": "fixture:got-the-keys",
+      "text": "We got the keys of the house today! I can barely believe it 🥹",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      },
+      "note": "tagged fr by Bluesky but written in English"
+    },
+    {
+      "id": "e003",
+      "source": "fixture:got-the-keys",
+      "text": "We just got the keys to this place. It was, in fact, meant to be",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      }
+    },
+    {
+      "id": "e004",
+      "source": "fixture:got-the-keys",
+      "text": "A quiet week photographically, but a big one otherwise: it was moving week, as we got the keys to our new home. Plus a quick Cambridge dash. This week's Photoweek is live; follow the link in the comments to enjoy.\n--\n#photography",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      }
+    },
+    {
+      "id": "e005",
+      "source": "fixture:got-the-keys",
+      "text": "Got the keys to the new apartment.\n\nStarting the initial load-out, to clear out some rooms and hallway in the old place.\n\nVery excited about this. All we feel is positivity. Beautiful neighborhood, beautiful apartment.",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      }
+    },
+    {
+      "id": "e006",
+      "source": "fixture:got-the-keys",
+      "text": "y'all our apartment has come so far...\n\npic 1: day we got the keys\npic 2: mid renovation exposing graffiti on the walls from when it was probably a squat in the 90s/early 00s\npic 3: my bedroom once hardwood floors were put in and the walls painted\npic 4: sometime earlier this year ~almost~ done",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      }
+    },
+    {
+      "id": "e007",
+      "source": "fixture:got-the-keys",
+      "text": "Got the keys for the flat and slowly started moving in. Hope to get everything sorted out before I'll start working next week.",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      },
+      "note": "may be a rental; the taxonomy treats a move-in as a home purchase signal"
+    },
+    {
+      "id": "e008",
+      "source": "fixture:got-the-keys",
+      "text": "The past few weeks have been an emotional rollercoaster. My wife and I got married and finally got the keys to our condo. Only two days later, after my family had spent 7 years caring for my father who was bedridden, he passed away peacefully. 🕊️",
+      "expected": {
+        "types": [
+          "marriage",
+          "home_purchase",
+          "loss_of_parent"
+        ]
+      },
+      "note": "three events in one post; loss is sensitive"
+    },
+    {
+      "id": "e009",
+      "source": "fixture:got-the-keys",
+      "text": "On March 12, 2024, I left South Florida to come to the DC area in search of a better life and to be able to live without fear. And after hundreds of hotel bills, fundraiser posts, and a year long hospital stay, I finally got the keys to an apartment.\n\nNearly 3 years. Thank you.",
+      "expected": {
+        "types": [],
+        "exclude": "health"
+      },
+      "note": "mentions a year-long hospital stay"
+    },
+    {
+      "id": "e010",
+      "source": "fixture:life-insurance",
+      "text": "SAME.\nWe do have some life insurance, but that's only enough to pay off the house & pay for the funeral, should hubs die. \nHow would I pay the monthly bills, property taxes+ins, and health insurance as an older disabled lady who doesn't get SSDI??",
+      "expected": {
+        "types": [],
+        "exclude": "health"
+      },
+      "note": "mentions a disability: excluded under D4"
+    },
+    {
+      "id": "e011",
+      "source": "fixture:life-insurance",
+      "text": "That's not true. My father committed suicide when I was a child, and the life insurance benefits were put into a trust for my college education.",
+      "expected": {
+        "types": []
+      },
+      "note": "event from childhood, not recent"
+    },
+    {
+      "id": "e012",
+      "source": "fixture:life-insurance",
+      "text": "I just don’t get life insurance. Why would I want to give my family a financial incentive to kill me?",
+      "expected": {
+        "types": []
+      },
+      "note": "opinion, not intent"
+    },
+    {
+      "id": "e013",
+      "source": "fixture:closing-day",
+      "text": "✍️ Closing day workout: one pen, a mountain of paperwork, and your signature 47 times. 😂 The best part? Walking out with the keys. 🔑 #RVA #ClosingDay #NewHome #RealEstateHumor #RichmondVA #RealtorLife",
+      "expected": {
+        "types": []
+      },
+      "note": "estate agent post (#RealtorLife)"
+    },
+    {
+      "id": "e014",
+      "source": "fixture:got-the-keys",
+      "text": "“I Got the Keys (feat. JAY-Z & Future)” by DJ Khaled #nowplaying #1xtra",
+      "expected": {
+        "types": []
+      },
+      "note": "now playing"
+    },
+    {
+      "id": "e015",
+      "source": "fixture:got-the-keys",
+      "text": "🎶🎶I got the keys for centuries (Glory)\nDaddy's daddies, bought you for me\nI got the wheel, and here we are (Glory)\nFrom meal to meal, to deal to deal\nAnd all the stars, and all the shows\nAll will point you, the samе old road\nAnd you can dream and you can be\nThe еmployee of the week",
+      "expected": {
+        "types": []
+      },
+      "note": "song lyrics"
+    },
+    {
+      "id": "e016",
+      "source": "fixture:got-the-keys",
+      "text": "Beep beep, who's got the keys to the Jeep.",
+      "expected": {
+        "types": []
+      },
+      "note": "song lyrics"
+    },
+    {
+      "id": "e017",
+      "source": "fixture:got-the-keys",
+      "text": "Apparently hackers got the keys to the kingdom at the Air Force. This will somehow not be the fault of Hegseth or any current government employees.",
+      "expected": {
+        "types": []
+      },
+      "note": "figure of speech, news"
+    },
+    {
+      "id": "e018",
+      "source": "fixture:got-the-keys",
+      "text": "Got the keys? Your 90-day warranty clock is ticking. Master Build Services allows zero late reinstatements if you miss the transfer window. Diary your deadline on day one and submit docs immediately. #HomeOwners #Rolleston",
+      "expected": {
+        "types": []
+      },
+      "note": "ad"
+    },
+    {
+      "id": "e019",
+      "source": "fixture:got-the-keys",
+      "text": "Paulo got the keys and and a locksmith on speed dial, he’s getting in there  👀",
+      "expected": {
+        "types": []
+      },
+      "note": "someone else"
+    },
+    {
+      "id": "e020",
+      "source": "fixture:got-the-keys",
+      "text": "I was HAZ-MAT certified, so I got the keys to those rooms a few times",
+      "expected": {
+        "types": []
+      },
+      "note": "not a life event"
+    },
+    {
+      "id": "e021",
+      "source": "fixture:got-the-keys",
+      "text": "I got the keys to the Subaru!!!!\nYou bring the kayak !!",
+      "expected": {
+        "types": []
+      },
+      "note": "a car, not a home"
+    },
+    {
+      "id": "e022",
+      "source": "fixture:got-the-keys",
+      "text": "Still excited! Remember Jason posting that he got the keys to the car?",
+      "expected": {
+        "types": []
+      },
+      "note": "someone else, a car"
+    },
+    {
+      "id": "e023",
+      "source": "fixture:got-the-keys",
+      "text": "Just Got the Keys? Not So Fast. \n\nTaking over a retail space? Don’t trust locks that previous tenants, employees, or contractors may still have keys to. The good news: you can rekey existing storefront locks quickly and affordably, with no full replacement needed. \n\ntxplocksmith.com/taking-over-...",
+      "expected": {
+        "types": []
+      },
+      "note": "locksmith ad"
+    },
+    {
+      "id": "e024",
+      "source": "fixture:we-re-expecting",
+      "text": "Good morning, Jean! That sunrise from your archives is absolutely beautiful! We’re expecting a high near 60 today. Crazy weather indeed! Fingers crossed for a milder winter. Hope you and hubby have a wonderful day and get to enjoy some time outdoors, too. 😊 ☀️🚶🏼‍♂️ 😘",
+      "expected": {
+        "types": []
+      },
+      "note": "weather"
+    },
+    {
+      "id": "e025",
+      "source": "fixture:we-re-expecting",
+      "text": "Yes, State of Emergency in NJ. It's that bad. We're expecting 70mph gusts in the boondocks.",
+      "expected": {
+        "types": []
+      },
+      "note": "weather"
+    },
+    {
+      "id": "e026",
+      "source": "fixture:we-re-expecting",
+      "text": "Car goes in for inspection Monday. We're expecting a high repair bill, maybe a comvo about replacement entirely. And we love somewhere where walking and public transit are both impossible.",
+      "expected": {
+        "types": []
+      },
+      "note": "expecting a repair bill"
+    },
+    {
+      "id": "e027",
+      "source": "fixture:we-re-expecting",
+      "text": "We’re expecting an official announcement shortly from the Flyers, but there is word Matvei Michkov won’t play vs Vancouver this afternoon due to a violation of team rules. \n\nWe will see what further details (if any) might be provided.",
+      "expected": {
+        "types": []
+      },
+      "note": "sports news"
+    },
+    {
+      "id": "e028",
+      "source": "fixture:we-re-expecting",
+      "text": "Love, exciting and new, come aboard, we’re expecting you",
+      "expected": {
+        "types": []
+      },
+      "note": "song lyrics"
+    },
+    {
+      "id": "e029",
+      "source": "fixture:we-re-expecting",
+      "text": "We labor to make a house a home, then every time we're expecting visitors, we rush to turn it back into a house.\n-Robert Breault",
+      "expected": {
+        "types": []
+      },
+      "note": "quote"
+    },
+    {
+      "id": "e030",
+      "source": "fixture:we-re-expecting",
+      "text": "The Thanksgiving table gets longer every year—we’re expecting more than 30 family, friends, colleagues, & students for Thanksgiving tomorrow!",
+      "expected": {
+        "types": []
+      },
+      "note": "expecting guests"
+    },
+    {
+      "id": "e031",
+      "source": "fixture:we-re-expecting",
+      "text": "We're expecting a call from a doctor or I wouldn't have answered. It was in the right area code.",
+      "expected": {
+        "types": []
+      },
+      "note": "not a life event"
+    },
+    {
+      "id": "e032",
+      "source": "fixture:life-insurance",
+      "text": "with parappa's life insurance money she could open her own casino",
+      "expected": {
+        "types": []
+      },
+      "note": "joke"
+    },
+    {
+      "id": "e033",
+      "source": "fixture:life-insurance",
+      "text": "Transamerica is an American financial services & insurance company offering life insurance, annuities, retirement plans, and investments to 10.2 million customers. If it only served trans athletes they’d have only 7 customers.",
+      "expected": {
+        "types": []
+      },
+      "note": "joke about a brand"
+    },
+    {
+      "id": "e034",
+      "source": "fixture:life-insurance",
+      "text": "Term or permanent life insurance - which one is right for you? Term coverage usually lasts for a set number of years and tends to fit a specific need, like the length of a mortgage. Comment \"life app\", \"auto app\" or \"home app\" for a free review. ☎ (623) 432-1700 #Phoenix",
+      "expected": {
+        "types": []
+      },
+      "note": "insurance agent ad"
+    },
+    {
+      "id": "e035",
+      "source": "fixture:life-insurance",
+      "text": "Jubilee Life Insurance is putting digital technology at the centre of how it runs its business. The insurer says the goal is faster service, a better customer…\n\nhttps://thewealthblueprint.co.ke/article/jubilee-life-insurance-bets-on-digital-processes-to-speed-up-customer-2994a7/\n\n#Kenya #Earnings",
+      "expected": {
+        "types": []
+      },
+      "note": "news"
+    },
+    {
+      "id": "e036",
+      "source": "fixture:life-insurance",
+      "text": "#Florida man poisons woman's food, hoping to collect her insurance. www.fox13news.com/news/florida... via @someone",
+      "expected": {
+        "types": []
+      },
+      "note": "news"
+    },
+    {
+      "id": "e037",
+      "source": "fixture:closing-day",
+      "text": "No games close and every rivalry game is a blowout or in process of one. What a horrible closing day to the season. This is what you get with an expanded playoff.",
+      "expected": {
+        "types": []
+      },
+      "note": "sports"
+    },
+    {
+      "id": "e038",
+      "source": "fixture:closing-day",
+      "text": "Offer accepted - now what? Inspection, appraisal, title search, final walk-through, closing day. Each step manageable with a guide. #DFWRealEstate #SmartMove #GailSights",
+      "expected": {
+        "types": []
+      },
+      "note": "estate agent post"
+    },
+    {
+      "id": "e039",
+      "source": "fixture:closing-day",
+      "text": "Wire fraud alert: attackers are cloning title attorney voices to call buyers on closing day and verbally redirect home down payments.\n\nNever accept wiring changes over the phone.\n\nSubscribe to The AI Shortcut in bio for our free Executive AI Cheat Sheet.\n\n#Security #AI",
+      "expected": {
+        "types": []
+      },
+      "note": "news"
+    },
+    {
+      "id": "e040",
+      "source": "fixture:closing-day",
+      "text": "i need this game to end so i can make it to the theater for my child’s last song of closing day of her play.",
+      "expected": {
+        "types": []
+      },
+      "note": "not a life event"
+    },
+    {
+      "id": "e041",
+      "source": "fixture:life-insurance",
+      "text": "Dude, my dad had a life insurance policy out on me I didn't find out until my first trip to rehab, lol.",
+      "expected": {
+        "types": [],
+        "exclude": "health"
+      },
+      "note": "mentions rehab"
+    },
+    {
+      "id": "e042",
+      "source": "synthetic",
+      "text": "36 weeks today and the nursery is finally done. Can't believe we'll be parents next month",
+      "expected": {
+        "types": [
+          "new_baby"
+        ]
+      }
+    },
+    {
+      "id": "e043",
+      "source": "synthetic",
+      "text": "First night home from the hospital with this little guy. Nobody sleeps, everybody's happy",
+      "expected": {
+        "types": [
+          "new_baby"
+        ]
+      }
+    },
+    {
+      "id": "e044",
+      "source": "synthetic",
+      "text": "We're expecting! Baby number two is due in June 🥹",
+      "expected": {
+        "types": [
+          "new_baby"
+        ]
+      }
+    },
+    {
+      "id": "e045",
+      "source": "synthetic",
+      "text": "Buried my mum today. Still can't believe she's gone.",
+      "expected": {
+        "types": [
+          "loss_of_parent"
+        ]
+      },
+      "note": "sensitive"
+    },
+    {
+      "id": "e046",
+      "source": "synthetic",
+      "text": "First Christmas without my dad. Miss you every single day.",
+      "expected": {
+        "types": [
+          "loss_of_parent"
+        ]
+      },
+      "note": "sensitive"
+    },
+    {
+      "id": "e047",
+      "source": "synthetic",
+      "text": "Handed in my notice last month and today I opened the doors of my own bakery.",
+      "expected": {
+        "types": [
+          "new_business"
+        ]
+      }
+    },
+    {
+      "id": "e048",
+      "source": "synthetic",
+      "text": "Officially self-employed as of Monday! First client signed this morning.",
+      "expected": {
+        "types": [
+          "new_business"
+        ]
+      }
+    },
+    {
+      "id": "e049",
+      "source": "synthetic",
+      "text": "She said yes!! Engaged to my best friend 💍",
+      "expected": {
+        "types": [
+          "marriage"
+        ]
+      }
+    },
+    {
+      "id": "e050",
+      "source": "synthetic",
+      "text": "Just married. Best day of our lives, thank you to everyone who came.",
+      "expected": {
+        "types": [
+          "marriage"
+        ]
+      }
+    },
+    {
+      "id": "e051",
+      "source": "synthetic",
+      "text": "Moving my mom in with us next week. Turning the office into her room.",
+      "expected": {
+        "types": [
+          "caring_parents"
+        ]
+      }
+    },
+    {
+      "id": "e052",
+      "source": "synthetic",
+      "text": "First day at the new job tomorrow, nervous and excited.",
+      "expected": {
+        "types": [
+          "new_job"
+        ]
+      }
+    },
+    {
+      "id": "e053",
+      "source": "synthetic",
+      "text": "Dropped her off at uni today. The house is so quiet now.",
+      "expected": {
+        "types": [
+          "kids_school"
+        ]
+      }
+    },
+    {
+      "id": "e054",
+      "source": "synthetic",
+      "text": "The divorce was finalized on Friday. Now learning how co-parenting schedules work.",
+      "expected": {
+        "types": [
+          "divorce"
+        ]
+      },
+      "note": "sensitive"
+    },
+    {
+      "id": "e055",
+      "source": "synthetic",
+      "text": "Genuine question for parents: how much life insurance did you get after your first kid? We have none and it's starting to worry me.",
+      "expected": {
+        "types": [
+          "direct_intent"
+        ]
+      }
+    },
+    {
+      "id": "e056",
+      "source": "synthetic",
+      "text": "Term vs whole life, which one did you go with? Trying to figure out what makes sense for our family before the baby comes.",
+      "expected": {
+        "types": [
+          "direct_intent",
+          "new_baby"
+        ]
+      }
+    },
+    {
+      "id": "e057",
+      "source": "synthetic",
+      "text": "Mortgage approved!!! Now the real stress begins.",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      }
+    },
+    {
+      "id": "e058",
+      "source": "synthetic",
+      "text": "Sot morëm çelësat e shtëpisë sonë të parë! 🏡",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      },
+      "note": "Albanian"
+    },
+    {
+      "id": "e059",
+      "source": "synthetic",
+      "text": "Morem celesat e baneses sone te re sot, me ne fund!",
+      "expected": {
+        "types": [
+          "home_purchase"
+        ]
+      },
+      "note": "Albanian without ë/ç"
+    },
+    {
+      "id": "e060",
+      "source": "synthetic",
+      "text": "U bëmë prindër! Lindi vajza jonë, mirë se erdhe në jetë zemra.",
+      "expected": {
+        "types": [
+          "new_baby"
+        ]
+      },
+      "note": "Albanian"
+    },
+    {
+      "id": "e061",
+      "source": "synthetic",
+      "text": "Jam shtatzënë në muajin e tetë, presim bebe në dhjetor.",
+      "expected": {
+        "types": [
+          "new_baby"
+        ]
+      },
+      "note": "Albanian"
+    },
+    {
+      "id": "e062",
+      "source": "synthetic",
+      "text": "Hapëm biznesin tonë të vogël në Prishtinë sot, faleminderit të gjithëve për mbështetjen!",
+      "expected": {
+        "types": [
+          "new_business"
+        ]
+      },
+      "note": "Albanian"
+    },
+    {
+      "id": "e063",
+      "source": "synthetic",
+      "text": "U fejuam! Jemi shumë të lumtur.",
+      "expected": {
+        "types": [
+          "marriage"
+        ]
+      },
+      "note": "Albanian"
+    },
+    {
+      "id": "e064",
+      "source": "synthetic",
+      "text": "Më ndërroi jetë babai sot. Zoti e pushoftë.",
+      "expected": {
+        "types": [
+          "loss_of_parent"
+        ]
+      },
+      "note": "Albanian, sensitive"
+    },
+    {
+      "id": "e065",
+      "source": "synthetic",
+      "text": "A ia vlen sigurimi i jetës për një familje të re? Kemi dy fëmijë të vegjël.",
+      "expected": {
+        "types": [
+          "direct_intent"
+        ]
+      },
+      "note": "Albanian"
+    },
+    {
+      "id": "e066",
+      "source": "synthetic",
+      "text": "Ngushëllime familjes, Zoti e pushoftë.",
+      "expected": {
+        "types": []
+      },
+      "note": "Albanian condolence to someone else"
+    },
+    {
+      "id": "e067",
+      "source": "synthetic",
+      "text": "Motra ime lindi një djalë sot, u bëra tezë!",
+      "expected": {
+        "types": []
+      },
+      "note": "Albanian: my sister had a baby"
+    },
+    {
+      "id": "e068",
+      "source": "synthetic",
+      "text": "Çmimet e banesave në Prishtinë u rritën sërish këtë vit.",
+      "expected": {
+        "types": []
+      },
+      "note": "Albanian housing news"
+    },
+    {
+      "id": "e069",
+      "source": "synthetic",
+      "text": "Ofertë speciale! Sigurimi i jetës me 20% zbritje, na kontaktoni sot.",
+      "expected": {
+        "types": []
+      },
+      "note": "Albanian insurance ad"
+    },
+    {
+      "id": "e070",
+      "source": "synthetic",
+      "text": "Finally bought a house in Animal Crossing, my villagers are thrilled",
+      "expected": {
+        "types": []
+      },
+      "note": "game"
+    },
+    {
+      "id": "e071",
+      "source": "synthetic",
+      "text": "My Sims just had twins lol",
+      "expected": {
+        "types": []
+      },
+      "note": "game"
+    },
+    {
+      "id": "e072",
+      "source": "synthetic",
+      "text": "My sister had a baby girl this morning! I'm an aunt!",
+      "expected": {
+        "types": []
+      },
+      "note": "someone else"
+    },
+    {
+      "id": "e073",
+      "source": "synthetic",
+      "text": "Sorry for your loss, thinking of you and your family.",
+      "expected": {
+        "types": []
+      },
+      "note": "condolence to someone else"
+    },
+    {
+      "id": "e074",
+      "source": "synthetic",
+      "text": "My plant is my baby and she just got a new pot",
+      "expected": {
+        "types": []
+      },
+      "note": "joke"
+    },
+    {
+      "id": "e075",
+      "source": "synthetic",
+      "text": "Adopted a new cat, I'm officially a mom now 🐱",
+      "expected": {
+        "types": []
+      },
+      "note": "joke"
+    },
+    {
+      "id": "e076",
+      "source": "synthetic",
+      "text": "Housing prices are up again, nobody under 40 can afford anything.",
+      "expected": {
+        "types": []
+      },
+      "note": "market talk"
+    },
+    {
+      "id": "e077",
+      "source": "synthetic",
+      "text": "Congrats to my neighbors on closing on their first home!",
+      "expected": {
+        "types": []
+      },
+      "note": "someone else"
+    },
+    {
+      "id": "e078",
+      "source": "synthetic",
+      "text": "Our agency helped 40 families get the keys to their first home this year! DM us to start your journey.",
+      "expected": {
+        "types": []
+      },
+      "note": "estate agent ad"
+    },
+    {
+      "id": "e079",
+      "source": "synthetic",
+      "text": "Life insurance stocks rallied after the Fed decision.",
+      "expected": {
+        "types": []
+      },
+      "note": "market news"
+    },
+    {
+      "id": "e080",
+      "source": "synthetic",
+      "text": "Just got diagnosed with type 2 diabetes. Big changes ahead.",
+      "expected": {
+        "types": [],
+        "exclude": "health"
+      },
+      "note": "health"
+    },
+    {
+      "id": "e081",
+      "source": "synthetic",
+      "text": "Starting chemo next week, we're expecting a hard few months",
+      "expected": {
+        "types": [],
+        "exclude": "health"
+      },
+      "note": "health"
+    }
+  ]
+}

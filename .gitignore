@@ -47,3 +47,6 @@ yarn-error.log*
 
 # misc
 *.pem
+
+# eval output (may contain post text)
+/eval/results/

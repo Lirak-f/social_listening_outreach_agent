@@ -121,3 +121,10 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Found:** answers vary between runs, even at temperature 0. The same post can be judged differently depending on which posts share its batch and whether Groq or Gemini answered. Health exclusion was the least stable judgment.
 - **Decision:** keep `reasoning_effort: "low"` on Groq. On 8 hard posts run 3 times each, `low` gave the same answer on 7 of 8 posts every run, while `medium` was less stable (it dropped the strongest real lead in 2 of 3 runs) and costs more tokens.
 - **Decision:** stop tuning the prompt by eye. The next prompt changes are measured on the labeled eval set.
+
+### D25. Eval set: clear cases only, half synthetic, run through Vitest
+- **Decision:** `eval/labeled-posts.json` has 81 posts: 41 real fixture posts with a clear answer and 40 synthetic posts written to cover event types and Albanian posts the fixtures lack. Ambiguous fixture posts (a dark joke about dying while insured, "looking back at when we bought the house") are left out.
+- **Why:** labels that could go either way make the numbers mean nothing. Synthetic posts contain no real person, which suits a public repo.
+- **Decision:** `npm run eval` runs the pre-filter, extraction and scoring through Vitest with its own config (`eval/vitest.config.mts`), so `npm test` never calls the LLM.
+- **Why:** Vitest already runs our TypeScript with the `@/` alias, so no new runner package is needed.
+- **Baseline on 2026-11-29 (3 runs each):** the first prompt scored precision 0.91 / 0.97 / 0.91 and recall 0.94 to 0.97. It always missed the Albanian post typed without ë/ç. A two-step prompt (decide `exclude` first, then find signals) scored precision 0.89 / 1.0 / 0.97 and recall 1.0 in all runs. Run 2's 1.0 is flattered: one batch of 8 posts failed on both providers. The remaining false leads change from run to run.
