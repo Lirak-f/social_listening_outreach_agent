@@ -1,12 +1,12 @@
 "use client";
 
-// "Fetch fresh" form: send keywords to /api/ingest and show the people it found, ranked by score,
-// with the evidence for each signal. Phase 3 moves this to a search page that reads the database.
+// "Fetch fresh" form: send keywords to /api/ingest, show a summary of the run, then refresh the
+// page so the lead list below (read from the database) includes what this run stored.
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { Platform } from "@/lib/sources/types";
-import type { IngestResponseJson, PersonJson } from "./api/ingest/response";
+import type { IngestResponseJson } from "./api/ingest/response";
 
 const SOURCE_LABELS: Record<Platform, string> = {
   bluesky: "Bluesky",
@@ -61,6 +61,7 @@ export function FetchFresh({ sources, defaultSources }: { sources: Platform[]; d
         return;
       }
       setState({ kind: "done", result: json as IngestResponseJson });
+      router.refresh(); // re-render the Server Component list with the newly stored leads
     } catch {
       // fetch() itself failed: offline, DNS, or the server is down.
       setState({ kind: "error", message: "Could not reach the server." });
@@ -124,7 +125,7 @@ function Results({ result }: { result: IngestResponseJson }) {
         {result.fetched} fetched, {result.duplicates} duplicates, {result.alreadySeen} seen before,{" "}
         {result.newPosts} new. {dropped} dropped by the pre-filter, {result.analyzed} analyzed.{" "}
         <strong className="text-zinc-900 dark:text-zinc-100">
-          {leads.length} {leads.length === 1 ? "lead" : "leads"}
+          {leads.length} {leads.length === 1 ? "lead" : "leads"} in this run
         </strong>
         {result.people.length > leads.length && `, ${result.people.length - leads.length} below the threshold`}.
         {result.stored && ` Stored ${result.stored.posts} posts with signals.`}
@@ -139,7 +140,7 @@ function Results({ result }: { result: IngestResponseJson }) {
       {result.recordedPosts > 0 && (
         <p role="status" className="mt-2 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">
           {result.recordedPosts} posts are recorded data, not live: the live source failed or recorded mode
-          (USE_FIXTURES) is on. They are marked &quot;recorded data&quot; below. Their author names are
+          (USE_FIXTURES) is on. They are marked &quot;recorded data&quot; in the list. Their author names are
           pseudonyms, so their links do not open real posts.
         </p>
       )}
@@ -161,89 +162,6 @@ function Results({ result }: { result: IngestResponseJson }) {
           {e.usedRecordedData ? " Showing recorded data instead." : ""}
         </p>
       ))}
-
-      <ul className="mt-4 flex flex-col gap-3">
-        {result.people.map((person) => (
-          <Person key={`${person.platform}:${person.handle}`} person={person} />
-        ))}
-      </ul>
     </div>
-  );
-}
-
-function Person({ person }: { person: PersonJson }) {
-  return (
-    <li className={`rounded-md border p-3 ${person.isLead ? "border-zinc-300 dark:border-zinc-700" : "border-zinc-200 opacity-70 dark:border-zinc-800"}`}>
-      <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-zinc-500">
-        <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          {person.score.toFixed(2)}
-        </span>
-        <span className="font-medium text-zinc-800 dark:text-zinc-200">{person.displayName ?? person.handle}</span>
-        <span>@{person.handle}</span>
-        <span>{person.platform}</span>
-        {!person.isLead && <span>below threshold</span>}
-        {person.fromFixture && (
-          <span className="rounded bg-sky-100 px-1.5 py-0.5 font-medium text-sky-800 dark:bg-sky-950 dark:text-sky-200">
-            recorded data
-          </span>
-        )}
-        {person.sensitive && (
-          <span className="rounded bg-violet-100 px-1.5 py-0.5 font-medium text-violet-800 dark:bg-violet-950 dark:text-violet-200">
-            sensitive
-          </span>
-        )}
-      </div>
-
-      {person.posts.map((post) => (
-        <div key={post.url} className="mt-2">
-          <p className="whitespace-pre-wrap break-words text-sm">
-            <Highlighted text={post.text} quotes={post.signals.map((s) => s.evidence)} />
-          </p>
-          <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-zinc-500">
-            <span>{new Date(post.postedAt).toLocaleString()}</span>
-            <a href={post.url} target="_blank" rel="noopener noreferrer" className="underline">
-              Open original post
-            </a>
-          </div>
-          {post.signals.map((s) => (
-            <details key={`${s.type}:${s.evidence}`} className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-              <summary className="cursor-pointer">
-                {s.label}, tier {s.tier}, {s.timing}, adds {s.breakdown.score.toFixed(2)}
-              </summary>
-              <p className="mt-1 font-mono">
-                tier {s.breakdown.tierWeight} × event {s.breakdown.eventWeight} × confidence{" "}
-                {s.breakdown.confidence} × recency {s.breakdown.recency.toFixed(2)} × subject ({s.subject}){" "}
-                {s.breakdown.subjectFactor} = {s.breakdown.score.toFixed(3)}
-              </p>
-            </details>
-          ))}
-        </div>
-      ))}
-    </li>
-  );
-}
-
-/** The post text with each evidence quote marked. Quotes are exact substrings (D13). */
-function Highlighted({ text, quotes }: { text: string; quotes: string[] }) {
-  // Mark every character covered by a quote, then render runs of marked and unmarked text.
-  const marked = new Array<boolean>(text.length).fill(false);
-  for (const quote of quotes) {
-    const at = text.indexOf(quote);
-    if (at !== -1) marked.fill(true, at, at + quote.length);
-  }
-  const parts: { text: string; marked: boolean }[] = [];
-  for (let i = 0; i < text.length; i++) {
-    const last = parts[parts.length - 1];
-    if (last && last.marked === marked[i]) last.text += text[i];
-    else parts.push({ text: text[i], marked: marked[i] });
-  }
-  return parts.map((part, i) =>
-    part.marked ? (
-      <mark key={i} className="rounded bg-yellow-200 px-0.5 dark:bg-yellow-800 dark:text-yellow-50">
-        {part.text}
-      </mark>
-    ) : (
-      <span key={i}>{part.text}</span>
-    ),
   );
 }

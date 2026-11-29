@@ -3,6 +3,7 @@
 Build in this order. Each phase ends with a working, deployed app.
 
 ## Phase 1: Foundation
+
 - [x] `git init`, first commit with the docs
 - [x] Scaffold Next.js + TypeScript + Tailwind, ESLint, Vitest
 - [x] Drizzle schema (`ARCHITECTURE.md` section 9), first migration (`drizzle/0000_init.sql`)
@@ -14,6 +15,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Record the first Bluesky fixtures
 
 ## Phase 2: Signal engine
+
 - [x] `src/config/signals.ts` from `SIGNAL_TAXONOMY.md`, plus `scoring.ts`
 - [x] Pre-filter (rules). Bluesky's `bot` author label is in the fixtures and is a cheap signal
 - [x] LLM client: Groq primary, Gemini fallback on 429, plain `fetch`, settings in `src/config/llm.ts` (D21)
@@ -28,12 +30,13 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Try Groq strict `json_schema` mode: built behind `jsonSchema` in `src/config/llm.ts`, off on the free tier (D33)
 - [x] `ingest()` persists posts with signals and writes `processed` rows for the rest (into the shared database for now, D20)
 - [x] Labeled eval set (71 posts in `eval/labeled-posts.json` after D26, including hard negatives) and `npm run eval` (precision, recall, per type, `EVAL_RUNS=3` for variance)
-- [ ] Review the eval labels
+- [x] Review the eval labels
 
 ## Phase 3: Review experience
+
 - [ ] Replace production GROQ_API_KEY with the new key from `.env.local` (asked, not done)
-- [ ] Search page: keywords, source filters, "Fetch fresh", ranked lead list
-- [ ] Lead detail: signals, highlighted evidence, links to original posts, score breakdown
+- [x] Search page: keywords, source filters, "Fetch fresh", ranked lead list read from the database (D34)
+- [x] Lead detail: signals, highlighted evidence, links to original posts, score breakdown
 - [ ] Draft generation (tone rules, sensitive handling, English only for now, D26)
 - [ ] Edit, approve, reject, "copy and open post", do-not-contact
 - [ ] Audit log
@@ -43,6 +46,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] `npm run eval`: add the keyword baseline and precision@20
 
 ## Phase 4: Polish
+
 - [ ] Empty, loading and error states
 - [ ] Separate Neon branch for production data (D20)
 - [ ] Login rate limit: failed attempts per IP in Postgres, lockout after a threshold (D19)
@@ -51,6 +55,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] End-to-end check on the production URL
 
 ## Later
+
 - [ ] Albanian posts and drafts (draft phrases in `SIGNAL_TAXONOMY.md`, D26)
 - [ ] LLM query expansion for user keywords
 - [ ] "Regenerate draft" with a tone option

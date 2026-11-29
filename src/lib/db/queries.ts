@@ -1,9 +1,10 @@
 // Database reads and writes used by the pipeline. Keep SQL here, not in routes or pages.
 
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, lt, notExists, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, notExists, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { Tier } from "@/config/scoring";
+import type { LeadRow } from "@/lib/leads";
 import type { PersistPlan } from "@/lib/pipeline/persist";
 import { personScore, scoreSignal } from "@/lib/pipeline/score";
 import { postKey, type Platform } from "@/lib/sources/types";
@@ -178,6 +179,45 @@ export async function recomputePersonScores(personIds: string[], now: Date): Pro
         .where(eq(people.id, id));
     }),
   );
+}
+
+/**
+ * Every stored signal with its post and person, for the search page and lead detail.
+ * Pass `platform` to filter by source, or `personId` for one person.
+ * Grouping and scoring happen in code (buildLeads in src/lib/leads.ts).
+ */
+export async function listLeadRows(filter: { platform?: Platform; personId?: string } = {}): Promise<LeadRow[]> {
+  const conditions: SQL[] = [];
+  if (filter.platform) conditions.push(eq(people.platform, filter.platform));
+  if (filter.personId) conditions.push(eq(people.id, filter.personId));
+
+  return getDb()
+    .select({
+      person: {
+        id: people.id,
+        platform: people.platform,
+        handle: people.handle,
+        displayName: people.displayName,
+        profileUrl: people.profileUrl,
+        status: people.status,
+        doNotContact: people.doNotContact,
+      },
+      post: { id: posts.id, url: posts.url, text: posts.text, postedAt: posts.postedAt, fromFixture: posts.fromFixture },
+      signal: {
+        id: signals.id,
+        type: signals.type,
+        tier: signals.tier,
+        subject: signals.subject,
+        timing: signals.timing,
+        evidence: signals.evidence,
+        confidence: signals.confidence,
+        sensitive: signals.sensitive,
+      },
+    })
+    .from(signals)
+    .innerJoin(posts, eq(posts.id, signals.postId))
+    .innerJoin(people, eq(people.id, signals.personId))
+    .where(and(...conditions));
 }
 
 export interface DeleteResult {

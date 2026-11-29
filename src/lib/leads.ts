@@ -1,0 +1,124 @@
+// Turn stored rows (one per signal, joined with its post and person) into leads for the UI.
+// Pure functions only. The query that loads the rows is listLeadRows() in src/lib/db/queries.ts.
+//
+// Scores are computed here, at read time, with today's recency, instead of trusting
+// people.score (which was computed when the person was last ingested and has decayed since).
+// The data is small (30 days, signals only), so this is cheap and always matches the breakdown.
+
+import type { Subject, Tier } from "@/config/scoring";
+import { scoringConfig } from "@/config/scoring";
+import { getSignalType } from "@/config/signals";
+import { isLead, personScore, scoreSignal, type ScoreBreakdown } from "@/lib/pipeline/score";
+import type { Platform } from "@/lib/sources/types";
+
+export interface StoredPerson {
+  id: string;
+  platform: Platform;
+  handle: string;
+  displayName: string | null;
+  profileUrl: string | null;
+  status: "new" | "reviewing" | "contacted";
+  doNotContact: boolean;
+}
+
+export interface StoredPost {
+  id: string;
+  url: string;
+  text: string;
+  postedAt: Date;
+  fromFixture: boolean;
+}
+
+export interface StoredSignal {
+  id: string;
+  type: string;
+  tier: number;
+  subject: Subject;
+  timing: string;
+  evidence: string;
+  confidence: number;
+  sensitive: boolean;
+}
+
+/** One stored signal with its post and person, as listLeadRows() returns it. */
+export interface LeadRow {
+  person: StoredPerson;
+  post: StoredPost;
+  signal: StoredSignal;
+}
+
+export interface LeadSignal extends Omit<StoredSignal, "tier"> {
+  tier: Tier;
+  label: string; // from the taxonomy
+  breakdown: ScoreBreakdown;
+}
+
+export interface LeadPost extends StoredPost {
+  signals: LeadSignal[];
+}
+
+export interface Lead extends StoredPerson {
+  score: number;
+  isLead: boolean; // score passes scoringConfig.leadThreshold
+  sensitive: boolean; // any sensitive signal: gentle draft, no product mention
+  fromFixture: boolean; // any post is recorded data, not live (D14)
+  lastSignalAt: Date;
+  eventTypes: string[]; // distinct signal types, strongest first
+  posts: LeadPost[]; // newest first
+}
+
+/** Group rows by person, score every signal with `now`, highest person score first. */
+export function buildLeads(rows: LeadRow[], now: Date): Lead[] {
+  const byPerson = new Map<string, { person: StoredPerson; posts: Map<string, LeadPost> }>();
+  for (const row of rows) {
+    const entry = byPerson.get(row.person.id) ?? { person: row.person, posts: new Map() };
+    byPerson.set(row.person.id, entry);
+    const post = entry.posts.get(row.post.id) ?? { ...row.post, signals: [] };
+    entry.posts.set(row.post.id, post);
+    const tier = row.signal.tier as Tier;
+    post.signals.push({
+      ...row.signal,
+      tier,
+      label: getSignalType(row.signal.type)?.label ?? row.signal.type,
+      breakdown: scoreSignal({ ...row.signal, tier, postedAt: row.post.postedAt }, now),
+    });
+  }
+
+  const leads: Lead[] = [];
+  for (const { person, posts: postMap } of byPerson.values()) {
+    const posts = [...postMap.values()].sort((a, b) => b.postedAt.getTime() - a.postedAt.getTime());
+    for (const post of posts) post.signals.sort((a, b) => b.breakdown.score - a.breakdown.score);
+    const signals = posts.flatMap((p) => p.signals.map((s) => ({ ...s, postedAt: p.postedAt })));
+    const score = personScore(signals.map((s) => ({ score: s.breakdown.score, postedAt: s.postedAt })), now);
+    const strongestFirst = [...signals].sort((a, b) => b.breakdown.score - a.breakdown.score);
+    leads.push({
+      ...person,
+      score,
+      isLead: isLead(score),
+      sensitive: signals.some((s) => s.sensitive),
+      fromFixture: posts.some((p) => p.fromFixture),
+      lastSignalAt: posts[0].postedAt,
+      eventTypes: [...new Set(strongestFirst.map((s) => s.type))],
+      posts,
+    });
+  }
+  return leads.sort((a, b) => b.score - a.score);
+}
+
+export interface LeadFilters {
+  type?: string; // only people with a signal of this event type
+  includeBelowThreshold?: boolean; // also show people under the lead threshold
+}
+
+/** Apply the search page filters, then keep the top N (scoringConfig.topN by default). */
+export function filterLeads(
+  leads: Lead[],
+  filters: LeadFilters,
+  limit = scoringConfig.topN,
+): { shown: Lead[]; total: number } {
+  const matching = leads.filter(
+    (lead) =>
+      (filters.includeBelowThreshold || lead.isLead) && (!filters.type || lead.eventTypes.includes(filters.type)),
+  );
+  return { shown: matching.slice(0, limit), total: matching.length };
+}

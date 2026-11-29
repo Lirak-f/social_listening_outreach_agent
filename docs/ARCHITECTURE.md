@@ -33,7 +33,7 @@ In code, aggregation runs before persist, since the person grouping decides what
 
 - **Daily collector:** Vercel Cron calls `/api/cron/collect` (protected by `CRON_SECRET`). It runs `ingest()` with the taxonomy phrase bank.
 - **Fetch fresh:** the search page calls `/api/ingest` with the user's own keywords and then shows results from the database.
-- **Search** itself only reads the database (filter by event type, source, score, date), so it is instant.
+- **Search** itself only reads the database (filter by event type, source, below threshold), so it is instant. Scores are computed on read with today's recency (`buildLeads` in `src/lib/leads.ts`, D34).
 
 ## 3. Source adapters
 
@@ -203,6 +203,7 @@ src/
     (auth)/login/
     page.tsx                 search + lead list
     leads/[id]/page.tsx      lead detail + draft review
+    lead-ui.tsx              highlighting, badges, score formula (shared)
     import/page.tsx          manual import
     api/ingest/route.ts      "Fetch fresh"
     api/cron/collect/route.ts
@@ -212,6 +213,7 @@ src/
     pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts
     llm/       client.ts, chat.ts
     db/        schema.ts, client.ts, queries.ts
+    leads.ts   group stored signals into scored leads for the UI
     auth.ts
   config/
     signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts

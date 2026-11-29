@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { scoringConfig } from "@/config/scoring";
+import { buildLeads, filterLeads, type LeadRow } from "@/lib/leads";
+
+const NOW = new Date("2026-11-29T12:00:00Z");
+
+function row(personId: string, postId: string, signal: Partial<LeadRow["signal"]> = {}, postedAt = NOW): LeadRow {
+  return {
+    person: {
+      id: personId,
+      platform: "bluesky",
+      handle: `${personId}.bsky.social`,
+      displayName: null,
+      profileUrl: null,
+      status: "new",
+      doNotContact: false,
+    },
+    post: { id: postId, url: `https://example.test/${postId}`, text: "Finally got the keys!", postedAt, fromFixture: false },
+    signal: {
+      id: `${postId}-${signal.type ?? "home_purchase"}`,
+      type: "home_purchase",
+      tier: 2,
+      subject: "self",
+      timing: "past",
+      evidence: "got the keys",
+      confidence: 0.9,
+      sensitive: false,
+      ...signal,
+    },
+  };
+}
+
+describe("buildLeads", () => {
+  it("groups signals into posts and posts into people", () => {
+    const leads = buildLeads(
+      [row("a", "p1"), row("a", "p1", { type: "new_baby", evidence: "Finally" }), row("a", "p2"), row("b", "p3")],
+      NOW,
+    );
+    expect(leads).toHaveLength(2);
+    const a = leads.find((l) => l.id === "a")!;
+    expect(a.posts).toHaveLength(2);
+    expect(a.posts.find((p) => p.id === "p1")!.signals).toHaveLength(2);
+    expect(a.eventTypes.sort()).toEqual(["home_purchase", "new_baby"]);
+  });
+
+  it("scores with today's recency, so an older post counts less", () => {
+    const fresh = buildLeads([row("a", "p1")], NOW)[0];
+    const old = buildLeads([row("a", "p1", {}, new Date(NOW.getTime() - scoringConfig.halfLifeDays * 86_400_000))], NOW)[0];
+    expect(old.score).toBeCloseTo(fresh.score / 2, 5);
+    // tier 2 (0.85) x home purchase (0.9) x confidence 0.9 x recency 1 x self 1
+    expect(fresh.posts[0].signals[0].breakdown.score).toBeCloseTo(0.85 * 0.9 * 0.9, 5);
+  });
+
+  it("adds signals from several posts with noisy-OR and ranks the highest score first", () => {
+    const [first, second] = buildLeads([row("a", "p1"), row("b", "p2"), row("b", "p3")], NOW);
+    expect(first.id).toBe("b");
+    const single = second.score;
+    expect(first.score).toBeCloseTo(1 - (1 - single) ** 2, 5);
+  });
+
+  it("flags sensitive and recorded data, and sorts posts newest first", () => {
+    const older = new Date("2026-11-20T00:00:00Z");
+    const rows = [row("a", "p1", {}, older), row("a", "p2", { type: "loss_of_parent", sensitive: true })];
+    rows[0].post.fromFixture = true;
+    const [lead] = buildLeads(rows, NOW);
+    expect(lead.sensitive).toBe(true);
+    expect(lead.fromFixture).toBe(true);
+    expect(lead.posts.map((p) => p.id)).toEqual(["p2", "p1"]);
+    expect(lead.lastSignalAt).toEqual(NOW);
+    expect(lead.posts[0].signals[0].label).toBe("Losing a parent");
+  });
+});
+
+describe("filterLeads", () => {
+  const leads = buildLeads(
+    [row("strong", "p1"), row("weak", "p2", { confidence: 0.3, tier: 4 }), row("baby", "p3", { type: "new_baby" })],
+    NOW,
+  );
+
+  it("hides people below the threshold unless asked", () => {
+    expect(filterLeads(leads, {}).shown.map((l) => l.id)).not.toContain("weak");
+    expect(filterLeads(leads, { includeBelowThreshold: true }).shown.map((l) => l.id)).toContain("weak");
+  });
+
+  it("filters by event type", () => {
+    expect(filterLeads(leads, { type: "new_baby" }).shown.map((l) => l.id)).toEqual(["baby"]);
+  });
+
+  it("keeps the top N and reports the total", () => {
+    expect(filterLeads(leads, { includeBelowThreshold: true }, 1)).toMatchObject({ total: 3 });
+    expect(filterLeads(leads, { includeBelowThreshold: true }, 1).shown).toHaveLength(1);
+  });
+});
