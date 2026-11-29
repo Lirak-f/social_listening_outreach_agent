@@ -215,3 +215,8 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Decision:** dropped from the plan on 2026-11-30. The app collects from Bluesky, YouTube comments and Mastodon only. Facebook, Instagram and Reddit posts are not covered at all.
 - **Why:** the team decided it was not needed for now. It also removes the one path where reviewers would paste other people's posts into the app by hand.
 - **Code:** `manual` stays a value of the database's `platform` enum and of `PLATFORMS`, unused. Removing an enum value means a migration that rewrites the enum on five tables of the shared database (D20), for a value no row has. The UI and `/api/ingest` use `SOURCE_PLATFORMS` (the searchable sources) instead. Drop the value with a migration when the database is next reorganized (for example with the production branch, D20).
+
+### D40. Cron runs are written to the audit log
+- **Decision:** both cron routes write one `audit_log` row per run (actor `cron`, action `cron.collect` or `cron.retention`) with the run's counts in `meta`, or `failed` and the error message. `/audit` shows them as one line, for example "bluesky: 200 fetched, 32 analyzed, 10 leads".
+- **Why:** Vercel's Hobby plan keeps runtime logs for about an hour (checked on 2026-11-29: `vercel logs --since 7d` returned only the last hour). A run at 06:00 UTC could not be checked later in the day. The audit log is kept past retention and needs no new table.
+- **What `meta` holds:** counts, event types, search queries (phrase-bank phrases, not user data) and error messages. No post text or author ids. A failed audit write is logged and does not change the route's answer.

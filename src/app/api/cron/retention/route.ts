@@ -3,6 +3,7 @@
 // This route skips the login (src/proxy.ts), so CRON_SECRET is its only gate.
 
 import { isCronRequest } from "@/lib/auth";
+import { recordCronRun } from "@/lib/db/queries";
 import { runRetention } from "@/lib/pipeline/retention";
 
 export async function GET(request: Request) {
@@ -12,9 +13,20 @@ export async function GET(request: Request) {
   try {
     const { cutoff, deleted } = await runRetention();
     console.log("retention: deleted", JSON.stringify(deleted), "stored before", cutoff.toISOString());
+    await record({ cutoff: cutoff.toISOString(), deleted });
     return Response.json({ cutoff: cutoff.toISOString(), deleted });
   } catch (error) {
     console.error("retention failed", error);
+    await record({ failed: true, error: error instanceof Error ? error.message : String(error) });
     return Response.json({ error: "Retention failed." }, { status: 500 });
+  }
+}
+
+/** Keep the run on /audit. If that write fails too, the logs still have the run. */
+async function record(meta: Record<string, unknown>): Promise<void> {
+  try {
+    await recordCronRun("retention", meta);
+  } catch (error) {
+    console.error("retention: could not write the audit row", error);
   }
 }

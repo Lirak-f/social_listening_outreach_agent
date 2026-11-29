@@ -1,5 +1,6 @@
 // The audit log: who wrote, edited, approved, copied or rejected what, newest first.
 // Rows hold ids and the reviewer's name, never post text, and are kept after retention.
+// Cron runs are listed too (actor "cron"), with their counts, since Vercel keeps logs only briefly.
 
 import Link from "next/link";
 import { listAudit } from "@/lib/db/queries";
@@ -18,7 +19,32 @@ const ACTION_LABELS: Record<string, string> = {
   "person.dismiss": "rejected a lead (deleted)",
   "person.do_not_contact": "marked a person do not contact",
   "person.contact_allowed": "allowed contact again",
+  "cron.collect": "ran the daily collector",
+  "cron.retention": "ran the retention job",
 };
+
+type CronRun = { platform: string; fetched: number; analyzed: number; leads: number; recordedPosts: number; errors: string[] };
+type CronMeta = { failed?: boolean; error?: string; runs?: CronRun[]; deleted?: Record<string, number> };
+
+/** One line of counts for a cron row, e.g. "bluesky: 200 fetched, 32 analyzed, 10 leads". */
+function cronSummary(meta: CronMeta): string {
+  if (meta.failed) return `failed: ${meta.error ?? "unknown error"}`;
+  if (meta.runs) {
+    if (meta.runs.length === 0) return "no sources ran";
+    return meta.runs
+      .map((run) => {
+        const parts = [`${run.fetched} fetched`, `${run.analyzed} analyzed`, `${run.leads} leads`];
+        if (run.recordedPosts > 0) parts.push(`${run.recordedPosts} recorded`);
+        if (run.errors.length > 0) parts.push(`${run.errors.length} errors`);
+        return `${run.platform}: ${parts.join(", ")}`;
+      })
+      .join(" · ");
+  }
+  if (meta.deleted) {
+    return `deleted ${Object.entries(meta.deleted).map(([what, n]) => `${n} ${what}`).join(", ")}`;
+  }
+  return "";
+}
 
 export default async function AuditPage() {
   const rows = await listAudit(LIMIT);
@@ -50,6 +76,9 @@ export default async function AuditPage() {
                   </>
                 )}
                 {meta.reason && <span className="text-zinc-500"> · reason: {meta.reason}</span>}
+                {row.entityType === "cron" && (
+                  <span className="text-zinc-500"> · {cronSummary((row.meta ?? {}) as CronMeta)}</span>
+                )}
               </li>
             );
           })}
