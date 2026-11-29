@@ -23,7 +23,7 @@ Architecture: `docs/ARCHITECTURE.md`. Decisions and their reasons: `docs/DECISIO
 ## How to work in this repo
 
 - **Keep code simple and explainable.** Prefer plain functions and clear names over clever abstractions. Comment only what is not obvious. When you write or change code, say in a few sentences what it does and why.
-- **Small, meaningful commits** after each working step, with clear messages (for example `feat(sources): add Bluesky adapter`).
+- **Small, meaningful commits** after each working step, with clear messages (for example `feat(sources): add Bluesky adapter`). Commits use the local git identity only: **no `Co-Authored-By` or other AI attribution lines** in commit messages or PR descriptions.
 - **Record real trade-offs** in `docs/DECISIONS.md`.
 - **Config over code.** The signal taxonomy, weights, prompts, tone rules and source settings live in `src/config/`, never inline.
 - **Ask before** adding a new dependency, paid service or infrastructure piece.
