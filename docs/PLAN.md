@@ -3,23 +3,26 @@
 Build in this order. Each phase ends with a working, deployed app.
 
 ## Phase 1: Foundation
-- [ ] `git init`, first commit with the docs
-- [ ] Scaffold Next.js + TypeScript + Tailwind, ESLint, Vitest
-- [ ] Neon database, Drizzle schema (`ARCHITECTURE.md` section 9), first migration
-- [ ] `src/lib/sources/types.ts` + Bluesky adapter (app password auth)
-- [ ] `ingest()` skeleton: fetch, normalize, dedupe (no LLM yet), called from a button
-- [ ] Simple shared login (middleware + cookie + reviewer name)
+- [x] `git init`, first commit with the docs
+- [x] Scaffold Next.js + TypeScript + Tailwind, ESLint, Vitest
+- [x] Drizzle schema (`ARCHITECTURE.md` section 9), first migration (`drizzle/0000_init.sql`)
+- [ ] Create the Neon database, set `DATABASE_URL`, run `npm run db:migrate`
+- [x] `src/lib/sources/types.ts` + Bluesky adapter (app password auth)
+- [x] `ingest()` skeleton: fetch, normalize, dedupe (no LLM yet), called from a button
+- [x] Simple shared login (proxy + cookie + reviewer name)
 - [ ] Deploy to Vercel with env vars set
-- [ ] Record the first Bluesky fixtures
+- [x] Record the first Bluesky fixtures
 
 ## Phase 2: Signal engine
 - [ ] `src/config/signals.ts` from `SIGNAL_TAXONOMY.md`, plus `scoring.ts`
-- [ ] Pre-filter (rules)
+- [ ] Pre-filter (rules). Bluesky's `bot` author label is in the fixtures and is a cheap signal
 - [ ] LLM client + extraction prompt + zod schema + evidence check
 - [ ] Scoring + person aggregation (unit tests)
 - [ ] YouTube adapter (search videos, read comments) + fixtures
 - [ ] Mastodon adapter (hashtags) + fixtures
 - [ ] Fixture fallback with a "recorded data" flag
+- [ ] `expandQueries`: send phrase-bank phrases in quotes (Bluesky matches loose words otherwise, D18)
+- [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest
 - [ ] Labeled eval set (60+ posts, including hard negatives)
 
 ## Phase 3: Review experience

@@ -84,17 +84,24 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 
 ## Status
 
-- Current phase: **Phase 1, foundation (not started).** See `docs/PLAN.md`.
+- Current phase: **Phase 1, foundation (code done; Neon and Vercel not set up).** See `docs/PLAN.md`.
+- Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, `ingest()` fetch + dedupe from the "Fetch fresh" form, Drizzle schema and first migration, 28 unit tests.
+- Next: create the Neon database and run the migration, deploy to Vercel with env vars, then Phase 2.
+- Known: without `DATABASE_URL`, "Fetch fresh" stops with a clear error at the dedupe step. Anonymous Bluesky search returns one page only (D18).
+- Next.js 16: middleware is now `proxy.ts`. Cache Components is off (D17). Read `node_modules/next/dist/docs/` before using unfamiliar APIs (see `AGENTS.md`).
 
 ## Commands
 
-Fill these in once the app is scaffolded.
-
 ```bash
-# npm run dev        start the dev server
-# npm run test       run unit tests
-# npm run eval       run the signal evaluation on the labeled set
-# npm run db:push    push the Drizzle schema to the database
+npm run dev               # start the dev server
+npm run test              # run unit tests (Vitest)
+npm run lint              # ESLint
+npm run typecheck         # generate Next route types, then tsc
+npm run db:generate       # write a new migration after changing src/lib/db/schema.ts
+npm run db:migrate        # apply migrations to DATABASE_URL
+npm run db:push           # push the schema directly (quick local iteration)
+npm run fixtures:bluesky  # re-record fixtures/bluesky/*.json
+# npm run eval            # Phase 3: signal evaluation on the labeled set
 ```
 
 ## Custom commands
