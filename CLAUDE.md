@@ -33,15 +33,15 @@ Architecture: `docs/ARCHITECTURE.md`. Decisions and their reasons: `docs/DECISIO
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| App | Next.js (App Router) + TypeScript (strict) |
-| UI | Tailwind CSS, shadcn/ui where it saves time |
-| Database | Postgres on Neon, Drizzle ORM and migrations |
-| AI | Anthropic API behind a small provider interface in `src/lib/llm/`. Every LLM output is validated with zod |
-| Tests | Vitest (scoring, pre-filter, normalization, adapters with fixtures) |
-| Hosting | Vercel |
-| Scheduling | Vercel Cron, once per day (Hobby plan minimum), plus a "Fetch fresh" button |
+| Layer      | Choice                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------- |
+| App        | Next.js (App Router) + TypeScript (strict)                                                                |
+| UI         | Tailwind CSS, shadcn/ui where it saves time                                                               |
+| Database   | Postgres on Neon, Drizzle ORM and migrations                                                              |
+| AI         | Anthropic API behind a small provider interface in `src/lib/llm/`. Every LLM output is validated with zod |
+| Tests      | Vitest (scoring, pre-filter, normalization, adapters with fixtures)                                       |
+| Hosting    | Vercel                                                                                                    |
+| Scheduling | Vercel Cron, once per day (Hobby plan minimum), plus a "Fetch fresh" button                               |
 
 ## Architecture in one picture
 
@@ -63,12 +63,12 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 
 ## Sources
 
-| Source | Access | Notes |
-|---|---|---|
-| Bluesky | Official API, `app.bsky.feed.searchPosts`, free app password | Primary source. Keyword search |
-| YouTube | Data API v3, API key | `search.list` has its own bucket of 100 calls per day. `commentThreads.list` costs 1 unit. Read comments on life-event videos |
-| Mastodon | Public REST API, hashtag timelines, no auth | Full-text status search needs login, so use hashtags |
-| Manual import | Paste text + link | For Facebook, Instagram and Reddit posts a user finds while browsing. No automated collection |
+| Source        | Access                                                       | Notes                                                                                                                         |
+| ------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Bluesky       | Official API, `app.bsky.feed.searchPosts`, free app password | Primary source. Keyword search                                                                                                |
+| YouTube       | Data API v3, API key                                         | `search.list` has its own bucket of 100 calls per day. `commentThreads.list` costs 1 unit. Read comments on life-event videos |
+| Mastodon      | Public REST API, hashtag timelines, no auth                  | Full-text status search needs login, so use hashtags                                                                          |
+| Manual import | Paste text + link                                            | For Facebook, Instagram and Reddit posts a user finds while browsing. No automated collection                                 |
 
 **Do not build:** Reddit API or Devvit collection, Facebook or Instagram scraping, Threads or Instagram APIs (need app review), X (paid). Reasons are in `docs/DECISIONS.md`.
 
@@ -89,7 +89,7 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 - Production: https://social-listening-outreach-agent.vercel.app (Vercel project `lirakfs-projects/social-listening-outreach-agent`, connected to GitHub `main`, so a push deploys). Production has its own APP_PASSWORD, SESSION_SECRET and CRON_SECRET and shares the one Neon database with local dev.
 - Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, `ingest()` fetch + dedupe from the "Fetch fresh" form, Drizzle schema migrated to Neon (Postgres 18), dedupe against the database checked live, 35 unit tests.
 - Next: Phase 2. Production still needs ANTHROPIC_API_KEY, a Bluesky app password and YOUTUBE_API_KEY once those features exist (`vercel env add NAME production --sensitive`).
-- Known: nothing is stored yet, so "seen before" stays 0 until Phase 2 persists posts. Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19).
+- Known: nothing is stored yet, so "seen before" stays 0 until Phase 2 persists posts. Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19). Dev and production share one database (D20).
 - Next.js 16: middleware is now `proxy.ts`. Cache Components is off (D17). Read `node_modules/next/dist/docs/` before using unfamiliar APIs (see `AGENTS.md`).
 
 ## Commands
@@ -97,11 +97,14 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 ```bash
 npm run dev               # start the dev server
 npm run test              # run unit tests (Vitest)
+npm run test:watch        # Vitest in watch mode
+npm run build             # production build
 npm run lint              # ESLint
 npm run typecheck         # generate Next route types, then tsc
 npm run db:generate       # write a new migration after changing src/lib/db/schema.ts
 npm run db:migrate        # apply migrations to DATABASE_URL
 npm run db:push           # push the schema directly (quick local iteration)
+npm run db:studio         # browse the database in Drizzle Studio
 npm run fixtures:bluesky  # re-record fixtures/bluesky/*.json
 # npm run eval            # Phase 3: signal evaluation on the labeled set
 ```

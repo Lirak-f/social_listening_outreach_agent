@@ -88,3 +88,9 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Why:** a real limit needs shared state across serverless instances (a failure counter in the database). The database is not set up yet, and the app has one internal user group.
 - **Mitigation now:** `APP_PASSWORD` must be long and random (generate it with `openssl rand -base64 24`), so guessing is not practical.
 - **Next step:** count failed logins per IP in Postgres and lock out after a threshold (Phase 4).
+
+### D20. One Neon database for dev and production, for now
+- **Decision:** local dev and production use the same `DATABASE_URL`. Secrets (`APP_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`) are separate.
+- **Why:** only one database exists, and nothing is stored before Phase 2, so there is no data to mix up yet.
+- **Risk:** from Phase 2, local test runs will write real leads into the production tables.
+- **Next step:** create a Neon branch for production before real collection starts (Phase 4 at the latest).
