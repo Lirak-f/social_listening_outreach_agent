@@ -26,6 +26,14 @@ export const scoringConfig = {
   // weight-0.4 event (new job) scores about 0.3, so this lets single strong signals through.
   leadThreshold: 0.3,
 
+  // The UI shows a person's score as a word, not a number: "strong" from this score,
+  // "medium" from leadThreshold, "weak" below it. A fresh, confident home purchase
+  // (tier 2, weight 0.9) scores about 0.7, so one such post is a strong lead.
+  strongLeadThreshold: 0.6,
+
+  // How the UI names each tier, next to the event.
+  tierLabel: { 1: "Asked directly", 2: "Announced", 3: "Implied", 4: "New responsibility" } satisfies Record<Tier, string>,
+
   // How many leads a search shows.
   topN: 20,
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scoringConfig } from "@/config/scoring";
-import { buildLeads, emptyReason, filterLeads, type LeadRow } from "@/lib/leads";
+import { buildLeads, emptyReason, filterLeads, leadStrength, strongestSignal, type LeadRow } from "@/lib/leads";
 
 const NOW = new Date("2026-11-29T12:00:00Z");
 
@@ -110,5 +110,22 @@ describe("emptyReason", () => {
   it("says no match when the filters exclude everyone", () => {
     expect(emptyReason(leads, { type: "marriage" })).toEqual({ kind: "no-match" });
     expect(emptyReason(leads, { type: "marriage", includeBelowThreshold: true })).toEqual({ kind: "no-match" });
+  });
+});
+
+describe("strongestSignal", () => {
+  it("picks the highest-scoring signal across all posts, with its post", () => {
+    const [lead] = buildLeads([row("a", "p1", { confidence: 0.5 }), row("a", "p2", { confidence: 0.95 })], NOW);
+    const strongest = strongestSignal(lead)!;
+    expect(strongest.post.id).toBe("p2");
+    expect(strongest.signal.confidence).toBe(0.95);
+  });
+});
+
+describe("leadStrength", () => {
+  it("names the score with the thresholds from the scoring config", () => {
+    expect(leadStrength(scoringConfig.strongLeadThreshold)).toBe("strong");
+    expect(leadStrength(scoringConfig.leadThreshold)).toBe("medium");
+    expect(leadStrength(scoringConfig.leadThreshold - 0.01)).toBe("weak");
   });
 });

@@ -10,7 +10,9 @@ import { sourcesConfig } from "@/config/sources";
 import { findBlockedAuthorKeys, findSeenKeys, savePersistPlan, type SaveResult } from "@/lib/db/queries";
 import { getAdapter, isSourceAvailable } from "@/lib/sources";
 import { findFixture, type Fixture } from "@/lib/sources/fixtures";
-import { SourceError, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
+import { SourceError, authorKey, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
+import { countBy } from "@/lib/utils/collections";
+import { errorMessage } from "@/lib/utils/errors";
 import { aggregatePeople, type PersonSummary } from "./aggregate";
 import { expandQueries } from "./expand";
 import { extractSignals, type ExtractionResult } from "./extract";
@@ -88,45 +90,10 @@ export async function ingest(
 ): Promise<IngestResult> {
   // Step 1: keywords (+ phrase bank) to search queries, phrases in quotes (D18).
   const queries = expandQueries(rawQueries, { phraseBankTypes: options.phraseBankTypes, maxQueries: options.maxQueries });
-  const limit = options.limit ?? sourcesConfig.perQueryLimit;
-  const errors: SourceFailure[] = [];
-  const fetched: NormalizedPost[] = [];
+  const uniqueSources = [...new Set(sources)];
 
-  // Step 2: fetch. One source and one query at a time, to stay well inside rate limits.
-  for (const platform of new Set(sources)) {
-    if (!deps.isSourceAvailable(platform)) {
-      errors.push({ platform, message: "This source is not available yet.", rateLimited: false, usedRecordedData: false });
-      continue;
-    }
-    const adapter = deps.getAdapter(platform);
-    for (const query of queries) {
-      if (deps.useFixtures()) {
-        const recorded = loadRecorded(adapter, query, limit, deps);
-        if (recorded) fetched.push(...recorded);
-        else {
-          const message = "No recorded data for this keyword (USE_FIXTURES is on).";
-          errors.push({ platform, query, message, rateLimited: false, usedRecordedData: false });
-        }
-        continue;
-      }
-      try {
-        fetched.push(...(await adapter.search(query, { limit, since: options.since })));
-      } catch (error) {
-        // One failing source or query must not stop the rest. Use recorded data if we have
-        // some for this query, and say so (D14). The full error goes to the server log only.
-        console.error(`ingest: ${platform} failed for "${query}"`, error);
-        const recorded = loadRecorded(adapter, query, limit, deps);
-        if (recorded) fetched.push(...recorded);
-        errors.push({
-          platform,
-          query,
-          message: error instanceof Error ? error.message : String(error),
-          rateLimited: error instanceof SourceError && error.rateLimited,
-          usedRecordedData: Boolean(recorded),
-        });
-      }
-    }
-  }
+  // Step 2: fetch from every source, with recorded data where a live source fails.
+  const { fetched, errors } = await fetchAll(uniqueSources, queries, options, deps);
 
   // Step 3: dedupe, first within this run, then against earlier runs.
   const unique = dedupeBatch(fetched);
@@ -135,13 +102,12 @@ export async function ingest(
 
   // Authors a reviewer marked "do not contact" are never analyzed or stored again.
   const blocked = await deps.findBlockedAuthorKeys(fresh);
-  const isBlocked = (post: NormalizedPost) => blocked.has(`${post.platform}:${post.author.externalId}`);
+  const isBlocked = (post: NormalizedPost) =>
+    blocked.has(authorKey({ platform: post.platform, externalId: post.author.externalId }));
   const blockedPosts = fresh.filter(isBlocked);
 
   // Step 4: pre-filter. Cheap rules, no LLM.
   const { kept, dropped } = prefilter(fresh.filter((post) => !isBlocked(post)));
-  const prefilterDropped: IngestResult["prefilterDropped"] = {};
-  for (const { reason } of dropped) prefilterDropped[reason] = (prefilterDropped[reason] ?? 0) + 1;
 
   // Step 5: signal extraction, capped so one run stays inside the LLM's free tier and
   // Vercel's time limit.
@@ -170,14 +136,14 @@ export async function ingest(
 
   return {
     queries,
-    sources: [...new Set(sources)],
+    sources: uniqueSources,
     fetched: fetched.length,
     recordedPosts: fetched.filter((p) => p.fromFixture).length,
     duplicates: fetched.length - unique.length,
     alreadySeen: unique.length - fresh.length,
     newPosts: fresh.length,
     doNotContact: blockedPosts.length,
-    prefilterDropped,
+    prefilterDropped: countBy(dropped, (d) => d.reason),
     analyzed: extraction.analyzed.length,
     notAnalyzed: kept.length - toAnalyze.length,
     llmFailed: extraction.failed.length,
@@ -187,6 +153,58 @@ export async function ingest(
     storeError,
     errors,
   };
+}
+
+/**
+ * Step 2: search every source for every query. One source and one query at a time, to stay
+ * well inside rate limits. One failing source or query never stops the rest: we use recorded
+ * data for it if we have some, and report the failure (D14).
+ */
+async function fetchAll(
+  sources: Platform[],
+  queries: string[],
+  options: IngestOptions,
+  deps: IngestDeps,
+): Promise<{ fetched: NormalizedPost[]; errors: SourceFailure[] }> {
+  const limit = options.limit ?? sourcesConfig.perQueryLimit;
+  const fetched: NormalizedPost[] = [];
+  const errors: SourceFailure[] = [];
+  // Record a failure. rateLimited and usedRecordedData are false unless given.
+  const fail = (failure: Pick<SourceFailure, "platform" | "message"> & Partial<SourceFailure>) =>
+    errors.push({ rateLimited: false, usedRecordedData: false, ...failure });
+
+  for (const platform of sources) {
+    if (!deps.isSourceAvailable(platform)) {
+      fail({ platform, message: "This source is not available yet." });
+      continue;
+    }
+    const adapter = deps.getAdapter(platform);
+    for (const query of queries) {
+      // Recorded mode (USE_FIXTURES=true): never call the live API.
+      if (deps.useFixtures()) {
+        const recorded = loadRecorded(adapter, query, limit, deps);
+        if (recorded) fetched.push(...recorded);
+        else fail({ platform, query, message: "No recorded data for this keyword (USE_FIXTURES is on)." });
+        continue;
+      }
+      try {
+        fetched.push(...(await adapter.search(query, { limit, since: options.since })));
+      } catch (error) {
+        // The full error goes to the server log only.
+        console.error(`ingest: ${platform} failed for "${query}"`, error);
+        const recorded = loadRecorded(adapter, query, limit, deps);
+        if (recorded) fetched.push(...recorded);
+        fail({
+          platform,
+          query,
+          message: errorMessage(error),
+          rateLimited: error instanceof SourceError && error.rateLimited,
+          usedRecordedData: Boolean(recorded),
+        });
+      }
+    }
+  }
+  return { fetched, errors };
 }
 
 /** Recorded posts for this query, flagged as such, or undefined if there is no usable recording. */
@@ -203,7 +221,6 @@ function loadRecorded(adapter: SourceAdapter, query: string, limit: number, deps
     return undefined;
   }
 }
-
 
 /** Keep the first copy of each post. Two queries often return the same post. */
 export function dedupeBatch(posts: NormalizedPost[]): NormalizedPost[] {

@@ -9,6 +9,7 @@
 
 import { z } from "zod";
 import { LLM_PROVIDERS, llmConfig, type LlmProviderId } from "@/config/llm";
+import { errorMessage } from "@/lib/utils/errors";
 import { LlmError, chatCompletion, type LlmMessage, type ReplySchema, type ResolvedProvider } from "./chat";
 
 export { LlmError, type LlmMessage } from "./chat";
@@ -43,7 +44,7 @@ export async function completeJson<T>(
       return { data: await askProvider(provider, messages, schema, replySchema, deps), provider: provider.id };
     } catch (error) {
       // The raw body (error.detail) is not logged: it can echo post text from the prompt.
-      console.warn(`llm: ${provider.label} failed: ${error instanceof Error ? error.message : error}`);
+      console.warn(`llm: ${provider.label} failed: ${errorMessage(error)}`);
       lastError = error;
     }
   }

@@ -7,9 +7,12 @@
 
 import type { Subject, Tier } from "@/config/scoring";
 import { scoringConfig } from "@/config/scoring";
-import { getSignalType } from "@/config/signals";
+import { signalLabel } from "@/config/signals";
 import { isLead, personScore, scoreSignal, type ScoreBreakdown } from "@/lib/pipeline/score";
+import type { people } from "@/lib/db/schema";
 import type { Platform } from "@/lib/sources/types";
+
+export type PersonStatus = (typeof people.$inferSelect)["status"];
 
 export interface StoredPerson {
   id: string;
@@ -17,7 +20,7 @@ export interface StoredPerson {
   handle: string;
   displayName: string | null;
   profileUrl: string | null;
-  status: "new" | "reviewing" | "contacted";
+  status: PersonStatus;
   doNotContact: boolean;
 }
 
@@ -79,7 +82,7 @@ export function buildLeads(rows: LeadRow[], now: Date): Lead[] {
     post.signals.push({
       ...row.signal,
       tier,
-      label: getSignalType(row.signal.type)?.label ?? row.signal.type,
+      label: signalLabel(row.signal.type),
       breakdown: scoreSignal({ ...row.signal, tier, postedAt: row.post.postedAt }, now),
     });
   }
@@ -103,6 +106,22 @@ export function buildLeads(rows: LeadRow[], now: Date): Lead[] {
     });
   }
   return leads.sort((a, b) => b.score - a.score);
+}
+
+/** The lead's strongest signal and its post: what the list previews and the draft replies to. */
+export function strongestSignal(lead: Lead): { post: LeadPost; signal: LeadSignal } | undefined {
+  return lead.posts
+    .flatMap((post) => post.signals.map((signal) => ({ post, signal })))
+    .sort((a, b) => b.signal.breakdown.score - a.signal.breakdown.score)[0];
+}
+
+export type LeadStrength = "strong" | "medium" | "weak";
+
+/** The score as a word for the UI. Thresholds live in src/config/scoring.ts. */
+export function leadStrength(score: number): LeadStrength {
+  if (score >= scoringConfig.strongLeadThreshold) return "strong";
+  if (isLead(score)) return "medium";
+  return "weak";
 }
 
 export interface LeadFilters {

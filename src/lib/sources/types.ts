@@ -65,3 +65,9 @@ export class SourceError extends Error {
 export function postKey(post: { platform: Platform; externalId: string }): string {
   return `${post.platform}:${post.externalId}`;
 }
+
+// One key per author, used to group posts by person and to check "do not contact":
+// "bluesky:did:plc:..."
+export function authorKey(author: { platform: Platform; externalId: string }): string {
+  return `${author.platform}:${author.externalId}`;
+}

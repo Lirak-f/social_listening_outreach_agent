@@ -5,8 +5,7 @@
 
 import { scoringConfig as config, type Subject, type Tier } from "@/config/scoring";
 import { getSignalType } from "@/config/signals";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { daysBefore, daysBetween } from "@/lib/utils/time";
 
 export interface ScorableSignal {
   type: string;
@@ -28,8 +27,7 @@ export interface ScoreBreakdown {
 
 /** 1 for a post from right now, 0.5 after halfLifeDays, 0.25 after twice that. */
 export function recency(postedAt: Date, now: Date): number {
-  const ageDays = Math.max(0, (now.getTime() - postedAt.getTime()) / DAY_MS);
-  return 0.5 ** (ageDays / config.halfLifeDays);
+  return 0.5 ** (daysBetween(postedAt, now) / config.halfLifeDays);
 }
 
 export function scoreSignal(signal: ScorableSignal, now: Date): ScoreBreakdown {
@@ -48,7 +46,7 @@ export function scoreSignal(signal: ScorableSignal, now: Date): ScoreBreakdown {
 
 /** Noisy-OR over the signal scores of one person. Signals older than the window are ignored. */
 export function personScore(signals: { score: number; postedAt: Date }[], now: Date): number {
-  const windowStart = now.getTime() - config.windowDays * DAY_MS;
+  const windowStart = daysBefore(now, config.windowDays).getTime();
   let noneIsReal = 1; // the chance that none of the signals is a real need
   for (const signal of signals) {
     if (signal.postedAt.getTime() >= windowStart) noneIsReal *= 1 - signal.score;

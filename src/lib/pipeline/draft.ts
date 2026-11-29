@@ -10,7 +10,7 @@ import { z } from "zod";
 import { draftMessages, type DraftPromptInput } from "@/config/prompts/draft";
 import { toneConfig } from "@/config/tone";
 import { checkDraft, signOff, withSignOff } from "@/lib/draft-rules";
-import type { Lead, LeadPost, LeadSignal } from "@/lib/leads";
+import { strongestSignal, type Lead } from "@/lib/leads";
 import { completeJson, type LlmMessage } from "@/lib/llm/client";
 
 export const DraftReply = z.object({ text: z.string().trim().min(1) });
@@ -33,17 +33,10 @@ const defaultDeps: DraftDeps = {
   configuredSignOff: process.env.DRAFT_SIGNOFF,
 };
 
-/** The post and signal a draft responds to: the lead's strongest signal. */
-export function draftTarget(lead: Lead): { post: LeadPost; signal: LeadSignal } | undefined {
-  return lead.posts
-    .flatMap((post) => post.signals.map((signal) => ({ post, signal })))
-    .sort((a, b) => b.signal.breakdown.score - a.signal.breakdown.score)[0];
-}
-
 export class DraftError extends Error {}
 
 export async function generateDraft(lead: Lead, reviewer: string, deps: DraftDeps = defaultDeps): Promise<GeneratedDraft> {
-  const target = draftTarget(lead);
+  const target = strongestSignal(lead);
   if (!target) throw new DraftError("This person has no stored signal to respond to.");
 
   const signoff = signOff(reviewer, deps.configuredSignOff);

@@ -11,6 +11,7 @@ import { scoringConfig, type Subject, type Tier } from "@/config/scoring";
 import { getSignalType, type SignalTypeId } from "@/config/signals";
 import { completeJson } from "@/lib/llm/client";
 import type { NormalizedPost } from "@/lib/sources/types";
+import { errorMessage } from "@/lib/utils/errors";
 
 const SignalReply = z.object({
   type: z.string(), // checked against the taxonomy below, so one unknown type cannot fail the batch
@@ -47,15 +48,18 @@ export interface AnalyzedPost {
   signals: ExtractedSignal[]; // empty if the post has no usable signal
 }
 
-export type SignalDropReason =
-  | "unknown_type"
-  | "excluded_type"
-  | "excluded_post"
-  | "not_english"
-  | "not_self"
-  | "long_ago"
-  | "low_confidence"
-  | "evidence_not_found";
+// Why checkSignal() dropped a signal. Counted per run, for logs and the eval.
+export const SIGNAL_DROP_REASONS = [
+  "unknown_type",
+  "excluded_type",
+  "excluded_post",
+  "not_english",
+  "not_self",
+  "long_ago",
+  "low_confidence",
+  "evidence_not_found",
+] as const;
+export type SignalDropReason = (typeof SIGNAL_DROP_REASONS)[number];
 
 export interface ExtractionResult {
   analyzed: AnalyzedPost[];
@@ -74,16 +78,8 @@ export async function extractSignals(
   const result: ExtractionResult = {
     analyzed: [],
     failed: [],
-    droppedSignals: {
-      unknown_type: 0,
-      excluded_type: 0,
-      excluded_post: 0,
-      not_english: 0,
-      not_self: 0,
-      long_ago: 0,
-      low_confidence: 0,
-      evidence_not_found: 0,
-    },
+    // Every reason starts at 0, so the counts always list all of them.
+    droppedSignals: Object.fromEntries(SIGNAL_DROP_REASONS.map((reason) => [reason, 0])) as Record<SignalDropReason, number>,
   };
 
   // One batch at a time, to stay inside the free tier's tokens per minute.
@@ -97,7 +93,7 @@ export async function extractSignals(
       const messages = extractMessages([...byShortId].map(([id, post]) => ({ id, text: post.text })));
       replies = (await complete(messages, ExtractionReply)).data.posts;
     } catch (error) {
-      console.error(`extract: batch of ${batch.length} posts failed`, error instanceof Error ? error.message : error);
+      console.error(`extract: batch of ${batch.length} posts failed`, errorMessage(error));
       result.failed.push(...batch);
       continue;
     }

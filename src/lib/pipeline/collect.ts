@@ -7,10 +7,10 @@
 import { collectorConfig } from "@/config/collector";
 import { getSignalType, leadSignalTypes, type SignalTypeId } from "@/config/signals";
 import type { Platform } from "@/lib/sources/types";
+import { errorMessage } from "@/lib/utils/errors";
+import { DAY_MS } from "@/lib/utils/time";
 import { cleanQueries, toSearchQuery } from "./expand";
 import { ingest, type IngestResult } from "./ingest";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The event types the collector searches on this (UTC) day. */
 export function typesForDay(now: Date, perDay = collectorConfig.typesPerDay): SignalTypeId[] {
@@ -91,7 +91,7 @@ export async function runCollector(now = new Date(), ingestFn: IngestFn = ingest
       Object.assign(run, summarize(result));
     } catch (error) {
       // One failing source must not stop the other.
-      run.errors.push(error instanceof Error ? error.message : String(error));
+      run.errors.push(errorMessage(error));
     }
     runs.push(run);
   }

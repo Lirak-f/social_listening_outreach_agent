@@ -128,6 +128,11 @@ export function getSignalType(id: string): SignalTypeConfig | undefined {
   return byId.get(id);
 }
 
+/** The label to show for a signal type. Falls back to the id for a type no longer in the taxonomy. */
+export function signalLabel(id: string): string {
+  return getSignalType(id)?.label ?? id;
+}
+
 /** Signal types that can make someone a lead (everything except excluded ones). */
 export function leadSignalTypes(): SignalTypeConfig[] {
   return SIGNAL_TYPES.filter((t: SignalTypeConfig) => !t.excluded);

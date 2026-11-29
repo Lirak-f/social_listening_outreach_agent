@@ -1,7 +1,8 @@
 // Step 7 of ingest(): group signals by author and score each person.
 // Pure functions only. Saving people to the database is done by the persist step.
 
-import type { Platform } from "@/lib/sources/types";
+import { authorKey, type Platform } from "@/lib/sources/types";
+import { groupBy } from "@/lib/utils/collections";
 import type { AnalyzedPost, ExtractedSignal } from "./extract";
 import { isLead, personScore, scoreSignal, type ScoreBreakdown } from "./score";
 
@@ -35,20 +36,19 @@ export function strongestPerType(signals: ScoredSignal[]): ScoredSignal[] {
 
 /** Group analyzed posts by author, score every signal and every person. Highest score first. */
 export function aggregatePeople(analyzed: AnalyzedPost[], now: Date): PersonSummary[] {
-  const byAuthor = new Map<string, PersonSummary["posts"]>();
-  for (const { post, signals } of analyzed) {
-    if (signals.length === 0) continue;
-    const scored = signals.map((signal) => ({
-      ...signal,
-      postedAt: post.postedAt,
-      breakdown: scoreSignal({ ...signal, postedAt: post.postedAt }, now),
-    }));
-    const key = `${post.platform}:${post.author.externalId}`;
-    byAuthor.set(key, [...(byAuthor.get(key) ?? []), { post, signals: strongestPerType(scored) }]);
-  }
+  const withSignals = analyzed.filter((a) => a.signals.length > 0);
+  const byAuthor = groupBy(withSignals, ({ post }) => authorKey({ platform: post.platform, externalId: post.author.externalId }));
 
   const people: PersonSummary[] = [];
-  for (const posts of byAuthor.values()) {
+  for (const group of byAuthor.values()) {
+    const posts = group.map(({ post, signals }) => {
+      const scored = signals.map((signal) => ({
+        ...signal,
+        postedAt: post.postedAt,
+        breakdown: scoreSignal({ ...signal, postedAt: post.postedAt }, now),
+      }));
+      return { post, signals: strongestPerType(scored) };
+    });
     const allSignals = posts.flatMap((p) => p.signals);
     const score = personScore(allSignals.map((s) => ({ score: s.breakdown.score, postedAt: s.postedAt })), now);
     people.push({

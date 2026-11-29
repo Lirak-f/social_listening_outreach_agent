@@ -8,10 +8,10 @@
 import { z } from "zod";
 import { sourcesConfig } from "@/config/sources";
 import { hashtagsForQuery } from "./hashtags";
+import { daysBefore } from "@/lib/utils/time";
 import { SourceError, type NormalizedPost, type SearchOptions, type SourceAdapter } from "./types";
 
 const config = sourcesConfig.mastodon;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Only the fields we use. zod drops everything else.
 const Status = z.object({
@@ -133,7 +133,7 @@ export function createMastodonAdapter(options: MastodonAdapterOptions = {}): Sou
       // One failing instance or tag must not hide the others. Only fail if nothing worked.
       if (ok.length === 0 && reads.length > 0) throw (reads[0] as PromiseRejectedResult).reason;
 
-      const oldest = Math.max(now().getTime() - config.maxPostAgeDays * DAY_MS, opts.since?.getTime() ?? 0);
+      const oldest = Math.max(daysBefore(now(), config.maxPostAgeDays).getTime(), opts.since?.getTime() ?? 0);
       const byUri = new Map<string, NormalizedPost>();
       for (const { instance, statuses } of ok) {
         for (const post of parseMastodonResult({ statuses }, instance, oldest)) {

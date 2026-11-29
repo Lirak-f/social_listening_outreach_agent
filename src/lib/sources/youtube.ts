@@ -7,10 +7,10 @@
 
 import { z } from "zod";
 import { sourcesConfig } from "@/config/sources";
+import { daysBefore } from "@/lib/utils/time";
 import { SourceError, type NormalizedPost, type SearchOptions, type SourceAdapter } from "./types";
 
 const config = sourcesConfig.youtube;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Only the fields we use. zod drops everything else.
 const CommentThread = z.object({
@@ -159,7 +159,7 @@ export function createYoutubeAdapter(options: YoutubeAdapterOptions = {}): Sourc
       for (const videoId of await findVideos(query)) {
         videos.push({ videoId, comments: await readComments(videoId) });
       }
-      const oldest = Math.max(now().getTime() - config.maxCommentAgeDays * DAY_MS, opts.since?.getTime() ?? 0);
+      const oldest = Math.max(daysBefore(now(), config.maxCommentAgeDays).getTime(), opts.since?.getTime() ?? 0);
       return parseYoutubeResult({ videos }, oldest).slice(0, opts.limit);
     },
   };

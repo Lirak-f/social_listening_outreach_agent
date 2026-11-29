@@ -3,12 +3,11 @@
 
 import { retentionConfig } from "@/config/retention";
 import { deleteExpiredData, type DeleteResult } from "@/lib/db/queries";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { daysBefore } from "@/lib/utils/time";
 
 /** Everything stored before this moment is old enough to delete. */
 export function retentionCutoff(now: Date): Date {
-  return new Date(now.getTime() - retentionConfig.days * DAY_MS);
+  return daysBefore(now, retentionConfig.days);
 }
 
 export async function runRetention(
