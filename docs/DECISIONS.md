@@ -128,3 +128,15 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Decision:** `npm run eval` runs the pre-filter, extraction and scoring through Vitest with its own config (`eval/vitest.config.mts`), so `npm test` never calls the LLM.
 - **Why:** Vitest already runs our TypeScript with the `@/` alias, so no new runner package is needed.
 - **Baseline on 2026-11-29 (3 runs each):** the first prompt scored precision 0.91 / 0.97 / 0.91 and recall 0.94 to 0.97. It always missed the Albanian post typed without ë/ç. A two-step prompt (decide `exclude` first, then find signals) scored precision 0.89 / 1.0 / 0.97 and recall 1.0 in all runs. Run 2's 1.0 is flattered: one batch of 8 posts failed on both providers. The remaining false leads change from run to run.
+
+### D26. English only for now
+- **Decision:** the app handles English posts only. The Albanian phrase bank is removed from `src/config/signals.ts` (the draft stays in `SIGNAL_TAXONOMY.md`), the prompt asks only "en" or "other", and `checkSignal()` drops every signal from a post the LLM marks as not English (`not_english`).
+- **Why:** decided on 2026-11-29 to narrow the scope. Albanian needs its own reviewed phrase bank, tone rules and drafts, and the eval set had only synthetic Albanian posts.
+- **Eval set:** 10 Albanian posts were removed. 2 stay with no expected signals, to check that non-English posts are not leads. 71 posts remain.
+- **Next step:** bring back Albanian with reviewed phrases (with and without ë/ç), real labeled posts and Albanian drafts.
+
+### D27. Free-tier LLM budgets shape every run
+- **Found on 2026-11-29:** one extraction batch of 8 posts costs about 2,400 tokens on Groq (about 300 per post). Groq's free tier for `openai/gpt-oss-120b` allows 8,000 tokens a minute and 200,000 a day: about 3 batches a minute and about 650 posts a day. Gemini's free tier allows only 20 requests a day for `gemini-2.5-flash`. A day of eval runs used up both, and every batch then failed.
+- **Decision:** on a Groq 429, wait up to 60 seconds (it resets within a minute) instead of 20, so the Gemini fallback is kept for real outages. Cap one run at 48 posts (6 batches, about 2 minutes at worst), well inside Vercel's 300-second limit.
+- **Consequence:** the daily collector must fit about 650 posts a day, including "Fetch fresh" runs, and `npm run eval` (about 70 posts a run) spends the same budget. Dev and production share the key's budget.
+- **Considered:** larger batches (the system prompt is the same in every call, so bigger batches cost fewer tokens per post), and `openai/gpt-oss-20b`, which has its own daily budget. Both are worth measuring with the eval set. For real use, a paid tier removes the limit.

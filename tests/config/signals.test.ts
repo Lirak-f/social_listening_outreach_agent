@@ -15,11 +15,8 @@ describe("signal taxonomy", () => {
     }
   });
 
-  it("gives every lead type phrases in both languages", () => {
-    for (const type of leadSignalTypes()) {
-      expect(type.phrases.en.length, type.id).toBeGreaterThan(0);
-      expect(type.phrases.sq.length, type.id).toBeGreaterThan(0);
-    }
+  it("gives every lead type some phrases", () => {
+    for (const type of leadSignalTypes()) expect(type.phrases.length, type.id).toBeGreaterThan(0);
   });
 
   it("stores hashtags without the # sign", () => {

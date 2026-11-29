@@ -72,6 +72,10 @@ describe("checkSignal", () => {
   ] as const)("drops it as %s", (reason, input, exclude) => {
     expect(checkSignal(input, keys.text, exclude)).toBe(reason);
   });
+
+  it("drops signals from posts that are not in English (D26)", () => {
+    expect(checkSignal(signal(), keys.text, "none", "other")).toBe("not_english");
+  });
 });
 
 describe("extractSignals", () => {

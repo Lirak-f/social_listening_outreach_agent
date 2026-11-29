@@ -22,8 +22,8 @@ describe("dropReason", () => {
     expect(dropReason(post("lol fair enough. we're expecting"))).toBeUndefined();
   });
 
-  it("keeps Albanian posts with ë and ç", () => {
-    expect(dropReason(post("Sot morëm çelësat e shtëpisë sonë të parë!"))).toBeUndefined();
+  it("keeps Latin-alphabet posts with accented letters (the LLM judges the language)", () => {
+    expect(dropReason(post("We finally opened our own café today, déjà vu from the plans"))).toBeUndefined();
   });
 
   it("drops accounts marked as bots", () => {

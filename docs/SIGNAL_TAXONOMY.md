@@ -1,6 +1,6 @@
 # Signal taxonomy (draft)
 
-Starting content for `src/config/signals.ts`. Weights are starting guesses, tune them with the eval set. **Albanian phrases are a first draft: Lirak should review them** for natural phrasing and add common variants (with and without ë/ç, Gheg and Tosk forms).
+Starting content for `src/config/signals.ts`. Weights are starting guesses, tune them with the eval set. **The app is English only for now (D26): the Albanian column is not used and is kept for when Albanian support returns.** The Albanian phrases are a first draft and need review for natural phrasing and common variants (with and without ë/ç, Gheg and Tosk forms).
 
 ## Tiers
 

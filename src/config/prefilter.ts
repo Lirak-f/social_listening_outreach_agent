@@ -9,10 +9,10 @@ export const prefilterConfig = {
   // are too short to say anything about the author's life. "Got the keys?" has 10.
   minLetters: 15,
 
-  // English and Albanian both use the Latin alphabet. If less than this share of the
-  // letters are Latin, the post is in another language. We check the text, not the
-  // declared language: Bluesky tags come from the author's app settings and are often
-  // wrong (an English post tagged "fr" is in the fixtures).
+  // English uses the Latin alphabet. If less than this share of the letters are Latin,
+  // the post is in another language. We check the text, not the declared language:
+  // Bluesky tags come from the author's app settings and are often wrong (an English post
+  // tagged "fr" is in the fixtures). Other Latin-alphabet languages are left to the LLM.
   minLatinShare: 0.5,
 
   // More hashtags than this reads as promotion, not a personal update.

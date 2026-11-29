@@ -80,16 +80,16 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 - First messages never pitch insurance. They respond to what the person said, in a human tone, and never hide that the sender works at Amanet.
 - Store the minimum. Posts with no signal are never stored. Stored data auto-deletes after 30 days. Dismissed people are deleted.
 - Simple shared login on the app.
-- English and Albanian posts. Drafts follow the language of the post.
+- English posts only for now (D26). Non-English posts are not leads.
 - If a source API fails or is rate-limited, fall back to recorded fixtures and show a "recorded data" badge. Never hide it.
 
 ## Status
 
 - Current phase: **Phase 2, signal engine, in progress.** See `docs/PLAN.md`.
 - Production: https://social-listening-outreach-agent.vercel.app (Vercel project `lirakfs-projects/social-listening-outreach-agent`, connected to GitHub `main`, so a push deploys). Production has its own APP_PASSWORD, SESSION_SECRET and CRON_SECRET and shares the one Neon database with local dev.
-- Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, Drizzle schema on Neon. `ingest()` now runs fetch, dedupe, pre-filter (D22), LLM extraction (Groq with Gemini fallback, D23) and per-person scoring, and "Fetch fresh" shows ranked people with highlighted evidence and the score breakdown. Checked live on 2026-11-29: 76 Bluesky posts, 64 analyzed in 11 s, 8 real leads. `npm run eval` on 81 labeled posts: precision about 0.9 to 1.0, recall 1.0 (D25). 96 unit tests.
+- Works: Next.js 16 app, shared login (`src/proxy.ts`), Bluesky adapter, Drizzle schema on Neon. `ingest()` now runs fetch, dedupe, pre-filter (D22), LLM extraction (Groq with Gemini fallback, D23) and per-person scoring, and "Fetch fresh" shows ranked people with highlighted evidence and the score breakdown. Checked live on 2026-11-29: 76 Bluesky posts, 64 analyzed in 11 s, 8 real leads. `npm run eval` on 71 labeled posts: precision about 0.9 to 1.0, recall about 0.96 to 1.0 (D25, D26). 97 unit tests.
 - Next: `ingest()` persists posts with signals and writes `processed` rows (create the production Neon branch first, D20). Then the fixture fallback, `expandQueries`, YouTube and Mastodon adapters.
-- Known: nothing is stored yet, so every run re-analyzes the same posts. Answers vary a little between runs (D24). Albanian phrases and eval labels still need a native speaker's review. `BLUESKY_HANDLE` in `.env.local` is not a valid handle, so Bluesky login fails (it must look like `name.bsky.social`). Production has no GROQ_API_KEY / GEMINI_API_KEY / GEMINI_MODEL yet, so extraction fails there and the UI says so. Anonymous Bluesky search returns one page only (D18). No real login rate limit (D19).
+- Known: nothing is stored yet, so every run re-analyzes the same posts. Answers vary a little between runs (D24). Free-tier budgets are small (D27): Groq about 650 posts a day, Gemini fallback 20 requests a day, so plan the daily collector around them. Eval labels still need a review. Production now has GROQ_API_KEY, GEMINI_API_KEY and GEMINI_MODEL; it still has no Bluesky app password (anonymous search, one page only, D18). No real login rate limit (D19).
 - Next.js 16: middleware is now `proxy.ts`. Cache Components is off (D17). Read `node_modules/next/dist/docs/` before using unfamiliar APIs (see `AGENTS.md`).
 
 ## Commands

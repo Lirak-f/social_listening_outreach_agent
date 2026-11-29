@@ -2,10 +2,9 @@
 // phrases and hashtags used to find them. Source: docs/SIGNAL_TAXONOMY.md.
 //
 // Adding a life event is one new entry in SIGNAL_TYPES. Weights are starting guesses:
-// tune them with the eval set (Phase 3).
+// tune them with the eval set.
 //
-// The Albanian phrases are a first draft and still need review by a native speaker
-// (natural phrasing, forms with and without ë/ç, Gheg and Tosk variants).
+// English only for now (D26). Draft Albanian phrases are kept in docs/SIGNAL_TAXONOMY.md.
 
 export interface SignalTypeConfig {
   id: string; // stored in signals.type
@@ -13,7 +12,7 @@ export interface SignalTypeConfig {
   weight: number; // business weight, 0..1
   sensitive: boolean; // gentle draft, no product mention, "sensitive" badge
   excluded?: boolean; // never a lead (health)
-  phrases: { en: string[]; sq: string[] }; // phrase bank for search queries
+  phrases: string[]; // English phrase bank for search queries
   hashtags: string[]; // for Mastodon hashtag timelines (without the #)
 }
 
@@ -23,18 +22,15 @@ export const SIGNAL_TYPES = [
     label: "New baby / pregnancy",
     weight: 1.0,
     sensitive: false,
-    phrases: {
-      en: [
-        "we're expecting",
-        "36 weeks",
-        "due date",
-        "nursery is done",
-        "first night home from the hospital",
-        "baby is here",
-        "gender reveal",
-      ],
-      sq: ["jam shtatzënë", "presim bebe", "lindi djali", "lindi vajza", "u bëmë prindër", "mirë se erdhe në jetë"],
-    },
+    phrases: [
+      "we're expecting",
+      "36 weeks",
+      "due date",
+      "nursery is done",
+      "first night home from the hospital",
+      "baby is here",
+      "gender reveal",
+    ],
     hashtags: ["pregnant", "babyontheway", "newborn", "newmom", "newdad", "firsttimeparents"],
   },
   {
@@ -42,10 +38,7 @@ export const SIGNAL_TYPES = [
     label: "Buying a home",
     weight: 0.9,
     sensitive: false,
-    phrases: {
-      en: ["got the keys", "closing day", "we closed", "first home", "mortgage approved", "offer accepted"],
-      sq: ["blemë shtëpinë", "morëm çelësat", "banesa jonë e re", "kredi për banesë", "shtëpia jonë e parë"],
-    },
+    phrases: ["got the keys", "closing day", "we closed", "first home", "mortgage approved", "offer accepted"],
     hashtags: ["newhome", "firsthome", "homeowner", "closingday", "firsttimehomebuyer"],
   },
   {
@@ -53,10 +46,7 @@ export const SIGNAL_TYPES = [
     label: "Losing a parent",
     weight: 0.8,
     sensitive: true,
-    phrases: {
-      en: ["lost my dad", "my mom passed", "first holiday without", "funeral was today", "miss you dad"],
-      sq: ["më ndërroi jetë babai", "u nda nga jeta nëna", "babai im i dashur", "Zoti e pushoftë"],
-    },
+    phrases: ["lost my dad", "my mom passed", "first holiday without", "funeral was today", "miss you dad"],
     hashtags: ["grief", "griefjourney", "lossofaparent"],
   },
   {
@@ -64,10 +54,7 @@ export const SIGNAL_TYPES = [
     label: "Starting a business",
     weight: 0.8,
     sensitive: false,
-    phrases: {
-      en: ["quit my job to", "launched my own", "opened the doors", "first client", "officially self-employed"],
-      sq: ["hapëm biznesin", "hapa biznesin tim", "biznes i ri", "inaugurimi", "lashë punën për"],
-    },
+    phrases: ["quit my job to", "launched my own", "opened the doors", "first client", "officially self-employed"],
     hashtags: ["smallbusiness", "newbusiness", "entrepreneur", "shoplocal"],
   },
   {
@@ -75,10 +62,7 @@ export const SIGNAL_TYPES = [
     label: "Marriage / engagement",
     weight: 0.8,
     sensitive: false,
-    phrases: {
-      en: ["she said yes", "we got married", "wedding planning", "just married"],
-      sq: ["u fejuam", "u martuam", "dasma jonë"],
-    },
+    phrases: ["she said yes", "we got married", "wedding planning", "just married"],
     hashtags: ["justmarried", "engaged", "wedding"],
   },
   {
@@ -86,10 +70,7 @@ export const SIGNAL_TYPES = [
     label: "Caring for aging parents",
     weight: 0.6,
     sensitive: false,
-    phrases: {
-      en: ["moving mom in with us", "caring for my dad", "parent's care home"],
-      sq: ["kujdesem për prindërit", "nëna jeton me ne"],
-    },
+    phrases: ["moving mom in with us", "caring for my dad", "parent's care home"],
     hashtags: ["caregiver"],
   },
   {
@@ -97,10 +78,7 @@ export const SIGNAL_TYPES = [
     label: "New job / promotion",
     weight: 0.4,
     sensitive: false,
-    phrases: {
-      en: ["first day at the new job", "got promoted", "accepted the offer"],
-      sq: ["puna e re", "dita e parë në punë"],
-    },
+    phrases: ["first day at the new job", "got promoted", "accepted the offer"],
     hashtags: ["newjob"],
   },
   {
@@ -108,10 +86,7 @@ export const SIGNAL_TYPES = [
     label: "Kids starting school or college",
     weight: 0.4,
     sensitive: false,
-    phrases: {
-      en: ["dropped her off at uni", "first day of school"],
-      sq: ["dita e parë e shkollës"],
-    },
+    phrases: ["dropped her off at uni", "first day of school"],
     hashtags: ["firstdayofschool"],
   },
   {
@@ -119,10 +94,7 @@ export const SIGNAL_TYPES = [
     label: "Divorce / separation",
     weight: 0.5,
     sensitive: true,
-    phrases: {
-      en: ["finalizing the divorce", "co-parenting schedule"],
-      sq: ["u ndamë", "divorci"],
-    },
+    phrases: ["finalizing the divorce", "co-parenting schedule"],
     hashtags: [],
   },
   {
@@ -130,10 +102,7 @@ export const SIGNAL_TYPES = [
     label: "Asking about protection",
     weight: 1.0,
     sensitive: false,
-    phrases: {
-      en: ["do I need life insurance", "what happens to my family if", "term vs whole life"],
-      sq: ["sigurim jete", "sigurimi i jetës", "a ia vlen sigurimi"],
-    },
+    phrases: ["do I need life insurance", "what happens to my family if", "term vs whole life"],
     hashtags: ["lifeinsurance"],
   },
   {
@@ -143,7 +112,7 @@ export const SIGNAL_TYPES = [
     weight: 0,
     sensitive: true,
     excluded: true,
-    phrases: { en: [], sq: [] },
+    phrases: [],
     hashtags: [],
   },
 ] as const satisfies readonly SignalTypeConfig[];

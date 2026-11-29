@@ -21,7 +21,7 @@ ingest(queries, sources, options)
   2. fetch              each SourceAdapter.search(query) -> NormalizedPost[]
   3. dedupe             skip (platform, externalId) already processed
   4. prefilter          cheap rules drop obvious noise before any LLM call
-  5. extractSignals     LLM in batches, zod-validated structured output, at most llmConfig.maxPostsPerRun (80) posts per run
+  5. extractSignals     LLM in batches, zod-validated structured output, at most llmConfig.maxPostsPerRun (48) posts per run
   6. persist            store only posts that have >= 1 signal with subject "self"
   7. aggregate          upsert Person, recompute person score
   8. (on demand) draft  generate a draft when a reviewer opens a lead, or in batch for the top N
@@ -84,14 +84,14 @@ export interface SignalTypeConfig {
   weight: number;             // business weight, 0..1
   sensitive: boolean;         // gentle drafts, no product mention
   excluded?: boolean;         // e.g. health: never a lead
-  phrases: { en: string[]; sq: string[] };  // phrase bank for search + prefilter
+  phrases: string[];          // English phrase bank for search queries (English only for now, D26)
   hashtags: string[];         // for Mastodon
 }
 ```
 
 ## 5. Signal extraction (LLM)
 
-**Provider (D21, D23):** `src/lib/llm/client.ts` exposes one function, `completeJson(messages, schema)`. It calls the provider set in `LLM_PROVIDER` (Groq by default) and, on a 429 or a failure, the one in `LLM_FALLBACK_PROVIDER` (Gemini by default). Both offer an OpenAI-compatible chat completions endpoint, so one `fetch` call in `src/lib/llm/chat.ts` serves both, and each provider is an entry in `src/config/llm.ts` (base URL, key and model env vars). A provider without a key is skipped. On a 429 the client waits for `retry-after` once if the wait is short (20 s at most), otherwise it goes straight to the fallback. Replies use JSON mode (`response_format: json_object`) and are validated with zod; a reply in the wrong shape is asked for again once.
+**Provider (D21, D23):** `src/lib/llm/client.ts` exposes one function, `completeJson(messages, schema)`. It calls the provider set in `LLM_PROVIDER` (Groq by default) and, on a 429 or a failure, the one in `LLM_FALLBACK_PROVIDER` (Gemini by default). Both offer an OpenAI-compatible chat completions endpoint, so one `fetch` call in `src/lib/llm/chat.ts` serves both, and each provider is an entry in `src/config/llm.ts` (base URL, key and model env vars). A provider without a key is skipped. On a 429 the client waits for `retry-after` once if the wait is short (60 s at most, D27), otherwise it goes straight to the fallback. Replies use JSON mode (`response_format: json_object`) and are validated with zod; a reply in the wrong shape is asked for again once.
 
 One call per batch of 8 posts (`llmConfig.extractBatchSize`). Prompt lives in `src/config/prompts/extract.ts`; posts are sent with short ids (`p1`, `p2`) and the reply is `{"posts": [PostAnalysis, ...]}`. Invalid output: retry once, then skip the batch and log it. Posts of a failed batch, and posts the model left out, are returned as `failed` and not marked as processed, so the next run tries them again.
 
@@ -109,7 +109,7 @@ const Signal = z.object({
 
 const PostAnalysis = z.object({
   postId: z.string(),
-  language: z.enum(["en", "sq", "other"]),
+  language: z.enum(["en", "other"]),             // signals from non-English posts are dropped (D26)
   exclude: z.enum(["none", "brand_or_ad", "news", "joke_or_fiction", "health", "likely_minor", "other"]),
   signals: z.array(Signal),
 });
@@ -152,7 +152,7 @@ Prompt lives in `src/config/prompts/draft.ts`. Tone rules live in `src/config/to
 - Never hides that the sender works at Amanet. Optional sign-off from config.
 - Sensitive signals: condolence or support only, no product mention.
 - Fit the platform's length limit (a Bluesky post is limited to 300 characters).
-- Language follows the post (English or Albanian).
+- English only for now (D26).
 - Generate 1 draft per lead, with a "regenerate" button.
 
 ## 8. Review flow (the human in the loop)

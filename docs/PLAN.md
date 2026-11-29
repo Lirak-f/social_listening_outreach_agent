@@ -28,7 +28,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Try Groq strict `json_schema` mode (D23)
 - [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest (create the production Neon branch first, D20)
 - [x] Labeled eval set (81 posts in `eval/labeled-posts.json`, 40 synthetic, including hard negatives) and `npm run eval` (precision, recall, per type, `EVAL_RUNS=3` for variance)
-- [ ] Review the eval labels, especially the Albanian posts
+- [ ] Review the eval labels
 
 ## Phase 3: Review experience
 - [ ] Search page: keywords, source filters, "Fetch fresh", ranked lead list
@@ -49,6 +49,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] End-to-end check on the production URL
 
 ## Later
+- [ ] Albanian posts and drafts (draft phrases in `SIGNAL_TAXONOMY.md`, D26)
 - [ ] LLM query expansion for user keywords
 - [ ] "Regenerate draft" with a tone option
 - [ ] More frequent monitoring via a GitHub Actions schedule

@@ -23,7 +23,7 @@ const SignalReply = z.object({
 
 const PostReply = z.object({
   postId: z.string(),
-  language: z.enum(["en", "sq", "other"]),
+  language: z.enum(["en", "other"]),
   exclude: z.enum(["none", "brand_or_ad", "news", "joke_or_fiction", "health", "likely_minor", "other"]),
   signals: z.array(SignalReply),
 });
@@ -43,7 +43,7 @@ export interface ExtractedSignal {
 
 export interface AnalyzedPost {
   post: NormalizedPost;
-  language: "en" | "sq" | "other";
+  language: "en" | "other";
   signals: ExtractedSignal[]; // empty if the post has no usable signal
 }
 
@@ -51,6 +51,7 @@ export type SignalDropReason =
   | "unknown_type"
   | "excluded_type"
   | "excluded_post"
+  | "not_english"
   | "not_self"
   | "long_ago"
   | "low_confidence"
@@ -77,6 +78,7 @@ export async function extractSignals(
       unknown_type: 0,
       excluded_type: 0,
       excluded_post: 0,
+      not_english: 0,
       not_self: 0,
       long_ago: 0,
       low_confidence: 0,
@@ -108,7 +110,7 @@ export async function extractSignals(
 
       const signals: ExtractedSignal[] = [];
       for (const signal of reply.signals) {
-        const checked = checkSignal(signal, post.text, reply.exclude);
+        const checked = checkSignal(signal, post.text, reply.exclude, reply.language);
         if (typeof checked === "string") result.droppedSignals[checked]++;
         else signals.push(checked);
       }
@@ -124,11 +126,14 @@ export function checkSignal(
   signal: SignalReply,
   postText: string,
   exclude: z.infer<typeof PostReply>["exclude"],
+  language: z.infer<typeof PostReply>["language"] = "en",
 ): ExtractedSignal | SignalDropReason {
   const type = getSignalType(signal.type);
   if (!type) return "unknown_type";
   if (type.excluded) return "excluded_type";
   if (exclude !== "none") return "excluded_post";
+  // English only for now (D26): drafts and tone rules are written for English.
+  if (language !== "en") return "not_english";
   if (signal.subject === "other") return "not_self";
   // A life moment from years ago says nothing about a need today.
   if (signal.timing === "long_ago") return "long_ago";

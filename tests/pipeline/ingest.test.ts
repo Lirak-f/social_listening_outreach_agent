@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { llmConfig } from "@/config/llm";
 import type { ExtractionResult } from "@/lib/pipeline/extract";
 import { cleanQueries, dedupeBatch, ingest, type IngestDeps } from "@/lib/pipeline/ingest";
 import { SourceError, postKey, type NormalizedPost, type SourceAdapter } from "@/lib/sources/types";
@@ -17,7 +18,7 @@ function post(id: string, author = "did:plc:a", text = `Finally got the keys to 
 }
 
 const noDrops: ExtractionResult["droppedSignals"] = {
-  unknown_type: 0, excluded_type: 0, excluded_post: 0, not_self: 0, long_ago: 0, low_confidence: 0, evidence_not_found: 0,
+  unknown_type: 0, excluded_type: 0, excluded_post: 0, not_english: 0, not_self: 0, long_ago: 0, low_confidence: 0, evidence_not_found: 0,
 };
 
 // A fake LLM: every post it sees gets one home-purchase signal.
@@ -144,9 +145,10 @@ describe("ingest", () => {
   });
 
   it("sends at most maxPostsPerRun posts to the LLM and reports the rest", async () => {
-    const many = Array.from({ length: 90 }, (_, i) => post(String(i), `did:plc:${i}`));
+    const cap = llmConfig.maxPostsPerRun;
+    const many = Array.from({ length: cap + 10 }, (_, i) => post(String(i), `did:plc:${i}`));
     const result = await ingest(["keys"], ["bluesky"], {}, deps({ keys: many }));
-    expect(result.analyzed).toBe(80);
+    expect(result.analyzed).toBe(cap);
     expect(result.notAnalyzed).toBe(10);
   });
 

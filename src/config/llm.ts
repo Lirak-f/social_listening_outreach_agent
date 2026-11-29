@@ -44,17 +44,19 @@ export const llmConfig = {
   requestTimeoutMs: 30_000,
   // On a rate limit (429), wait for the provider's retry-after and try once more,
   // but only if the wait is at most this long. Otherwise go straight to the fallback.
-  maxRateLimitWaitSeconds: 20,
+  // Groq's per-minute token limit resets within a minute, so waiting is better than spending
+  // the fallback: Gemini's free tier allows only 20 requests a day for gemini-2.5-flash (D27).
+  maxRateLimitWaitSeconds: 60,
   // Wait this long on a 429 that has no retry-after header.
   defaultRateLimitWaitSeconds: 5,
   // If a reply is not valid JSON in the expected shape, ask again this many times.
   invalidOutputRetries: 1,
 
-  // Posts per extraction call. Groq's free tier allows about 8,000 tokens per minute,
-  // and each post plus its answer costs a few hundred, so keep batches small.
+  // Posts per extraction call. One batch of 8 costs about 2,400 Groq tokens (D27).
   extractBatchSize: 8,
-  // Most posts sent to the LLM in one ingest() run. The free tier handles about 70 posts a
-  // minute, and a Vercel function stops after 300 seconds. Posts over the cap are reported as
-  // "not analyzed" and, once posts are stored, picked up by the next run.
-  maxPostsPerRun: 80,
+  // Most posts sent to the LLM in one ingest() run. Groq's free tier allows 8,000 tokens a
+  // minute (about 3 batches), and a Vercel function stops after 300 seconds, so 6 batches
+  // take about 2 minutes at worst. Posts over the cap are reported as "not analyzed" and,
+  // once posts are stored, picked up by the next run.
+  maxPostsPerRun: 48,
 };
