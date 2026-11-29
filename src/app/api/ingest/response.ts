@@ -1,45 +1,66 @@
 // The JSON shape /api/ingest returns, shared by the route and the "Fetch fresh" form.
 
-import type { IngestResult, SourceFailure } from "@/lib/pipeline/ingest";
-import type { NormalizedPost, Platform } from "@/lib/sources/types";
+import { getSignalType } from "@/config/signals";
+import type { PersonSummary } from "@/lib/pipeline/aggregate";
+import type { IngestResult } from "@/lib/pipeline/ingest";
+import type { ScoreBreakdown } from "@/lib/pipeline/score";
+import type { Platform } from "@/lib/sources/types";
 
-export interface IngestPostJson {
+export interface SignalJson {
+  type: string;
+  label: string; // from the taxonomy, for the UI
+  tier: number;
+  subject: string;
+  timing: string;
+  evidence: string;
+  confidence: number;
+  sensitive: boolean;
+  breakdown: ScoreBreakdown;
+}
+
+export interface PersonJson {
   platform: Platform;
-  externalId: string;
-  url: string;
-  text: string;
-  postedAt: string; // ISO date
-  lang?: string;
-  author: { handle: string; displayName?: string; profileUrl?: string };
+  handle: string;
+  displayName?: string;
+  profileUrl?: string;
+  score: number;
+  isLead: boolean;
+  sensitive: boolean; // at least one sensitive signal: gentle draft, no product mention
+  posts: { url: string; text: string; postedAt: string; signals: SignalJson[] }[];
 }
 
-export interface IngestResponseJson {
-  queries: string[];
-  sources: Platform[];
-  fetched: number;
-  duplicates: number;
-  alreadySeen: number;
-  posts: IngestPostJson[];
-  errors: SourceFailure[];
-}
+export type IngestResponseJson = Omit<IngestResult, "people"> & { people: PersonJson[] };
 
-// Drop `raw` and internal ids. The browser only needs what it shows.
-function toPostJson(post: NormalizedPost): IngestPostJson {
-  return {
-    platform: post.platform,
-    externalId: post.externalId,
+// Only what the browser shows. No `raw` payloads, no author ids.
+function toPersonJson(person: PersonSummary): PersonJson {
+  const posts = person.posts.map(({ post, signals }) => ({
     url: post.url,
     text: post.text,
     postedAt: post.postedAt.toISOString(),
-    lang: post.lang,
-    author: {
-      handle: post.author.handle,
-      displayName: post.author.displayName,
-      profileUrl: post.author.profileUrl,
-    },
+    signals: signals.map((s) => ({
+      type: s.type,
+      label: getSignalType(s.type)?.label ?? s.type,
+      tier: s.tier,
+      subject: s.subject,
+      timing: s.timing,
+      evidence: s.evidence,
+      confidence: s.confidence,
+      sensitive: s.sensitive,
+      breakdown: s.breakdown,
+    })),
+  }));
+  return {
+    platform: person.platform,
+    handle: person.author.handle,
+    displayName: person.author.displayName,
+    profileUrl: person.author.profileUrl,
+    score: person.score,
+    isLead: person.isLead,
+    sensitive: posts.some((p) => p.signals.some((s) => s.sensitive)),
+    posts,
   };
 }
 
 export function toIngestResponse(result: IngestResult): IngestResponseJson {
-  return { ...result, posts: result.posts.map(toPostJson) };
+  return { ...result, people: result.people.map(toPersonJson) };
 }

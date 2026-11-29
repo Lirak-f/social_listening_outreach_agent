@@ -53,4 +53,8 @@ export const llmConfig = {
   // Posts per extraction call. Groq's free tier allows about 8,000 tokens per minute,
   // and each post plus its answer costs a few hundred, so keep batches small.
   extractBatchSize: 8,
+  // Most posts sent to the LLM in one ingest() run. The free tier handles about 70 posts a
+  // minute, and a Vercel function stops after 300 seconds. Posts over the cap are reported as
+  // "not analyzed" and, once posts are stored, picked up by the next run.
+  maxPostsPerRun: 80,
 };

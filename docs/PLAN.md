@@ -23,7 +23,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Mastodon adapter (hashtags) + pseudonymized fixtures
 - [ ] Fixture fallback with a "recorded data" flag
 - [ ] `expandQueries`: send phrase-bank phrases in quotes (Bluesky matches loose words otherwise, D18)
-- [ ] Wire pre-filter, extraction and aggregation into `ingest()`
+- [x] Wire pre-filter, extraction and aggregation into `ingest()`; "Fetch fresh" shows ranked people with evidence and score breakdown
 - [x] Run extraction on the recorded fixtures with a real Groq key and tune the prompt (D24)
 - [ ] Try Groq strict `json_schema` mode (D23)
 - [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest (create the production Neon branch first, D20)

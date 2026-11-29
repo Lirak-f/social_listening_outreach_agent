@@ -18,7 +18,8 @@ describe("POST /api/ingest", () => {
   beforeEach(() => {
     getSession.mockReset().mockResolvedValue({ reviewer: "Arta", expiresAt: Date.now() + 60_000 });
     ingest.mockReset().mockResolvedValue({
-      queries: ["keys"], sources: ["bluesky"], fetched: 0, duplicates: 0, alreadySeen: 0, posts: [], errors: [],
+      queries: ["keys"], sources: ["bluesky"], fetched: 0, duplicates: 0, alreadySeen: 0, newPosts: 0,
+      prefilterDropped: {}, analyzed: 0, notAnalyzed: 0, llmFailed: 0, droppedSignals: {}, people: [], errors: [],
     });
   });
 

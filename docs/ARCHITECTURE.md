@@ -21,7 +21,7 @@ ingest(queries, sources, options)
   2. fetch              each SourceAdapter.search(query) -> NormalizedPost[]
   3. dedupe             skip (platform, externalId) already processed
   4. prefilter          cheap rules drop obvious noise before any LLM call
-  5. extractSignals     LLM in batches, zod-validated structured output
+  5. extractSignals     LLM in batches, zod-validated structured output, at most llmConfig.maxPostsPerRun (80) posts per run
   6. persist            store only posts that have >= 1 signal with subject "self"
   7. aggregate          upsert Person, recompute person score
   8. (on demand) draft  generate a draft when a reviewer opens a lead, or in batch for the top N

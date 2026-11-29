@@ -1,14 +1,18 @@
 // ingest(): the one pipeline that both the daily collector and the "Fetch fresh" button call.
 // See docs/ARCHITECTURE.md section 2.
 //
-// Phase 1 runs steps 2 and 3 only: fetch from each source, then dedupe.
-// It stores nothing yet. A post may only be stored once we know it has a signal, and only
-// then may its id go into `processed`. Both come with signal extraction in Phase 2.
+// Runs steps 2 to 5 and 7: fetch, dedupe, pre-filter, extract signals, aggregate per person.
+// It stores nothing yet. Step 6 (store posts with signals, write `processed` rows for the
+// rest) comes next.
 
+import { llmConfig } from "@/config/llm";
 import { sourcesConfig } from "@/config/sources";
 import { findSeenKeys } from "@/lib/db/queries";
 import { getAdapter, isSourceAvailable } from "@/lib/sources";
 import { SourceError, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
+import { aggregatePeople, type PersonSummary } from "./aggregate";
+import { extractSignals, type ExtractionResult } from "./extract";
+import { prefilter, type DropReason } from "./prefilter";
 
 export interface IngestOptions {
   limit?: number; // posts per source per query
@@ -28,7 +32,13 @@ export interface IngestResult {
   fetched: number; // posts the sources returned in total
   duplicates: number; // the same post returned by more than one query
   alreadySeen: number; // handled by an earlier run
-  posts: NormalizedPost[]; // new posts, ready for pre-filter and extraction
+  newPosts: number; // posts left after dedupe
+  prefilterDropped: Partial<Record<DropReason, number>>;
+  analyzed: number; // posts the LLM answered for
+  notAnalyzed: number; // over the per-run cap (llmConfig.maxPostsPerRun), left for a later run
+  llmFailed: number; // their batch failed; tried again on a later run
+  droppedSignals: ExtractionResult["droppedSignals"];
+  people: PersonSummary[]; // everyone with at least one signal, highest score first
   errors: SourceFailure[];
 }
 
@@ -37,9 +47,17 @@ export interface IngestDeps {
   getAdapter: (platform: Platform) => SourceAdapter;
   isSourceAvailable: (platform: Platform) => boolean;
   findSeenKeys: (posts: NormalizedPost[]) => Promise<Set<string>>;
+  extractSignals: (posts: NormalizedPost[]) => Promise<ExtractionResult>;
+  now: () => Date;
 }
 
-const defaultDeps: IngestDeps = { getAdapter, isSourceAvailable, findSeenKeys };
+const defaultDeps: IngestDeps = {
+  getAdapter,
+  isSourceAvailable,
+  findSeenKeys,
+  extractSignals: (posts) => extractSignals(posts),
+  now: () => new Date(),
+};
 
 export async function ingest(
   rawQueries: string[],
@@ -82,7 +100,18 @@ export async function ingest(
   const seen = await deps.findSeenKeys(unique);
   const fresh = unique.filter((post) => !seen.has(postKey(post)));
 
-  // Steps 4 to 7 (pre-filter, extract, persist, aggregate) arrive in Phase 2.
+  // Step 4: pre-filter. Cheap rules, no LLM.
+  const { kept, dropped } = prefilter(fresh);
+  const prefilterDropped: IngestResult["prefilterDropped"] = {};
+  for (const { reason } of dropped) prefilterDropped[reason] = (prefilterDropped[reason] ?? 0) + 1;
+
+  // Step 5: signal extraction, capped so one run stays inside the LLM's free tier and
+  // Vercel's time limit.
+  const toAnalyze = kept.slice(0, llmConfig.maxPostsPerRun);
+  const extraction = await deps.extractSignals(toAnalyze);
+
+  // Step 6 (persist) comes next. Step 7: group signals per person and score them.
+  const people = aggregatePeople(extraction.analyzed, deps.now());
 
   return {
     queries,
@@ -90,7 +119,13 @@ export async function ingest(
     fetched: fetched.length,
     duplicates: fetched.length - unique.length,
     alreadySeen: unique.length - fresh.length,
-    posts: fresh,
+    newPosts: fresh.length,
+    prefilterDropped,
+    analyzed: extraction.analyzed.length,
+    notAnalyzed: kept.length - toAnalyze.length,
+    llmFailed: extraction.failed.length,
+    droppedSignals: extraction.droppedSignals,
+    people,
     errors,
   };
 }

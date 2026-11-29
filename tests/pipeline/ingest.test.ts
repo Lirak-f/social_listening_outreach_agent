@@ -1,20 +1,44 @@
 import { describe, expect, it } from "vitest";
+import type { ExtractionResult } from "@/lib/pipeline/extract";
 import { cleanQueries, dedupeBatch, ingest, type IngestDeps } from "@/lib/pipeline/ingest";
 import { SourceError, postKey, type NormalizedPost, type SourceAdapter } from "@/lib/sources/types";
 
-function post(id: string): NormalizedPost {
+const NOW = new Date("2026-11-29T10:00:00Z");
+
+function post(id: string, author = "did:plc:a", text = `Finally got the keys to our new home (${id})`): NormalizedPost {
   return {
     platform: "bluesky",
     externalId: id,
     url: `https://bsky.app/profile/a/post/${id}`,
-    text: `post ${id}`,
+    text,
     postedAt: new Date("2026-11-28T10:00:00Z"),
-    author: { externalId: "did:plc:a", handle: "a.bsky.social" },
+    author: { externalId: author, handle: `${author}.bsky.social` },
+  };
+}
+
+const noDrops: ExtractionResult["droppedSignals"] = {
+  unknown_type: 0, excluded_type: 0, excluded_post: 0, not_self: 0, long_ago: 0, low_confidence: 0, evidence_not_found: 0,
+};
+
+// A fake LLM: every post it sees gets one home-purchase signal.
+async function fakeExtract(posts: NormalizedPost[]): Promise<ExtractionResult> {
+  return {
+    analyzed: posts.map((p) => ({
+      post: p,
+      language: "en",
+      signals: [{ type: "home_purchase", tier: 2, subject: "self", timing: "past", evidence: "got the keys", confidence: 0.9, sensitive: false }],
+    })),
+    failed: [],
+    droppedSignals: noDrops,
   };
 }
 
 // A fake Bluesky that returns fixed posts per query, and a fake "already seen" list.
-function deps(postsByQuery: Record<string, NormalizedPost[] | Error>, seenIds: string[] = []): IngestDeps {
+function deps(
+  postsByQuery: Record<string, NormalizedPost[] | Error>,
+  seenIds: string[] = [],
+  extract: IngestDeps["extractSignals"] = fakeExtract,
+): IngestDeps {
   const adapter: SourceAdapter = {
     platform: "bluesky",
     async search(query) {
@@ -27,6 +51,8 @@ function deps(postsByQuery: Record<string, NormalizedPost[] | Error>, seenIds: s
     getAdapter: () => adapter,
     isSourceAvailable: (platform) => platform === "bluesky",
     findSeenKeys: async () => new Set(seenIds.map((id) => postKey({ platform: "bluesky", externalId: id }))),
+    extractSignals: extract,
+    now: () => NOW,
   };
 }
 
@@ -62,7 +88,8 @@ describe("ingest", () => {
     expect(result.fetched).toBe(4);
     expect(result.duplicates).toBe(1);
     expect(result.alreadySeen).toBe(1);
-    expect(result.posts.map((p) => p.externalId)).toEqual(["1", "2"]);
+    expect(result.newPosts).toBe(2);
+    expect(result.analyzed).toBe(2);
     expect(result.errors).toEqual([]);
   });
 
@@ -74,7 +101,7 @@ describe("ingest", () => {
       deps({ broken: new SourceError("bluesky", "Bluesky 429: slow down", 429), keys: [post("1")] }),
     );
 
-    expect(result.posts).toHaveLength(1);
+    expect(result.newPosts).toBe(1);
     expect(result.errors).toEqual([
       { platform: "bluesky", query: "broken", message: "Bluesky 429: slow down", rateLimited: true },
     ]);
@@ -82,7 +109,55 @@ describe("ingest", () => {
 
   it("reports sources that have no adapter yet instead of throwing", async () => {
     const result = await ingest(["keys"], ["youtube"], {}, deps({}));
-    expect(result.posts).toEqual([]);
+    expect(result.newPosts).toBe(0);
     expect(result.errors[0]).toMatchObject({ platform: "youtube", rateLimited: false });
+  });
+
+  it("pre-filters before the LLM and counts the reasons", async () => {
+    const seenByLlm: string[] = [];
+    const extract = async (posts: NormalizedPost[]) => {
+      seenByLlm.push(...posts.map((p) => p.externalId));
+      return fakeExtract(posts);
+    };
+    const result = await ingest(
+      ["keys"],
+      ["bluesky"],
+      {},
+      deps({ keys: [post("1"), post("2", "did:plc:b", "Got the keys?")] }, [], extract),
+    );
+    expect(seenByLlm).toEqual(["1"]);
+    expect(result.prefilterDropped).toEqual({ too_short: 1 });
+  });
+
+  it("groups signals into people, highest score first", async () => {
+    const result = await ingest(
+      ["keys"],
+      ["bluesky"],
+      {},
+      deps({ keys: [post("1", "did:plc:a"), post("2", "did:plc:b"), post("3", "did:plc:a")] }),
+    );
+    expect(result.people.map((p) => [p.author.externalId, p.posts.length])).toEqual([
+      ["did:plc:a", 2],
+      ["did:plc:b", 1],
+    ]);
+    expect(result.people[0].score).toBeGreaterThan(result.people[1].score);
+  });
+
+  it("sends at most maxPostsPerRun posts to the LLM and reports the rest", async () => {
+    const many = Array.from({ length: 90 }, (_, i) => post(String(i), `did:plc:${i}`));
+    const result = await ingest(["keys"], ["bluesky"], {}, deps({ keys: many }));
+    expect(result.analyzed).toBe(80);
+    expect(result.notAnalyzed).toBe(10);
+  });
+
+  it("reports posts whose LLM batch failed", async () => {
+    const extract = async (posts: NormalizedPost[]): Promise<ExtractionResult> => ({
+      analyzed: [],
+      failed: posts,
+      droppedSignals: noDrops,
+    });
+    const result = await ingest(["keys"], ["bluesky"], {}, deps({ keys: [post("1")] }, [], extract));
+    expect(result.llmFailed).toBe(1);
+    expect(result.people).toEqual([]);
   });
 });
