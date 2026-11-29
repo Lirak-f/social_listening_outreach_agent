@@ -88,6 +88,7 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Why:** a real limit needs shared state across serverless instances (a failure counter in the database). The database is not set up yet, and the app has one internal user group.
 - **Mitigation now:** `APP_PASSWORD` must be long and random (generate it with `openssl rand -base64 24`), so guessing is not practical.
 - **Next step:** count failed logins per IP in Postgres and lock out after a threshold (Phase 4).
+- **Done 2026-11-29:** see D41.
 
 ### D20. One Neon database for dev and production, for now
 - **Decision:** local dev and production use the same `DATABASE_URL`. Secrets (`APP_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`) are separate.
@@ -220,3 +221,12 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Decision:** both cron routes write one `audit_log` row per run (actor `cron`, action `cron.collect` or `cron.retention`) with the run's counts in `meta`, or `failed` and the error message. `/audit` shows them as one line, for example "bluesky: 200 fetched, 32 analyzed, 10 leads".
 - **Why:** Vercel's Hobby plan keeps runtime logs for about an hour (checked on 2026-11-29: `vercel logs --since 7d` returned only the last hour). A run at 06:00 UTC could not be checked later in the day. The audit log is kept past retention and needs no new table.
 - **What `meta` holds:** counts, event types, search queries (phrase-bank phrases, not user data) and error messages. No post text or author ids. A failed audit write is logged and does not change the route's answer.
+
+### D41. Login rate limit: attempts per IP in Postgres
+- **Decision:** every login attempt writes a row to `login_attempts` (migration 0002) before the password is checked. If one client made more than 10 attempts in 15 minutes, the login is refused without checking the password, so a right guess after the limit gains nothing. A successful login deletes that client's rows. The one-second wait on a wrong password stays. Settings: `src/config/login.ts`.
+- **Store the minimum:** the table holds an HMAC of the IP (keyed with `SESSION_SECRET`) and a time, never the IP. Each attempt also deletes everyone's rows older than the window, so the table holds about 15 minutes of data and the retention job does not need to know about it.
+- **Why insert first, then count:** both run in one transaction (`db.batch`). Parallel attempts each see the others' rows, so a burst of guesses cannot slip past the limit between "check" and "record".
+- **IP:** the first `x-forwarded-for` entry, which Vercel sets itself. Locally there is none, so all local attempts share one "unknown" bucket.
+- **Fails closed:** if the database cannot be reached, nobody can log in. The app needs the database for everything else anyway.
+- **Limits:** per IP only. Someone with many IPs gets 10 guesses per IP per 15 minutes, so a long random `APP_PASSWORD` is still the main protection. A team behind one office IP shares one bucket: 10 typos in 15 minutes locks the office out for up to 15 minutes. No global limit, since that would let anyone lock the whole team out.
+- **Checked on 2026-11-29 (local dev server, real database):** attempts 1 to 10 answered "Wrong password.", 11 and 12 "Too many login attempts".

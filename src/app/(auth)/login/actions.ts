@@ -1,16 +1,15 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { checkPassword, getSessionSecret, safeNextPath } from "@/lib/auth";
+import { loginConfig } from "@/config/login";
+import { checkPassword, clientIp, getSessionSecret, loginAttemptKey, safeNextPath } from "@/lib/auth";
+import { clearLoginAttempts, recordLoginAttempt } from "@/lib/db/queries";
 import { endSession, startSession } from "@/lib/session";
 
 export type LoginState = { error?: string; reviewer?: string };
 
 const MAX_NAME_LENGTH = 60;
-// Makes each wrong guess cost a second. This is NOT a rate limit: parallel requests each
-// wait on their own, so many guesses per second are still possible. The real protection
-// for now is a long random APP_PASSWORD. A failure counter in the database is planned (D19).
-const FAILED_LOGIN_DELAY_MS = 1000;
 
 export async function login(_previous: LoginState, formData: FormData): Promise<LoginState> {
   const reviewer = String(formData.get("reviewer") ?? "").trim().slice(0, MAX_NAME_LENGTH);
@@ -23,11 +22,30 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   }
   if (!reviewer) return { reviewer, error: "Enter your name. It goes in the audit log." };
 
+  // Rate limit (D41): count this attempt first, then refuse without checking the password if
+  // this client made too many. Counting before checking means a correct guess after the limit
+  // is refused too, so guessing past the limit gains nothing.
+  const ipKey = loginAttemptKey(clientIp(await headers()), secret);
+  const since = new Date(Date.now() - loginConfig.windowMinutes * 60 * 1000);
+  let attempts: number;
+  try {
+    attempts = await recordLoginAttempt(ipKey, since);
+  } catch (error) {
+    // Without the database the limit cannot be checked, so nobody gets in (fail closed).
+    console.error("login: could not record the attempt", error);
+    return { reviewer, error: "Login is unavailable right now (the database could not be reached). Try again soon." };
+  }
+  if (attempts > loginConfig.maxAttempts) {
+    return { reviewer, error: `Too many login attempts. Try again in ${loginConfig.windowMinutes} minutes.` };
+  }
+
   if (!checkPassword(password, appPassword)) {
-    await new Promise((resolve) => setTimeout(resolve, FAILED_LOGIN_DELAY_MS));
+    // Each wrong guess also costs a second, so one client guesses slowly within its limit.
+    await new Promise((resolve) => setTimeout(resolve, loginConfig.failedDelayMs));
     return { reviewer, error: "Wrong password." };
   }
 
+  await clearLoginAttempts(ipKey);
   await startSession(reviewer, secret);
   redirect(safeNextPath(formData.get("next")));
 }

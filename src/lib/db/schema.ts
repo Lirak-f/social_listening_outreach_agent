@@ -164,3 +164,15 @@ export const doNotContact = pgTable(
   },
   (t) => [primaryKey({ columns: [t.platform, t.externalId] })],
 );
+
+// Login attempts per client, for the rate limit (D41). `ipKey` is an HMAC of the IP, not the IP.
+// Rows older than the window are deleted on every attempt, and a successful login deletes its own.
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ipKey: text("ip_key").notNull(),
+    at: timestamptz("at").notNull().defaultNow(),
+  },
+  (t) => [index("login_attempts_ip_key_at_idx").on(t.ipKey, t.at)],
+);

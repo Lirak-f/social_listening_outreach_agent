@@ -41,6 +41,21 @@ export function checkPassword(given: string, expected: string): boolean {
 }
 
 /**
+ * The client's IP, for the login rate limit. On Vercel, x-forwarded-for is set by the platform
+ * (a client cannot fake it there); its first entry is the client. Locally there is none, so
+ * every local attempt shares the "unknown" bucket.
+ */
+export function clientIp(headers: Headers): string {
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+/** What the database stores for an IP: an HMAC, so the table never holds a raw IP address. */
+export function loginAttemptKey(ip: string, secret: string): string {
+  return createHmac("sha256", secret).update(`login:${ip}`).digest("base64url");
+}
+
+/**
  * Is this request from Vercel Cron? Vercel sends "Authorization: Bearer <CRON_SECRET>".
  * Cron routes skip the login (see src/proxy.ts), so this check is their only gate.
  */

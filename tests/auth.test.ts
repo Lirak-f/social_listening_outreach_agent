@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { checkPassword, createSessionToken, isCronRequest, safeNextPath, verifySessionToken } from "@/lib/auth";
+import {
+  checkPassword,
+  clientIp,
+  createSessionToken,
+  isCronRequest,
+  loginAttemptKey,
+  safeNextPath,
+  verifySessionToken,
+} from "@/lib/auth";
 
 const SECRET = "test-secret-that-is-at-least-32-characters";
 const NOW = Date.parse("2026-11-29T12:00:00Z");
@@ -83,5 +91,20 @@ describe("isCronRequest", () => {
   it("refuses everything when the secret is missing or too short", () => {
     expect(isCronRequest("Bearer ", "")).toBe(false);
     expect(isCronRequest("Bearer short", "short")).toBe(false);
+  });
+});
+
+describe("login rate limit helpers", () => {
+  it("takes the first x-forwarded-for entry as the client IP", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }))).toBe("203.0.113.7");
+    expect(clientIp(new Headers({ "x-real-ip": "203.0.113.8" }))).toBe("203.0.113.8");
+    expect(clientIp(new Headers())).toBe("unknown");
+  });
+
+  it("keys attempts by an HMAC of the IP, never the IP itself", () => {
+    const key = loginAttemptKey("203.0.113.7", SECRET);
+    expect(key).not.toContain("203.0.113.7");
+    expect(loginAttemptKey("203.0.113.7", SECRET)).toBe(key);
+    expect(loginAttemptKey("203.0.113.8", SECRET)).not.toBe(key);
   });
 });

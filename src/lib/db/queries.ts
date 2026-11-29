@@ -1,7 +1,7 @@
 // Database reads and writes used by the pipeline. Keep SQL here, not in routes or pages.
 
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, lt, notExists, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lt, notExists, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { Tier } from "@/config/scoring";
 import type { LeadRow } from "@/lib/leads";
@@ -9,7 +9,7 @@ import type { PersistPlan } from "@/lib/pipeline/persist";
 import { personScore, scoreSignal } from "@/lib/pipeline/score";
 import { postKey, type NormalizedPost, type Platform } from "@/lib/sources/types";
 import { getDb } from "./client";
-import { auditLog, doNotContact, drafts, people, posts, processed, signals } from "./schema";
+import { auditLog, doNotContact, drafts, loginAttempts, people, posts, processed, signals } from "./schema";
 
 type PostRef = { platform: Platform; externalId: string };
 
@@ -419,4 +419,28 @@ export async function deleteExpiredData(cutoff: Date): Promise<DeleteResult> {
     people: emptyPeople.length,
     processed: oldProcessed.length,
   };
+}
+
+/**
+ * Record one login attempt and return how many this client made since `since` (this one
+ * included). Also deletes everyone's attempts from before `since`, which keeps the table tiny.
+ * One db.batch() (a transaction), and the insert comes before the count, so parallel
+ * attempts each see the others and a burst cannot slip past the limit.
+ */
+export async function recordLoginAttempt(ipKey: string, since: Date): Promise<number> {
+  const db = getDb();
+  const [, , [{ attempts }]] = await db.batch([
+    db.delete(loginAttempts).where(lt(loginAttempts.at, since)),
+    db.insert(loginAttempts).values({ ipKey }),
+    db
+      .select({ attempts: count() })
+      .from(loginAttempts)
+      .where(and(eq(loginAttempts.ipKey, ipKey), gte(loginAttempts.at, since))),
+  ]);
+  return attempts;
+}
+
+/** A successful login: forget this client's attempts. */
+export async function clearLoginAttempts(ipKey: string): Promise<void> {
+  await getDb().delete(loginAttempts).where(eq(loginAttempts.ipKey, ipKey));
 }
