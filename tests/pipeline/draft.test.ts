@@ -3,7 +3,7 @@ import { draftSystemPrompt } from "@/config/prompts/draft";
 import { toneConfig } from "@/config/tone";
 import { buildLeads, type LeadRow } from "@/lib/leads";
 import type { LlmMessage } from "@/lib/llm/client";
-import { checkDraft, namesCompany, signOff } from "@/lib/draft-rules";
+import { checkDraft, editedTextProblem, namesCompany, signOff } from "@/lib/draft-rules";
 import { generateDraft, type DraftDeps } from "@/lib/pipeline/draft";
 
 const NOW = new Date();
@@ -72,6 +72,15 @@ describe("namesCompany", () => {
   it("accepts an edit that keeps the sign-off and rejects one that drops it", () => {
     expect(namesCompany("Congrats!\n— Arta from amanet")).toBe(true);
     expect(namesCompany("Congrats!")).toBe(false);
+  });
+});
+
+describe("editedTextProblem", () => {
+  it("blocks an empty, overlong or unsigned edit before it is copied", () => {
+    expect(editedTextProblem("Congrats!\n— Arta from Amanet")).toBeUndefined();
+    expect(editedTextProblem("   ")).toBe("The draft is empty.");
+    expect(editedTextProblem(`${"a".repeat(2001)} Amanet`)).toMatch(/under 2000/);
+    expect(editedTextProblem("Congrats!")).toMatch(/sign-off/);
   });
 });
 

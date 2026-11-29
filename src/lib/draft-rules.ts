@@ -30,3 +30,15 @@ export function checkDraft(text: string, maxLength: number): string[] {
 export function namesCompany(text: string): boolean {
   return text.toLowerCase().includes(toneConfig.companyName.toLowerCase());
 }
+
+const MAX_DRAFT_LENGTH = 2000; // a sanity cap; the platform limit is shown as a warning
+
+/**
+ * The checks an edited draft must pass before it can be copied. Run in the browser before
+ * the post opens, and again in the Server Action. Returns an error message, or undefined.
+ */
+export function editedTextProblem(text: string): string | undefined {
+  if (!text.trim()) return "The draft is empty.";
+  if (text.length > MAX_DRAFT_LENGTH) return `Keep the draft under ${MAX_DRAFT_LENGTH} characters.`;
+  if (!namesCompany(text)) return `Keep the sign-off: the message must say you work at ${toneConfig.companyName}.`;
+}

@@ -12,13 +12,13 @@ import { writeDraft, type ActionState } from "./actions";
 export function WriteDraftButton({ personId, sensitive }: { personId: string; sensitive: boolean }) {
   const [state, formAction, pending] = useActionState<ActionState>(() => writeDraft(personId), {});
   return (
-    <form action={formAction} className="flex flex-col items-start gap-3">
+    <form action={formAction} className="flex flex-col gap-3">
       <Hint>
         {sensitive
           ? "The AI writes a short, gentle note of support, with no product mention."
           : "The AI writes a short, human reply to what they said. It never pitches insurance."}
       </Hint>
-      <Button type="submit" variant="primary" disabled={pending}>
+      <Button type="submit" variant="primary" className="w-full" disabled={pending}>
         <SparkleIcon />
         {pending ? "Writing…" : "Write draft"}
       </Button>

@@ -163,14 +163,14 @@ Prompt lives in `src/config/prompts/draft.ts`. Tone rules live in `src/config/to
 
 ```
 Lead list (ranked) -> Lead detail (signals + evidence + post links) -> Draft
-  -> Edit -> Approve -> "Copy and open post" (copies text, opens the original URL)
-  -> or Reject (optional reason) -> person dismissed and deleted
+  -> Edit -> "Copy and open post" (approves the text, copies it, opens the original URL)
+  -> or Do not contact, or Reject (optional reason) -> person dismissed and deleted
 ```
 
-- Nothing is posted by the app. Approval only unlocks the copy and open action.
+- Nothing is posted by the app. Copying is the approval: there is no separate Approve button (D43).
 - Every generate, approve, edit, reject and copy is written to `audit_log` with the reviewer name; `/audit` lists it. Each cron run adds a row with its counts (actor `cron`, D40).
 - A "do not contact" toggle per person, kept in `do_not_contact` so it outlives the person row; `ingest()` skips those authors before any LLM call (D36).
-- Statuses: draft `pending -> approved -> actioned` ("Back to editing" returns an approved draft to pending); person `new -> reviewing` (approved) `-> contacted` (copied).
+- Statuses: draft `pending -> approved -> actioned`, both steps in one click (the audit log keeps an approve and a copy row); person `new -> reviewing -> contacted`.
 
 ## 9. Data model (Drizzle, Postgres)
 

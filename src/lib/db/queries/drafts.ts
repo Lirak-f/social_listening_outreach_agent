@@ -85,11 +85,6 @@ export function approveDraft(draftId: string, actor: string) {
   );
 }
 
-/** "Back to editing": an approved draft goes back to pending. */
-export function unapproveDraft(draftId: string, actor: string) {
-  return updateDraft(draftId, ["approved"], { status: "pending", reviewer: null, reviewedAt: null }, { actor, action: "draft.unapprove" });
-}
-
 /** "Copy and open post" was used. The reviewer posts it themselves; the app sends nothing. */
 export function markDraftCopied(draftId: string, actor: string) {
   return updateDraft(draftId, ["approved", "actioned"], { status: "actioned" }, { actor, action: "draft.copy" }, "contacted");

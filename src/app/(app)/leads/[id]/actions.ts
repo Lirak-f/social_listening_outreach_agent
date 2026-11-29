@@ -2,12 +2,12 @@
 
 // Server Actions on the lead detail page. Each one checks the session itself: the proxy is
 // only the first gate, and actions can be called directly with a POST.
-// None of them sends anything. Approving only unlocks "Copy and open post" (D6).
+// None of them sends anything. "Copy and open post" approves the text, and the reviewer
+// posts it themselves (D6, D43).
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { toneConfig } from "@/config/tone";
 import {
   approveDraft as approveDraftRow,
   dismissPerson,
@@ -18,9 +18,8 @@ import {
   markDraftCopied,
   saveDraftEdit,
   setDoNotContact,
-  unapproveDraft,
 } from "@/lib/db/queries";
-import { namesCompany } from "@/lib/draft-rules";
+import { editedTextProblem } from "@/lib/draft-rules";
 import { buildLeads } from "@/lib/leads";
 import { generateDraft } from "@/lib/pipeline/draft";
 import { getSession } from "@/lib/session";
@@ -29,7 +28,6 @@ import { errorMessage } from "@/lib/utils/errors";
 export type ActionState = { error?: string; saved?: boolean };
 
 const Id = z.uuid();
-const MAX_DRAFT_LENGTH = 2000; // a sanity cap; the platform limit is shown as a warning
 const MAX_REASON_LENGTH = 200;
 
 /** Run `action` as the logged-in reviewer, whose name goes in the audit log. */
@@ -67,13 +65,6 @@ export async function writeDraft(personId: string): Promise<ActionState> {
   });
 }
 
-/** Check an edited text. Returns an error message, or undefined if it is fine. */
-function checkEditedText(text: string): string | undefined {
-  if (!text.trim()) return "The draft is empty.";
-  if (text.length > MAX_DRAFT_LENGTH) return `Keep the draft under ${MAX_DRAFT_LENGTH} characters.`;
-  if (!namesCompany(text)) return `Keep the sign-off: the message must say you work at ${toneConfig.companyName}.`;
-}
-
 /** Load a pending or approved draft that is not for a do-not-contact person. */
 async function loadDraftForAction(draftId: string) {
   if (!Id.safeParse(draftId).success) return { error: "Unknown draft." };
@@ -87,7 +78,7 @@ async function loadDraftForAction(draftId: string) {
 
 export async function saveEdit(draftId: string, text: string): Promise<ActionState> {
   return asReviewer(async (actor) => {
-    const problem = checkEditedText(text);
+    const problem = editedTextProblem(text);
     if (problem) return { error: problem };
     const { error } = await loadDraftForAction(draftId);
     if (error) return { error };
@@ -97,37 +88,25 @@ export async function saveEdit(draftId: string, text: string): Promise<ActionSta
   });
 }
 
-/** Approve the text as shown in the edit box (saving it first if it was changed). */
-export async function approve(draftId: string, text: string): Promise<ActionState> {
+/**
+ * "Copy and open post". The browser has already copied the text and opened the post; this
+ * records it. Copying is the approval: a pending draft is saved with the reviewer's text,
+ * approved and marked copied, in that order, so the audit log shows each step. A draft that
+ * was already copied keeps its text and is just logged again.
+ */
+export async function copyDraft(draftId: string, text: string): Promise<ActionState> {
   return asReviewer(async (actor) => {
-    const problem = checkEditedText(text);
-    if (problem) return { error: problem };
     const { draft, error } = await loadDraftForAction(draftId);
     if (error || !draft) return { error };
-    if (text !== (draft.editedText ?? draft.text) && !(await saveDraftEdit(draftId, text, actor))) {
-      return { error: "Only a pending draft can be edited." };
+    if (draft.status === "pending") {
+      const problem = editedTextProblem(text);
+      if (problem) return { error: problem };
+      if (text !== (draft.editedText ?? draft.text) && !(await saveDraftEdit(draftId, text, actor))) {
+        return { error: "Only a pending draft can be edited." };
+      }
+      if (!(await approveDraftRow(draftId, actor))) return { error: "Only a pending draft can be approved." };
     }
-    if (!(await approveDraftRow(draftId, actor))) return { error: "Only a pending draft can be approved." };
-    refresh();
-    return {};
-  });
-}
-
-export async function backToEditing(draftId: string): Promise<ActionState> {
-  return asReviewer(async (actor) => {
-    if (!Id.safeParse(draftId).success) return { error: "Unknown draft." };
-    if (!(await unapproveDraft(draftId, actor))) return { error: "Only an approved draft can go back to editing." };
-    refresh();
-    return {};
-  });
-}
-
-/** Logged after the browser copied the text and opened the post. The reviewer posts it. */
-export async function recordCopy(draftId: string): Promise<ActionState> {
-  return asReviewer(async (actor) => {
-    const { error } = await loadDraftForAction(draftId);
-    if (error) return { error };
-    if (!(await markDraftCopied(draftId, actor))) return { error: "Approve the draft first." };
+    if (!(await markDraftCopied(draftId, actor))) return { error: "This draft can no longer be copied." };
     refresh();
     return {};
   });

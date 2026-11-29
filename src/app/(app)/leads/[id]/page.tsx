@@ -66,25 +66,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <PostItem key={post.id} post={post} />
             ))}
           </ul>
-          <details className="border-t border-line px-4 py-3 text-[13px] text-ink-muted">
-            <summary className="cursor-pointer select-none text-ink-faint hover:text-ink">How strength is worked out</summary>
-            <p className="mt-2">
-              Each life moment counts for more when the person says it plainly, when it matters more for protecting a
-              family, when the AI is confident, and when the post is recent: it counts half as much after{" "}
-              {scoringConfig.halfLifeDays} days. Several posts from one person add up. Posts older than{" "}
-              {scoringConfig.windowDays} days do not count.
-            </p>
-          </details>
         </Card>
 
         <div className="flex flex-col gap-6 lg:sticky lg:top-20">
-          <DraftCard lead={lead} draft={drafts[0]} />
-          <Card>
-            <CardHeader title="Manage lead" />
-            <CardBody>
-              <PersonControls personId={lead.id} doNotContact={lead.doNotContact} />
-            </CardBody>
-          </Card>
+          <NextStepCard lead={lead} draft={drafts[0]} />
         </div>
       </div>
     </div>
@@ -134,11 +119,9 @@ function PostItem({ post }: { post: LeadPost }) {
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {post.signals.map((signal) => (
-          <span key={signal.id} className="inline-flex items-center gap-1.5">
+          // How it was said and when, on hover: shown under every tag it repeated itself.
+          <span key={signal.id} title={`${scoringConfig.tierLabel[signal.tier]} · ${timingLabel(signal.timing)}`}>
             <Badge tone={signal.sensitive ? "violet" : "gray"}>{signal.label}</Badge>
-            <span className="text-xs text-ink-faint">
-              {scoringConfig.tierLabel[signal.tier]} · {timingLabel(signal.timing)}
-            </span>
           </span>
         ))}
       </div>
@@ -159,18 +142,19 @@ function PostItem({ post }: { post: LeadPost }) {
   );
 }
 
-function DraftCard({ lead, draft }: { lead: Lead; draft: DraftRow | undefined }) {
+/** The reply and the other ways to settle a lead, in one place, so they read as one choice. */
+function NextStepCard({ lead, draft }: { lead: Lead; draft: DraftRow | undefined }) {
   // The post the draft replies to. If its signal is gone, fall back to the newest post.
   const target = lead.posts.find((p) => p.signals.some((s) => s.id === draft?.signalId)) ?? lead.posts[0];
   return (
     <Card>
       <CardHeader
-        title="Suggested reply"
-        description="A first reply to their strongest post. Nothing is sent: you approve it, copy it and post it yourself."
+        title="Next step"
+        description="Nothing is sent from here. Copy and open post copies the reply and opens their post, and you post it yourself."
       />
-      <CardBody>
+      <CardBody className="flex flex-col gap-2">
         {lead.doNotContact ? (
-          <p className="text-ink-muted">This person is marked do not contact, so drafts are hidden.</p>
+          <p className="mb-2 text-ink-muted">This person is marked do not contact, so drafts are hidden.</p>
         ) : draft ? (
           <DraftEditor
             // Remount when the stored text changes, so the edit box starts from it.
@@ -188,6 +172,7 @@ function DraftCard({ lead, draft }: { lead: Lead; draft: DraftRow | undefined })
         ) : (
           <WriteDraftButton personId={lead.id} sensitive={lead.sensitive} />
         )}
+        <PersonControls personId={lead.id} doNotContact={lead.doNotContact} />
       </CardBody>
     </Card>
   );

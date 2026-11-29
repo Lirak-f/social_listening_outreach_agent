@@ -1,9 +1,10 @@
 "use client";
 
-// The human-in-the-loop controls on the lead page (ARCHITECTURE.md section 8):
-// edit, approve, copy and open the post, back to editing, do not contact, reject.
-// The app never posts. "Copy and open post" puts the text on the clipboard and opens the
-// original post, and the reviewer replies there themselves.
+// The human-in-the-loop controls on the lead page (ARCHITECTURE.md section 8): edit the
+// draft, copy and open the post, do not contact, reject. The app never posts. "Copy and
+// open post" puts the text on the clipboard and opens the original post, and the reviewer
+// replies there themselves. Copying is the approval (D43): there is no separate Approve
+// button, so nothing on the page reads as if it might send a message.
 
 import { useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -12,17 +13,9 @@ import { Hint, Input, Textarea } from "@/components/ui/field";
 import { ExternalLinkIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import type { DraftRow } from "@/lib/db/queries";
-import { checkDraft } from "@/lib/draft-rules";
+import { checkDraft, editedTextProblem } from "@/lib/draft-rules";
 import { cn } from "@/lib/utils/cn";
-import {
-  approve,
-  backToEditing,
-  recordCopy,
-  reject,
-  saveEdit,
-  toggleDoNotContact,
-  type ActionState,
-} from "./actions";
+import { copyDraft, reject, saveEdit, toggleDoNotContact, type ActionState } from "./actions";
 
 /** Run one Server Action at a time and keep its error message. */
 function useAction() {
@@ -50,30 +43,29 @@ export function DraftEditor({ draft, postUrl, maxLength }: { draft: DraftView; p
   const [text, setText] = useState(draft.text);
   const { pending, error, setError, run } = useAction();
   const editable = draft.status === "pending";
-  const approved = draft.status === "approved" || draft.status === "actioned";
+  const copied = draft.status === "actioned";
   const warnings = checkDraft(text, maxLength);
 
   function copyAndOpen() {
+    // Check before the post opens: once it is open, the reviewer may paste right away.
+    const problem = editable ? editedTextProblem(text) : undefined;
+    if (problem) return setError(problem);
     // Open the post first, inside the click, so the browser does not block the new tab.
     window.open(postUrl, "_blank", "noopener,noreferrer");
-    navigator.clipboard.writeText(draft.text).then(
-      () => run(() => recordCopy(draft.id)),
+    navigator.clipboard.writeText(text).then(
+      () => run(() => copyDraft(draft.id, text)),
       () => setError("Could not copy. Select the text and copy it by hand."),
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {editable && <Badge>Draft, not approved yet</Badge>}
-        {approved && (
-          <Badge tone="green">
-            Approved{draft.reviewer ? ` by ${draft.reviewer}` : ""}
-          </Badge>
-        )}
-        {draft.status === "actioned" && <Badge tone="green">Copied and opened</Badge>}
-        {approved && draft.reviewedAt && <span className="text-xs text-ink-faint">{draft.reviewedAt}</span>}
-      </div>
+      {copied && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="green">Copied{draft.reviewer ? ` by ${draft.reviewer}` : ""}</Badge>
+          {draft.reviewedAt && <span className="text-xs text-ink-faint">{draft.reviewedAt}</span>}
+        </div>
+      )}
 
       {editable ? (
         <Textarea aria-label="Draft text" value={text} onChange={(e) => setText(e.target.value)} rows={7} />
@@ -83,74 +75,77 @@ export function DraftEditor({ draft, postUrl, maxLength }: { draft: DraftView; p
         </p>
       )}
 
-      <Hint className={cn("text-right tabular-nums", text.length > maxLength && "text-red-600")}>
-        {text.length} / {maxLength} characters
-      </Hint>
-
-      {editable && warnings.length > 0 && <Notice tone="warning">Check before approving: {warnings.join("; ")}.</Notice>}
-
-      <div className="flex flex-wrap gap-2">
-        {editable && (
-          <>
-            <Button variant="primary" disabled={pending} onClick={() => run(() => approve(draft.id, text))}>
-              Approve
-            </Button>
-            <Button disabled={pending || text === draft.text} onClick={() => run(() => saveEdit(draft.id, text))}>
-              Save edit
-            </Button>
-          </>
-        )}
-        {approved && (
-          <Button variant="primary" disabled={pending} onClick={copyAndOpen}>
-            <ExternalLinkIcon />
-            Copy and open post
+      <div className="flex items-center gap-2">
+        {editable && text !== draft.text && (
+          <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => saveEdit(draft.id, text))}>
+            Save edit
           </Button>
         )}
-        {draft.status === "approved" && (
-          <Button variant="ghost" disabled={pending} onClick={() => run(() => backToEditing(draft.id))}>
-            Back to editing
-          </Button>
-        )}
+        <Hint className={cn("ml-auto tabular-nums", text.length > maxLength && "text-red-600")}>
+          {text.length} / {maxLength} characters
+        </Hint>
       </div>
+
+      {editable && warnings.length > 0 && <Notice tone="warning">Check before copying: {warnings.join("; ")}.</Notice>}
+
+      <Button variant="primary" className="w-full" disabled={pending} onClick={copyAndOpen}>
+        <ExternalLinkIcon />
+        {copied ? "Copy and open post again" : "Copy and open post"}
+      </Button>
       {error && <Notice tone="danger">{error}</Notice>}
     </div>
   );
 }
 
+/** Do not contact and Reject, side by side under the reply, as the other ways to settle a lead. */
 export function PersonControls({ personId, doNotContact }: { personId: string; doNotContact: boolean }) {
+  const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState("");
   const { pending, error, run } = useAction();
 
-  function onReject() {
-    if (!window.confirm("Reject this lead? Everything stored about this person is deleted.")) return;
-    run(() => reject(personId, reason));
+  // Reject asks for confirmation in place, with the optional reason, instead of a browser dialog.
+  if (confirming) {
+    return (
+      <div className="flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50/40 p-3">
+        <p className="text-sm font-medium text-ink">Reject this lead?</p>
+        <Hint>This deletes the person and their posts now. They can come back if they post again.</Hint>
+        <Input
+          aria-label="Reason for rejecting (optional)"
+          placeholder="Reason (optional, no personal details)"
+          value={reason}
+          maxLength={200}
+          autoFocus
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="ghost" disabled={pending} onClick={() => setConfirming(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" disabled={pending} onClick={() => run(() => reject(personId, reason))}>
+            Reject and delete
+          </Button>
+        </div>
+        {error && <Notice tone="danger">{error}</Notice>}
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <Button className="self-start" disabled={pending} onClick={() => run(() => toggleDoNotContact(personId, !doNotContact))}>
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <Button disabled={pending} onClick={() => run(() => toggleDoNotContact(personId, !doNotContact))}>
           {doNotContact ? "Allow contact again" : "Do not contact"}
         </Button>
-        <Hint>Stops new posts from this account becoming leads.</Hint>
+        <Button variant="danger" disabled={pending} onClick={() => setConfirming(true)}>
+          Reject
+        </Button>
       </div>
-
-      <div className="flex flex-col gap-1.5 border-t border-line pt-4">
-        <div className="flex gap-2">
-          <Input
-            aria-label="Reason for rejecting (optional)"
-            placeholder="Reason (optional, no personal details)"
-            value={reason}
-            maxLength={200}
-            onChange={(e) => setReason(e.target.value)}
-            className="min-w-0 flex-1"
-          />
-          <Button variant="danger" disabled={pending} onClick={onReject}>
-            Reject
-          </Button>
-        </div>
-        <Hint>Reject deletes this person and their posts now.</Hint>
-      </div>
+      <Hint>
+        {doNotContact
+          ? "Allow contact lets new posts from this account become leads again."
+          : "Do not contact keeps this account out of future leads."}{" "}
+        Reject deletes this person now.
+      </Hint>
       {error && <Notice tone="danger">{error}</Notice>}
     </div>
   );
