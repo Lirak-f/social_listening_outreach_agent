@@ -5,14 +5,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import type { Platform } from "@/lib/sources/types";
+import type { Platform, SourcePlatform } from "@/lib/sources/types";
 import type { IngestResponseJson } from "./api/ingest/response";
 
-const SOURCE_LABELS: Record<Platform, string> = {
+const SOURCE_LABELS: Record<SourcePlatform, string> = {
   bluesky: "Bluesky",
   youtube: "YouTube comments (about 100 searches a day)",
   mastodon: "Mastodon (hashtags only)",
-  manual: "Manual import",
 };
 
 type State =
@@ -35,9 +34,11 @@ async function readJson(res: Response): Promise<{ error?: string } | null> {
   }
 }
 
-export function FetchFresh({ sources, defaultSources }: { sources: Platform[]; defaultSources: Platform[] }) {
+export function FetchFresh({ sources, defaultSources }: { sources: SourcePlatform[]; defaultSources: Platform[] }) {
   const [keywords, setKeywords] = useState('"got the keys", "we\'re expecting"');
-  const [chosen, setChosen] = useState<Platform[]>(defaultSources.filter((s) => sources.includes(s)));
+  const [chosen, setChosen] = useState<Platform[]>(
+    sources.filter((s) => defaultSources.includes(s)),
+  );
   const [state, setState] = useState<State>({ kind: "idle" });
   const router = useRouter();
 

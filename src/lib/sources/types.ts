@@ -1,8 +1,14 @@
 // The shape every source adapter returns, plus the adapter interface itself.
 // Adding a source means writing one adapter that returns NormalizedPost[].
 
+// Every value of the database's `platform` enum. "manual" is unused: the manual import page
+// was dropped (D39), and the value is kept only so no migration has to rewrite the enum.
 export const PLATFORMS = ["bluesky", "youtube", "mastodon", "manual"] as const;
 export type Platform = (typeof PLATFORMS)[number];
+
+// The sources the app can search, in the order the UI lists them.
+export const SOURCE_PLATFORMS = ["bluesky", "youtube", "mastodon"] as const satisfies readonly Platform[];
+export type SourcePlatform = (typeof SOURCE_PLATFORMS)[number];
 
 export interface NormalizedPost {
   platform: Platform;

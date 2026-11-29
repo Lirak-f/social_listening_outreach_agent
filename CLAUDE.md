@@ -47,7 +47,7 @@ Architecture: `docs/ARCHITECTURE.md`. Decisions and their reasons: `docs/DECISIO
 
 ```
 Seeds (user keywords + taxonomy phrase bank)
-  -> Source adapters      Bluesky, YouTube comments, Mastodon hashtags, Manual import
+  -> Source adapters      Bluesky, YouTube comments, Mastodon hashtags
   -> Normalize + dedupe   one NormalizedPost shape, unique on (platform, externalId)
   -> Pre-filter           cheap rules: language, length, brand/news/bot patterns
   -> Signal extraction    LLM, structured output: type, tier, subject, timing, evidence, confidence
@@ -68,9 +68,8 @@ Both the daily collector and the "Fetch fresh" button call the same `ingest(quer
 | Bluesky       | Official API, `app.bsky.feed.searchPosts`, free app password | Primary source. Keyword search                                                                                                |
 | YouTube       | Data API v3, API key                                         | `search.list` has its own bucket of 100 calls per day. `commentThreads.list` costs 1 unit. Read comments on life-event videos |
 | Mastodon      | Public REST API, hashtag timelines, no auth                  | Full-text status search needs login, so use hashtags                                                                          |
-| Manual import | Paste text + link                                            | For Facebook, Instagram and Reddit posts a user finds while browsing. No automated collection                                 |
 
-**Do not build:** Reddit API or Devvit collection, Facebook or Instagram scraping, Threads or Instagram APIs (need app review), X (paid). Reasons are in `docs/DECISIONS.md`.
+**Do not build:** a manual import page (dropped, D39), Reddit API or Devvit collection, Facebook or Instagram scraping, Threads or Instagram APIs (need app review), X (paid). Reasons are in `docs/DECISIONS.md`.
 
 ## Product rules
 

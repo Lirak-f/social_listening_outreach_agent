@@ -32,7 +32,7 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 
 ## Data sources
 
-### D7. Bluesky, YouTube comments, Mastodon, and manual import
+### D7. Bluesky, YouTube comments, Mastodon, and manual import (manual import dropped, D39)
 - **Why:** all three have official APIs that allow this kind of search for free. YouTube comments on life-event videos ("first time home buyer tips") are rich in first-person signals. Manual import covers Facebook, Instagram and Reddit without automated collection.
 
 ### D8. No Reddit
@@ -210,3 +210,8 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Measured on 2026-11-30 (one run, 71 posts, 24 real leads):** signal engine precision 1.00, recall 0.96, precision@20 1.00 (20 of 20). Keywords only: precision 0.43, recall 0.83, precision@20 0.55 (11 of 20), with 27 false leads. The engine's one miss, "Dropped her off at uni today", scored 0.28, just under the 0.3 threshold (kids_school weighs 0.4).
 - **Why it matters:** it is the evidence for D1 (a signal engine, not keyword search). The keywords lose on exactly the hard negatives: other people's events, games, news, ads.
 - **Caveat:** 71 posts is small, so one post moves precision@20 by 5 points, and half the set is synthetic (D25). The baseline is generous on recall, since many positives were written around the phrase bank.
+
+### D39. No manual import page
+- **Decision:** dropped from the plan on 2026-11-30. The app collects from Bluesky, YouTube comments and Mastodon only. Facebook, Instagram and Reddit posts are not covered at all.
+- **Why:** the team decided it was not needed for now. It also removes the one path where reviewers would paste other people's posts into the app by hand.
+- **Code:** `manual` stays a value of the database's `platform` enum and of `PLATFORMS`, unused. Removing an enum value means a migration that rewrites the enum on five tables of the shared database (D20), for a value no row has. The UI and `/api/ingest` use `SOURCE_PLATFORMS` (the searchable sources) instead. Drop the value with a migration when the database is next reorganized (for example with the production branch, D20).

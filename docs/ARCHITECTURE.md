@@ -41,7 +41,7 @@ Every source implements one interface. Adding a source means adding one file and
 
 ```ts
 // src/lib/sources/types.ts
-export type Platform = "bluesky" | "youtube" | "mastodon" | "manual";
+export type Platform = "bluesky" | "youtube" | "mastodon" | "manual"; // "manual" is unused (D39)
 
 export interface NormalizedPost {
   platform: Platform;
@@ -71,7 +71,6 @@ export interface SourceAdapter {
 | `bluesky.ts` | `app.bsky.feed.searchPosts` | App password -> `com.atproto.server.createSession` -> bearer token | `q`, `limit` up to 100, `sort=latest`, `cursor`. Verify at build time whether the public AppView still works without auth (sources conflict), but plan for auth |
 | `youtube.ts` | `search.list` (type=video) then `commentThreads.list` | API key | `search.list` costs 100 units (about 100 searches a day), `commentThreads.list` 1. 5 videos per query, newest comments first, only comments from the last 30 days. Video ids cached in memory for 6 hours. A used-up quota is reported as a rate limit (D31) |
 | `mastodon.ts` | `GET /api/v1/timelines/tag/:hashtag` | None | Hashtags only: a query becomes up to 3 hashtags (`hashtags.ts`: a phrase-bank phrase gives its event type's hashtags). Each tag is read on each instance in `MASTODON_INSTANCES`, merged by the post's global `uri`. HTML stripped, content warning kept. Authors with `noindex` or `indexable: false` are skipped, and posts older than 30 days (D32) |
-| `manual.ts` | Form in the app | App login | Fields: platform label (Facebook, Instagram, Reddit, other), URL, author handle, text, date |
 
 **Fallback (D29):** if an adapter throws or is rate-limited, `ingest()` looks in `fixtures/<platform>/` for the recording whose `query` matches (ignoring case and quotes), parses it with the adapter's `parseRecorded()`, and marks the posts `fromFixture: true`. No matching recording means no fallback: the error is shown as it is. The UI shows a "recorded data" banner and badge, and the posts are stored with `from_fixture = true`. `USE_FIXTURES=true` uses recordings only and never calls the live APIs. `next.config.ts` ships `fixtures/` with the routes that call `ingest()`.
 
@@ -208,12 +207,11 @@ src/
     leads/[id]/page.tsx      lead detail + draft review (actions.ts, review-controls.tsx)
     audit/page.tsx           audit log
     lead-ui.tsx              highlighting, badges, score formula (shared)
-    import/page.tsx          manual import
     api/ingest/route.ts      "Fetch fresh"
     api/cron/collect/route.ts
     api/cron/retention/route.ts
   lib/
-    sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, manual.ts, index.ts
+    sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, hashtags.ts, fixtures.ts, index.ts
     pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts, collect.ts
     llm/       client.ts, chat.ts
     db/        schema.ts, client.ts, queries.ts

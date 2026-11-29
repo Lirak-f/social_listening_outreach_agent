@@ -39,7 +39,6 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Draft generation (tone rules, sensitive handling, English only for now, D26): "Write draft" button, rules checked in code (D35)
 - [x] Edit, approve, reject, "copy and open post", do-not-contact (kept in its own table, skipped by ingest, D36)
 - [x] Audit log (every review action, `/audit` page)
-- [ ] Manual import page
 - [x] Retention job: `/api/cron/retention`, daily Vercel Cron at 03:00 UTC (D28)
 - [x] Daily collector cron route: two event types a day, one run per source, at most 48 posts to the LLM (D27, D30, D37)
 - [x] `npm run eval`: add the keyword baseline and precision@20 (engine 1.00 vs keywords 0.55, D38)

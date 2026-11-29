@@ -9,7 +9,6 @@ const factories: Partial<Record<Platform, () => SourceAdapter>> = {
   bluesky: () => createBlueskyAdapter(),
   youtube: () => createYoutubeAdapter(),
   mastodon: () => createMastodonAdapter(),
-  // manual: Phase 3 (it is a form, not a search).
 };
 
 // One instance per platform, so an adapter's login session is reused between calls.

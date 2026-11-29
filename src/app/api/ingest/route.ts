@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { cleanQueries, ingest } from "@/lib/pipeline/ingest";
 import { getSession } from "@/lib/session";
-import { PLATFORMS } from "@/lib/sources/types";
+import { SOURCE_PLATFORMS } from "@/lib/sources/types";
 import { toIngestResponse } from "./response";
 
 const NO_KEYWORDS = "Enter at least one keyword.";
@@ -11,7 +11,7 @@ const NO_KEYWORDS = "Enter at least one keyword.";
 const Body = z.object({
   // Blank entries like "  " are not keywords, so at least one must have text.
   queries: z.array(z.string()).refine((queries) => cleanQueries(queries).length > 0, NO_KEYWORDS),
-  sources: z.array(z.enum(PLATFORMS)).min(1).optional(),
+  sources: z.array(z.enum(SOURCE_PLATFORMS)).min(1).optional(),
 });
 
 export async function POST(request: Request) {

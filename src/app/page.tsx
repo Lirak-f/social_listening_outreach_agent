@@ -10,7 +10,7 @@ import { sourcesConfig } from "@/config/sources";
 import { listLeadRows } from "@/lib/db/queries";
 import { buildLeads, filterLeads, type Lead } from "@/lib/leads";
 import { isSourceAvailable } from "@/lib/sources";
-import { PLATFORMS } from "@/lib/sources/types";
+import { SOURCE_PLATFORMS } from "@/lib/sources/types";
 import { AppHeader } from "./app-header";
 import { FetchFresh } from "./fetch-fresh";
 import { Badge, Highlighted, formatDate } from "./lead-ui";
@@ -18,7 +18,7 @@ import { Badge, Highlighted, formatDate } from "./lead-ui";
 // Unknown or empty values are ignored rather than shown as an error.
 const Filters = z.object({
   type: z.enum(SIGNAL_TYPE_IDS).optional().catch(undefined),
-  source: z.enum(PLATFORMS).optional().catch(undefined),
+  source: z.enum(SOURCE_PLATFORMS).optional().catch(undefined),
   all: z.literal("1").optional().catch(undefined),
 });
 
@@ -36,8 +36,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         automatically.
       </p>
       <FetchFresh
-        // "manual" is the import form, not something to search.
-        sources={PLATFORMS.filter((p) => p !== "manual" && isSourceAvailable(p))}
+        sources={SOURCE_PLATFORMS.filter((p) => isSourceAvailable(p))}
         defaultSources={sourcesConfig.defaultSources}
       />
 
@@ -80,7 +79,7 @@ function FilterForm({ filters }: { filters: z.infer<typeof Filters> }) {
         Source
         <select name="source" defaultValue={filters.source ?? ""} className={selectClass}>
           <option value="">All sources</option>
-          {PLATFORMS.map((p) => (
+          {SOURCE_PLATFORMS.map((p) => (
             <option key={p} value={p}>
               {p}
             </option>
