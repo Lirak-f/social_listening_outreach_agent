@@ -108,3 +108,10 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Why:** a post dropped here is never seen by anyone, so a wrong drop is a lost lead nobody notices. On the recorded Bluesky fixtures it drops 28 of 195 posts, all of them noise, and keeps every real move-in.
 - **Why the alphabet, not the language tag:** Bluesky's `langs` comes from the author's app settings and is often wrong ("We got the keys of the house today!" is tagged `fr`). English and Albanian both use Latin letters, so the alphabet is a safe cheap check. Telling English and Albanian apart from French or Spanish is left to the LLM (`language: "other"`).
 - **Considered:** a language-detection library. A new dependency, and short posts are where those libraries are least reliable.
+
+### D23. One OpenAI-compatible LLM client, JSON mode, one signal per event per post
+- **Decision:** Groq and Gemini are called through the same small `fetch` function (`src/lib/llm/chat.ts`), since both offer an OpenAI-compatible chat completions endpoint. Each provider is a config entry, not a file.
+- **Decision:** replies use JSON mode (`response_format: json_object`), and zod checks the shape. Not Groq's strict `json_schema` mode.
+- **Why:** Groq documents strict mode for `openai/gpt-oss-120b`, but Gemini's OpenAI-compatible endpoint does not clearly document `json_schema` (checked 2026-11-29), and no keys were available to test either. JSON mode plus zod works the same on both. Strict mode on Groq is worth trying once a key is set.
+- **Decision:** within one post, only the strongest signal of each event type counts towards the person's score.
+- **Why:** the model often returns two quotes for one event ("got the keys", "our first home"). With noisy-OR, both would count and inflate the score of a single post. Separate posts about the same event still add up, which is the point of per-person aggregation.

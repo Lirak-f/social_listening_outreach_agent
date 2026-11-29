@@ -91,9 +91,11 @@ export interface SignalTypeConfig {
 
 ## 5. Signal extraction (LLM)
 
-**Provider (D21):** `src/lib/llm/client.ts` exposes one function, `completeJson(prompt, schema)`. It calls the provider set in `LLM_PROVIDER` (Groq by default) and, on a 429 or a failure, the one in `LLM_FALLBACK_PROVIDER` (Gemini by default). Each provider is a small file (`groq.ts`, `gemini.ts`) using plain `fetch`. Batch size, retries and backoff live in `src/config/llm.ts`. Groq's free tier allows only a few thousand tokens per minute, so keep batches small and wait on 429 before falling back. Before relying on `json_schema` structured output, check the provider docs that the chosen model supports it; otherwise use JSON mode and let zod do the validation.
+**Provider (D21, D23):** `src/lib/llm/client.ts` exposes one function, `completeJson(messages, schema)`. It calls the provider set in `LLM_PROVIDER` (Groq by default) and, on a 429 or a failure, the one in `LLM_FALLBACK_PROVIDER` (Gemini by default). Both offer an OpenAI-compatible chat completions endpoint, so one `fetch` call in `src/lib/llm/chat.ts` serves both, and each provider is an entry in `src/config/llm.ts` (base URL, key and model env vars). A provider without a key is skipped. On a 429 the client waits for `retry-after` once if the wait is short (20 s at most), otherwise it goes straight to the fallback. Replies use JSON mode (`response_format: json_object`) and are validated with zod; a reply in the wrong shape is asked for again once.
 
-One call per batch of about 10 posts. Prompt lives in `src/config/prompts/extract.ts`. Output validated with zod. Invalid output: retry once, then skip the batch and log it.
+One call per batch of 8 posts (`llmConfig.extractBatchSize`). Prompt lives in `src/config/prompts/extract.ts`; posts are sent with short ids (`p1`, `p2`) and the reply is `{"posts": [PostAnalysis, ...]}`. Invalid output: retry once, then skip the batch and log it. Posts of a failed batch, and posts the model left out, are returned as `failed` and not marked as processed, so the next run tries them again.
+
+After zod, `checkSignal()` drops a signal if its type is not in the taxonomy, its type is excluded (health), the post has an `exclude` value other than `none`, its subject is `other`, its confidence is below `scoringConfig.minConfidence`, or its evidence is not in the post.
 
 ```ts
 const Signal = z.object({
@@ -120,7 +122,7 @@ const PostAnalysis = z.object({
 3. Event implied: "finally got the keys today", "nursery's done, 36 weeks"
 4. New responsibility: "mortgage approved", "co-signed my brother's loan"
 
-**Evidence must be a substring of the post.** Check it in code and drop signals whose evidence is not found (a guard against invented evidence).
+**Evidence must be a substring of the post.** Check it in code and drop signals whose evidence is not found (a guard against invented evidence). The check ignores case and curly vs straight quotes, then stores the post's own words.
 
 ## 6. Scoring
 
@@ -137,6 +139,7 @@ personScore = 1 - product(1 - signalScore_i)   // over that person's signals in 
 ```
 
 - The noisy-OR combination means several signals add up, but the score never passes 1.
+- Within one post, only the strongest signal of each event type counts, so one post cannot add up with itself (D23). Separate posts about the same event do add up.
 - The lead threshold and the top-N size per search live in config (default top 20).
 - Every score must be explainable in the UI: show each signal, its evidence, and its contribution.
 
@@ -202,11 +205,11 @@ src/
   lib/
     sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, manual.ts, index.ts
     pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts
-    llm/       client.ts, groq.ts, gemini.ts
+    llm/       client.ts, chat.ts
     db/        schema.ts, client.ts, queries.ts
     auth.ts
   config/
-    signals.ts, scoring.ts, sources.ts, tone.ts, llm.ts
+    signals.ts, scoring.ts, sources.ts, prefilter.ts, tone.ts, llm.ts
     prompts/extract.ts, prompts/draft.ts
 fixtures/      recorded API responses per platform
 eval/          labeled-posts.json, run-eval.ts
