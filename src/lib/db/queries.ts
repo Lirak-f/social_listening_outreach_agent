@@ -1,14 +1,14 @@
 // Database reads and writes used by the pipeline. Keep SQL here, not in routes or pages.
 
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, notExists, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { Tier } from "@/config/scoring";
 import type { PersistPlan } from "@/lib/pipeline/persist";
 import { personScore, scoreSignal } from "@/lib/pipeline/score";
 import { postKey, type Platform } from "@/lib/sources/types";
 import { getDb } from "./client";
-import { people, posts, processed, signals } from "./schema";
+import { drafts, people, posts, processed, signals } from "./schema";
 
 type PostRef = { platform: Platform; externalId: string };
 
@@ -178,4 +178,39 @@ export async function recomputePersonScores(personIds: string[], now: Date): Pro
         .where(eq(people.id, id));
     }),
   );
+}
+
+export interface DeleteResult {
+  drafts: number;
+  posts: number; // their signals go with them (on delete cascade)
+  signals: number; // signals left over without an old post (none expected, but checked)
+  people: number; // people with no signals left
+  processed: number;
+}
+
+/**
+ * The retention job (D12): delete everything stored before `cutoff`, then everyone who has
+ * no signal left. One db.batch(), so it runs as one transaction: all of it or none of it.
+ * Audit log rows are kept: they hold who did what, not post content.
+ */
+export async function deleteExpiredData(cutoff: Date): Promise<DeleteResult> {
+  const db = getDb();
+  const [oldDrafts, oldPosts, oldSignals, emptyPeople, oldProcessed] = await db.batch([
+    db.delete(drafts).where(lt(drafts.createdAt, cutoff)).returning({ id: drafts.id }),
+    db.delete(posts).where(lt(posts.fetchedAt, cutoff)).returning({ id: posts.id }),
+    db.delete(signals).where(lt(signals.createdAt, cutoff)).returning({ id: signals.id }),
+    // A person whose last signal is gone is not a lead any more. Their drafts go too (cascade).
+    db
+      .delete(people)
+      .where(notExists(db.select({ one: sql`1` }).from(signals).where(eq(signals.personId, people.id))))
+      .returning({ id: people.id }),
+    db.delete(processed).where(lt(processed.processedAt, cutoff)).returning({ id: processed.externalId }),
+  ]);
+  return {
+    drafts: oldDrafts.length,
+    posts: oldPosts.length,
+    signals: oldSignals.length,
+    people: emptyPeople.length,
+    processed: oldProcessed.length,
+  };
 }

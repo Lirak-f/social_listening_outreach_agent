@@ -37,7 +37,8 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Edit, approve, reject, "copy and open post", do-not-contact
 - [ ] Audit log
 - [ ] Manual import page
-- [ ] Daily cron route + retention job
+- [x] Retention job: `/api/cron/retention`, daily Vercel Cron at 03:00 UTC (D28)
+- [ ] Daily collector cron route
 - [ ] `npm run eval`: add the keyword baseline and precision@20
 
 ## Phase 4: Polish

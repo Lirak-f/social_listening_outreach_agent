@@ -40,6 +40,15 @@ export function checkPassword(given: string, expected: string): boolean {
   return expected.length > 0 && safeEqual(given, expected);
 }
 
+/**
+ * Is this request from Vercel Cron? Vercel sends "Authorization: Bearer <CRON_SECRET>".
+ * Cron routes skip the login (see src/proxy.ts), so this check is their only gate.
+ */
+export function isCronRequest(authorization: string | null, secret = process.env.CRON_SECRET): boolean {
+  if (!secret || secret.length < MIN_SECRET_LENGTH || !authorization) return false;
+  return safeEqual(authorization, `Bearer ${secret}`);
+}
+
 export function createSessionToken(reviewer: string, secret: string, now = Date.now()): string {
   const session: Session = { reviewer, expiresAt: now + SESSION_DAYS * 24 * 60 * 60 * 1000 };
   const payload = Buffer.from(JSON.stringify(session)).toString("base64url");

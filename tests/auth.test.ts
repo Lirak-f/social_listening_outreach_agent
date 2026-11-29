@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPassword, createSessionToken, safeNextPath, verifySessionToken } from "@/lib/auth";
+import { checkPassword, createSessionToken, isCronRequest, safeNextPath, verifySessionToken } from "@/lib/auth";
 
 const SECRET = "test-secret-that-is-at-least-32-characters";
 const NOW = Date.parse("2026-11-29T12:00:00Z");
@@ -67,5 +67,21 @@ describe("safeNextPath", () => {
   it("keeps percent-encoded characters as part of a local path", () => {
     expect(safeNextPath("/%09/evil.com")).toBe("/%09/evil.com");
     expect(new URL(safeNextPath("/%09/evil.com"), "https://app.example").origin).toBe("https://app.example");
+  });
+});
+
+describe("isCronRequest", () => {
+  const secret = "s".repeat(40);
+
+  it("accepts only the exact bearer header", () => {
+    expect(isCronRequest(`Bearer ${secret}`, secret)).toBe(true);
+    expect(isCronRequest(secret, secret)).toBe(false);
+    expect(isCronRequest(`Bearer ${secret}x`, secret)).toBe(false);
+    expect(isCronRequest(null, secret)).toBe(false);
+  });
+
+  it("refuses everything when the secret is missing or too short", () => {
+    expect(isCronRequest("Bearer ", "")).toBe(false);
+    expect(isCronRequest("Bearer short", "short")).toBe(false);
   });
 });

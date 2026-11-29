@@ -141,3 +141,11 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Decision:** on a Groq 429, wait up to 60 seconds (it resets within a minute) instead of 20, so the Gemini fallback is kept for real outages. Cap one run at 48 posts (6 batches, about 2 minutes at worst), well inside Vercel's 300-second limit.
 - **Consequence:** the daily collector must fit about 650 posts a day, including "Fetch fresh" runs, and `npm run eval` (about 70 posts a run) spends the same budget. Dev and production share the key's budget.
 - **Considered:** larger batches (the system prompt is the same in every call, so bigger batches cost fewer tokens per post), and `openai/gpt-oss-20b`, which has its own daily budget. Both are worth measuring with the eval set. For real use, a paid tier removes the limit.
+
+### D28. Retention as its own daily cron route
+- **Decision:** `/api/cron/retention` runs once a day (Vercel Cron, 03:00 UTC, `vercel.json`). In one `db.batch()` transaction it deletes drafts, posts (and with them their signals) and `processed` rows stored more than 30 days ago (`src/config/retention.ts`), then every person with no signal left.
+- **Why its own route:** retention must keep running even if collection fails or is turned off, and it started before the collector exists. The two crons fit the Hobby plan.
+- **Age is counted from when we stored the data,** not from when the post was written, which is what "auto-deletes after 30 days" promises. Old posts add nothing to scores anyway (`scoringConfig.windowDays`).
+- **Kept:** `audit_log`, which records who did what. Revisit if audit entries start to hold post text.
+- **Auth:** the proxy lets `/api/cron/*` through without a session, so the route checks `Authorization: Bearer <CRON_SECRET>` in constant time (`isCronRequest`). Without a CRON_SECRET of at least 32 characters it refuses every request.
+- **Checked live on 2026-11-29** with rows backdated by 40 days: exactly those were deleted, the real rows stayed.

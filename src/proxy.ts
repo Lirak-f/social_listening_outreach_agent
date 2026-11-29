@@ -21,6 +21,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except static files, the login page and the cron route
-  // (cron checks CRON_SECRET itself, from Phase 3).
+  // (cron routes check CRON_SECRET themselves, see isCronRequest in src/lib/auth.ts).
   matcher: ["/((?!_next/static|_next/image|favicon.ico|login$|api/cron/).*)"],
 };

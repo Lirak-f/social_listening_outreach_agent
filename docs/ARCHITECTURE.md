@@ -187,7 +187,7 @@ audit_log  id, actor, action, entityType, entityId, meta(jsonb), at
 processed  platform, externalId, processedAt     // dedupe for posts with NO signal; stores no content
 ```
 
-**Retention job** (inside the daily cron): delete posts, signals and drafts older than 30 days, and people with no remaining signals. Dismissed people are deleted at once by the reject action, so there is no `dismissed` status. `processed` rows older than 30 days are deleted too.
+**Retention job** (its own daily cron, `/api/cron/retention`, D28): delete posts, signals and drafts stored more than 30 days ago, and people with no remaining signals, in one `db.batch()` transaction. Dismissed people are deleted at once by the reject action, so there is no `dismissed` status. `processed` rows older than 30 days are deleted too.
 
 ## 10. Auth
 
@@ -205,6 +205,7 @@ src/
     import/page.tsx          manual import
     api/ingest/route.ts      "Fetch fresh"
     api/cron/collect/route.ts
+    api/cron/retention/route.ts
   lib/
     sources/   types.ts, bluesky.ts, youtube.ts, mastodon.ts, manual.ts, index.ts
     pipeline/  ingest.ts, expand.ts, prefilter.ts, extract.ts, aggregate.ts, score.ts, draft.ts, retention.ts
@@ -212,7 +213,7 @@ src/
     db/        schema.ts, client.ts, queries.ts
     auth.ts
   config/
-    signals.ts, scoring.ts, sources.ts, prefilter.ts, tone.ts, llm.ts
+    signals.ts, scoring.ts, sources.ts, prefilter.ts, retention.ts, tone.ts, llm.ts
     prompts/extract.ts, prompts/draft.ts
 fixtures/      recorded API responses per platform
 eval/          labeled-posts.json, run-eval.ts
