@@ -48,7 +48,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Click through the review buttons in a browser once (Write draft, Approve, Copy and open post, Do not contact, Reject); so far only queries, rendering and types are checked
 - [ ] Check the first collector run (06:00 UTC) on `/audit` (each cron run writes an audit row with its counts, D40; Hobby keeps Vercel logs for about an hour)
 - [x] Empty, loading and error states (`loading.tsx`, `error.tsx`, lead `not-found.tsx`, empty lead list says why)
-- [ ] Separate Neon branch for production data (D20), and drop the unused `manual` platform enum value then (D39)
+- [x] ~~Separate Neon branch for production data~~: not needed, one database stays (D20). The unused `manual` enum value stays too (D39)
 - [x] Login rate limit: attempts per IP in Postgres, refused past 10 in 15 minutes (D19, D41)
 - [ ] Seed the production database by running the collector
 - [x] README: what it is, how to run it, env vars, architecture summary, known limits
