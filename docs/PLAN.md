@@ -24,7 +24,8 @@ Build in this order. Each phase ends with a working, deployed app.
 - [ ] Fixture fallback with a "recorded data" flag
 - [ ] `expandQueries`: send phrase-bank phrases in quotes (Bluesky matches loose words otherwise, D18)
 - [ ] Wire pre-filter, extraction and aggregation into `ingest()`
-- [ ] Run extraction on the recorded fixtures with a real Groq key and tune the prompt; try Groq strict `json_schema` mode (D23)
+- [x] Run extraction on the recorded fixtures with a real Groq key and tune the prompt (D24)
+- [ ] Try Groq strict `json_schema` mode (D23)
 - [ ] `ingest()` persists posts with signals and writes `processed` rows for the rest (create the production Neon branch first, D20)
 - [ ] Labeled eval set (60+ posts, including hard negatives). Pseudonymized, the repo is public
 

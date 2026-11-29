@@ -2,7 +2,7 @@
 //
 // Posts go to the LLM in small batches. Each reply is checked with zod, then every signal is
 // checked in code: its type must be in the taxonomy, its evidence must really appear in the
-// post (D13), and the event must not be someone else's (D3). Health posts are dropped whole (D4).
+// post (D13), the event must not be someone else's (D3) or from years ago. Health posts are dropped whole (D4).
 
 import { z } from "zod";
 import { llmConfig } from "@/config/llm";
@@ -16,7 +16,7 @@ const SignalReply = z.object({
   type: z.string(), // checked against the taxonomy below, so one unknown type cannot fail the batch
   tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   subject: z.enum(["self", "other", "unclear"]),
-  timing: z.enum(["past", "current", "upcoming"]),
+  timing: z.enum(["long_ago", "past", "current", "upcoming"]),
   evidence: z.string(),
   confidence: z.number().min(0).max(1),
 });
@@ -35,7 +35,7 @@ export interface ExtractedSignal {
   type: SignalTypeId;
   tier: Tier;
   subject: Exclude<Subject, "other">; // "other" signals are dropped here
-  timing: "past" | "current" | "upcoming";
+  timing: "past" | "current" | "upcoming"; // "long_ago" signals are dropped here
   evidence: string; // copied from the post itself, not from the LLM's reply
   confidence: number;
   sensitive: boolean; // from the taxonomy
@@ -47,7 +47,14 @@ export interface AnalyzedPost {
   signals: ExtractedSignal[]; // empty if the post has no usable signal
 }
 
-export type SignalDropReason = "unknown_type" | "excluded_type" | "excluded_post" | "evidence_not_found" | "not_self" | "low_confidence";
+export type SignalDropReason =
+  | "unknown_type"
+  | "excluded_type"
+  | "excluded_post"
+  | "not_self"
+  | "long_ago"
+  | "low_confidence"
+  | "evidence_not_found";
 
 export interface ExtractionResult {
   analyzed: AnalyzedPost[];
@@ -66,7 +73,15 @@ export async function extractSignals(
   const result: ExtractionResult = {
     analyzed: [],
     failed: [],
-    droppedSignals: { unknown_type: 0, excluded_type: 0, excluded_post: 0, evidence_not_found: 0, not_self: 0, low_confidence: 0 },
+    droppedSignals: {
+      unknown_type: 0,
+      excluded_type: 0,
+      excluded_post: 0,
+      not_self: 0,
+      long_ago: 0,
+      low_confidence: 0,
+      evidence_not_found: 0,
+    },
   };
 
   // One batch at a time, to stay inside the free tier's tokens per minute.
@@ -115,6 +130,8 @@ export function checkSignal(
   if (type.excluded) return "excluded_type";
   if (exclude !== "none") return "excluded_post";
   if (signal.subject === "other") return "not_self";
+  // A life moment from years ago says nothing about a need today.
+  if (signal.timing === "long_ago") return "long_ago";
   if (signal.confidence < scoringConfig.minConfidence) return "low_confidence";
 
   const evidence = findEvidence(postText, signal.evidence);
@@ -124,7 +141,7 @@ export function checkSignal(
     type: type.id as SignalTypeId,
     tier: signal.tier,
     subject: signal.subject,
-    timing: signal.timing,
+    timing: signal.timing as ExtractedSignal["timing"], // "long_ago" was dropped above
     evidence,
     confidence: signal.confidence,
     sensitive: type.sensitive,

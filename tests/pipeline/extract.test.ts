@@ -66,6 +66,7 @@ describe("checkSignal", () => {
     ["excluded_type", signal({ type: "health" }), "none"],
     ["excluded_post", signal(), "health"],
     ["not_self", signal({ subject: "other" }), "none"],
+    ["long_ago", signal({ timing: "long_ago" }), "none"],
     ["low_confidence", signal({ confidence: 0.1 }), "none"],
     ["evidence_not_found", signal({ evidence: "signed the mortgage" }), "none"],
   ] as const)("drops it as %s", (reason, input, exclude) => {

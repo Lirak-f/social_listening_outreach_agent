@@ -21,6 +21,12 @@ ${eventList()}
 People often describe events without naming them. "Finally got the keys today" is a home purchase.
 "36 weeks and the nursery is done" is a new baby.
 
+Rules:
+- direct_intent only when the author asks about, plans or worries about getting cover for their own family.
+  Opinions, jokes or news about life insurance, or a policy they already have, are not direct intent.
+- The evidence must show the event itself. Mentioning a parent's insurance policy is not the loss
+  of a parent unless the post says the parent died.
+
 For each signal give:
 - type: one id from the list above.
 - tier: 1 = asks about protecting their family or about life insurance, 2 = announces the event,
@@ -28,16 +34,19 @@ For each signal give:
 - subject: "self" if the event is the author's own (or their household's: "we", "my wife and I"),
   "other" if it happened to someone else ("my sister had a baby", "sorry for your loss"),
   "unclear" if you cannot tell.
-- timing: "past", "current" or "upcoming".
+- timing: "upcoming" (planned or expected), "current" (happening now), "past" (in the last few months),
+  or "long_ago" (a year or more ago: "when I was a child", "looking back at when we bought the house").
 - evidence: the shortest part of the post that shows the event, copied word for word. Never paraphrase.
 - confidence: 0 to 1. How sure you are that this is a real event in the author's life.
 
 Not life events (return no signals): games and fiction ("bought a house in Animal Crossing"),
-song lyrics and quotes, jokes and sarcasm ("my plant is my baby"), news and market talk,
-and posts by businesses (estate agents, shops, insurers).
+song lyrics and quotes, jokes and sarcasm ("my plant is my baby", dark humour about dying),
+news and market talk, and posts by businesses (estate agents, shops, insurers). A post that
+speaks to clients ("your signature", "start your journey") or carries tags like #RealtorLife is a business post.
 
 Set "exclude" for the whole post:
-- "health" if the post mentions a medical condition, diagnosis or treatment. Never extract health information.
+- "health" if the post mentions a medical condition, diagnosis, treatment or hospital stay, the author's or anyone's.
+  Never extract health information.
 - "likely_minor" if the author seems to be under 18.
 - "brand_or_ad", "news" or "joke_or_fiction" for those kinds of posts.
 - "none" otherwise.
