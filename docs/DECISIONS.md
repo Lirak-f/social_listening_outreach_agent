@@ -79,6 +79,6 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 
 ### D18. Bluesky: app password if set, anonymous AppView otherwise; quote phrases
 - **Found on 2026-11-29:** `public.api.bsky.app` returns 403 for `searchPosts`, but `api.bsky.app` answers without a token. The adapter logs in with the app password when `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` are set (the documented route) and falls back to anonymous access otherwise, so local development works with no account.
-- **Risk:** anonymous search is undocumented and may stop. Production should always set an app password.
+- **Risk:** anonymous search is undocumented and may stop. It also returns the first page only (up to 100 posts): any request with a `cursor` gets 403. Production should always set an app password.
 - **Found:** search matches separate words unless the phrase is quoted. `got the keys` returned unrelated posts, while `"got the keys"` returned real move-ins plus song lyrics. Phrase-bank queries must be sent in quotes (Phase 2, `expandQueries`).
 - **Fixtures** hold real public posts, trimmed to the fields the adapter reads (no avatars, counts or embeds). They are test data, so they are not covered by the 30-day retention rule. If the repository becomes public, pseudonymize the handles first.

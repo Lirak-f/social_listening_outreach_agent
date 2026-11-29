@@ -163,7 +163,8 @@ export function createBlueskyAdapter(options: BlueskyAdapterOptions = {}): Sourc
         const pageSize = Math.min(config.pageSize, opts.limit - results.length);
         const page = await searchPage(query, pageSize, opts.since, cursor);
         results.push(...page.posts);
-        if (!page.cursor || page.posts.length === 0) break;
+        // Anonymous access cannot page (cursor requests get 403), so stop after one page.
+        if (!useAuth || !page.cursor || page.posts.length === 0) break;
         cursor = page.cursor;
       }
       return results.slice(0, opts.limit);

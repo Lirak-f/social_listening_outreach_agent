@@ -106,8 +106,10 @@ describe("createBlueskyAdapter", () => {
     expect(calls[0].url.searchParams.get("limit")).toBe("10");
   });
 
-  it("pages with the cursor until it reaches the limit", async () => {
-    const { fetchFn, calls } = fakeFetch((url) => {
+  // Answers every search with `limit` posts and a cursor to the next page.
+  function pagingFetch() {
+    return fakeFetch((url) => {
+      if (url.pathname.endsWith("createSession")) return json({ accessJwt: "token" });
       const page = url.searchParams.get("cursor") ?? "0";
       const uri = (n: number) => `at://did:plc:a/app.bsky.feed.post/p${page}-${n}`;
       const posts = Array.from({ length: Number(url.searchParams.get("limit")) }, (_, n) =>
@@ -115,12 +117,27 @@ describe("createBlueskyAdapter", () => {
       );
       return json({ posts, cursor: String(Number(page) + 1) });
     });
-    const adapter = createBlueskyAdapter({ fetchFn, handle: "", appPassword: "" });
+  }
+
+  it("pages with the cursor until it reaches the limit when logged in", async () => {
+    const { fetchFn, calls } = pagingFetch();
+    const adapter = createBlueskyAdapter({ fetchFn, handle: "me.bsky.social", appPassword: "pw" });
 
     const posts = await adapter.search("keys", { limit: 150 });
 
     expect(posts).toHaveLength(150);
-    expect(calls.map((c) => c.url.searchParams.get("limit"))).toEqual(["100", "50"]);
+    const searches = calls.filter((c) => c.url.pathname.endsWith("searchPosts"));
+    expect(searches.map((c) => c.url.searchParams.get("limit"))).toEqual(["100", "50"]);
+  });
+
+  it("fetches one page only when anonymous (cursor requests get 403)", async () => {
+    const { fetchFn, calls } = pagingFetch();
+    const adapter = createBlueskyAdapter({ fetchFn, handle: "", appPassword: "" });
+
+    const posts = await adapter.search("keys", { limit: 150 });
+
+    expect(posts).toHaveLength(100);
+    expect(calls).toHaveLength(1);
   });
 
   it("logs in once and reuses the token for later searches", async () => {
