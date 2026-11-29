@@ -56,4 +56,16 @@ describe("safeNextPath", () => {
     expect(safeNextPath(["/a", "/b"])).toBe("/");
     expect(safeNextPath(undefined)).toBe("/");
   });
+
+  // Browsers strip tabs and newlines from URLs, so these would become "//evil.com".
+  it("blocks tab, newline and backslash tricks", () => {
+    for (const next of ["/\t/evil.com", "/\n/evil.com", "/\r\n/evil.com", "/\\/evil.com", "/a\\..\\..\\evil"]) {
+      expect(safeNextPath(next)).toBe("/");
+    }
+  });
+
+  it("keeps percent-encoded characters as part of a local path", () => {
+    expect(safeNextPath("/%09/evil.com")).toBe("/%09/evil.com");
+    expect(new URL(safeNextPath("/%09/evil.com"), "https://app.example").origin).toBe("https://app.example");
+  });
 });

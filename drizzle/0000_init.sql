@@ -1,6 +1,6 @@
 CREATE TYPE "public"."draft_channel" AS ENUM('reply', 'message');--> statement-breakpoint
 CREATE TYPE "public"."draft_status" AS ENUM('pending', 'approved', 'rejected', 'actioned');--> statement-breakpoint
-CREATE TYPE "public"."person_status" AS ENUM('new', 'reviewing', 'contacted', 'dismissed');--> statement-breakpoint
+CREATE TYPE "public"."person_status" AS ENUM('new', 'reviewing', 'contacted');--> statement-breakpoint
 CREATE TYPE "public"."platform" AS ENUM('bluesky', 'youtube', 'mastodon', 'manual');--> statement-breakpoint
 CREATE TYPE "public"."signal_subject" AS ENUM('self', 'other', 'unclear');--> statement-breakpoint
 CREATE TYPE "public"."signal_timing" AS ENUM('past', 'current', 'upcoming');--> statement-breakpoint

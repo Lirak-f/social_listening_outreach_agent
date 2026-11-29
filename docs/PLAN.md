@@ -37,6 +37,7 @@ Build in this order. Each phase ends with a working, deployed app.
 
 ## Phase 4: Polish
 - [ ] Empty, loading and error states
+- [ ] Login rate limit: failed attempts per IP in Postgres, lockout after a threshold (D19)
 - [ ] Seed the production database by running the collector
 - [ ] README: what it is, how to run it, env vars, architecture summary, known limits
 - [ ] End-to-end check on the production URL

@@ -19,12 +19,9 @@ import {
 import { PLATFORMS } from "@/lib/sources/types";
 
 export const platformEnum = pgEnum("platform", PLATFORMS);
-export const personStatusEnum = pgEnum("person_status", [
-  "new",
-  "reviewing",
-  "contacted",
-  "dismissed",
-]);
+// No "dismissed" status on purpose: dismissing a person deletes their row (and, by cascade,
+// their posts, signals and drafts). Product rule: dismissed people are deleted.
+export const personStatusEnum = pgEnum("person_status", ["new", "reviewing", "contacted"]);
 export const subjectEnum = pgEnum("signal_subject", ["self", "other", "unclear"]);
 export const timingEnum = pgEnum("signal_timing", ["past", "current", "upcoming"]);
 export const draftChannelEnum = pgEnum("draft_channel", ["reply", "message"]);

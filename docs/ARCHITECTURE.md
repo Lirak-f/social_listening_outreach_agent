@@ -167,7 +167,7 @@ Lead list (ranked) -> Lead detail (signals + evidence + post links) -> Draft
 ```
 searches   id, query, sources[], createdBy, createdAt, lastRunAt
 people     id, platform, externalId, handle, displayName, profileUrl, bio,
-           score, lastSignalAt, status(new|reviewing|contacted|dismissed),
+           score, lastSignalAt, status(new|reviewing|contacted),
            doNotContact, createdAt          unique(platform, externalId)
 posts      id, personId, platform, externalId, url, text, postedAt, lang,
            fromFixture, fetchedAt, searchId?        unique(platform, externalId)
@@ -179,7 +179,7 @@ audit_log  id, actor, action, entityType, entityId, meta(jsonb), at
 processed  platform, externalId, processedAt     // dedupe for posts with NO signal; stores no content
 ```
 
-**Retention job** (inside the daily cron): delete posts, signals and drafts older than 30 days, people with no remaining signals, and dismissed people. `processed` rows older than 30 days are deleted too.
+**Retention job** (inside the daily cron): delete posts, signals and drafts older than 30 days, and people with no remaining signals. Dismissed people are deleted at once by the reject action, so there is no `dismissed` status. `processed` rows older than 30 days are deleted too.
 
 ## 10. Auth
 

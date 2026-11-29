@@ -1,13 +1,16 @@
 // POST /api/ingest: the "Fetch fresh" button. Runs ingest() with the user's keywords.
 
 import { z } from "zod";
-import { ingest } from "@/lib/pipeline/ingest";
+import { cleanQueries, ingest } from "@/lib/pipeline/ingest";
 import { getSession } from "@/lib/session";
 import { PLATFORMS } from "@/lib/sources/types";
 import { toIngestResponse } from "./response";
 
+const NO_KEYWORDS = "Enter at least one keyword.";
+
 const Body = z.object({
-  queries: z.array(z.string()).min(1, "Enter at least one keyword."),
+  // Blank entries like "  " are not keywords, so at least one must have text.
+  queries: z.array(z.string()).refine((queries) => cleanQueries(queries).length > 0, NO_KEYWORDS),
   sources: z.array(z.enum(PLATFORMS)).min(1).optional(),
 });
 

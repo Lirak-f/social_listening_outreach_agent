@@ -72,15 +72,29 @@ function pickPostedAt(createdAt: string, indexedAt: string): Date {
   return created;
 }
 
-/** Parse one searchPosts response. Posts that do not match the expected shape are skipped. */
+/**
+ * Parse one searchPosts response. Posts that do not match the expected shape, or have
+ * no usable date at all, are skipped, so one odd post cannot break the whole search.
+ */
 export function parseSearchResponse(json: unknown): { posts: NormalizedPost[]; cursor?: string } {
   const response = SearchResponse.parse(json);
   const posts: NormalizedPost[] = [];
   for (const item of response.posts) {
     const view = PostView.safeParse(item);
-    if (view.success) posts.push(normalizeBlueskyPost(view.data));
+    if (!view.success) continue;
+    const post = normalizeBlueskyPost(view.data);
+    if (!Number.isNaN(post.postedAt.getTime())) posts.push(post);
   }
   return { posts, cursor: response.cursor };
+}
+
+/** A short message for the UI. The raw response body goes to the server log instead. */
+function failureMessage(action: string, status: number): string {
+  if (status === 429) return `${action} was rate limited. Try again later.`;
+  if (action === "Bluesky login" && (status === 400 || status === 401)) {
+    return "Bluesky login failed. Check BLUESKY_HANDLE and BLUESKY_APP_PASSWORD.";
+  }
+  return `${action} failed (HTTP ${status}).`;
 }
 
 interface BlueskyAdapterOptions {
@@ -98,21 +112,22 @@ export function createBlueskyAdapter(options: BlueskyAdapterOptions = {}): Sourc
   // Kept in memory so one server instance logs in once, not on every search.
   let session: { token: string; expiresAt: number } | undefined;
 
-  async function call(url: string, init: RequestInit = {}): Promise<unknown> {
+  // `action` names the step for the error message: "Bluesky login" or "Bluesky search".
+  async function call(action: string, url: string, init: RequestInit = {}): Promise<unknown> {
     const res = await fetchFn(url, {
       ...init,
       signal: AbortSignal.timeout(sourcesConfig.requestTimeoutMs),
     });
     if (!res.ok) {
-      const body = (await res.text()).slice(0, 200);
-      throw new SourceError("bluesky", `Bluesky ${res.status}: ${body}`, res.status);
+      const body = (await res.text()).slice(0, 500);
+      throw new SourceError("bluesky", failureMessage(action, res.status), res.status, body);
     }
     return res.json();
   }
 
   async function getToken(): Promise<string> {
     if (session && session.expiresAt > Date.now()) return session.token;
-    const json = await call(`${config.authServiceUrl}/xrpc/com.atproto.server.createSession`, {
+    const json = await call("Bluesky login", `${config.authServiceUrl}/xrpc/com.atproto.server.createSession`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier: handle, password: appPassword }),
@@ -129,25 +144,25 @@ export function createBlueskyAdapter(options: BlueskyAdapterOptions = {}): Sourc
 
     if (!useAuth) {
       return parseSearchResponse(
-        await call(`${config.publicAppViewUrl}/xrpc/app.bsky.feed.searchPosts?${params}`),
+        await call("Bluesky search", `${config.publicAppViewUrl}/xrpc/app.bsky.feed.searchPosts?${params}`),
       );
     }
 
     const url = `${config.authServiceUrl}/xrpc/app.bsky.feed.searchPosts?${params}`;
-    try {
-      return parseSearchResponse(
-        await call(url, { headers: { Authorization: `Bearer ${await getToken()}` } }),
+    const authedSearch = async () =>
+      parseSearchResponse(
+        await call("Bluesky search", url, { headers: { Authorization: `Bearer ${await getToken()}` } }),
       );
+    try {
+      return await authedSearch();
     } catch (error) {
       // An expired token: log in again and retry once.
       const expired =
         error instanceof SourceError &&
-        (error.status === 401 || error.message.includes("ExpiredToken"));
+        (error.status === 401 || Boolean(error.detail?.includes("ExpiredToken")));
       if (expired && session) {
         session = undefined;
-        return parseSearchResponse(
-          await call(url, { headers: { Authorization: `Bearer ${await getToken()}` } }),
-        );
+        return authedSearch();
       }
       throw error;
     }

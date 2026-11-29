@@ -33,11 +33,14 @@ export interface SourceAdapter {
 
 // Thrown by adapters so ingest() can tell a rate limit apart from other failures
 // (and, from Phase 2, fall back to recorded fixtures).
+// `message` is short and safe to show in the UI. `detail` holds the raw API response
+// body for server logs only.
 export class SourceError extends Error {
   constructor(
     public readonly platform: Platform,
     message: string,
     public readonly status?: number,
+    public readonly detail?: string,
   ) {
     super(message);
     this.name = "SourceError";

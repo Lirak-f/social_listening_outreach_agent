@@ -3,6 +3,7 @@
 // Phase 1 "Fetch fresh" form: send keywords to /api/ingest and list the new posts it found.
 // Phase 3 replaces the post list with the ranked lead list.
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { IngestResponseJson } from "./api/ingest/response";
 
@@ -17,9 +18,19 @@ function splitKeywords(input: string): string[] {
   return input.split(/[,\n]/).map((k) => k.trim()).filter(Boolean);
 }
 
+// Error pages from the platform (a Vercel timeout, for example) are HTML, not JSON.
+async function readJson(res: Response): Promise<{ error?: string } | null> {
+  try {
+    return JSON.parse(await res.text());
+  } catch {
+    return null;
+  }
+}
+
 export function FetchFresh() {
   const [keywords, setKeywords] = useState('"got the keys", "we\'re expecting"');
   const [state, setState] = useState<State>({ kind: "idle" });
+  const router = useRouter();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,13 +41,19 @@ export function FetchFresh() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ queries: splitKeywords(keywords), sources: ["bluesky"] }),
       });
-      const json = await res.json();
-      if (!res.ok) {
-        setState({ kind: "error", message: json.error ?? `Request failed (${res.status}).` });
+      // The session expired while the page was open: go and log in again.
+      if (res.status === 401) {
+        router.push("/login?next=/");
+        return;
+      }
+      const json = await readJson(res);
+      if (!res.ok || !json) {
+        setState({ kind: "error", message: json?.error ?? `Request failed (HTTP ${res.status}).` });
         return;
       }
       setState({ kind: "done", result: json as IngestResponseJson });
     } catch {
+      // fetch() itself failed: offline, DNS, or the server is down.
       setState({ kind: "error", message: "Could not reach the server." });
     }
   }

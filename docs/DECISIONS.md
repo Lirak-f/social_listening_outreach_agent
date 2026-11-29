@@ -81,4 +81,10 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Found on 2026-11-29:** `public.api.bsky.app` returns 403 for `searchPosts`, but `api.bsky.app` answers without a token. The adapter logs in with the app password when `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` are set (the documented route) and falls back to anonymous access otherwise, so local development works with no account.
 - **Risk:** anonymous search is undocumented and may stop. It also returns the first page only (up to 100 posts): any request with a `cursor` gets 403. Production should always set an app password.
 - **Found:** search matches separate words unless the phrase is quoted. `got the keys` returned unrelated posts, while `"got the keys"` returned real move-ins plus song lyrics. Phrase-bank queries must be sent in quotes (Phase 2, `expandQueries`).
-- **Fixtures** hold real public posts, trimmed to the fields the adapter reads (no avatars, counts or embeds). They are test data, so they are not covered by the 30-day retention rule. If the repository becomes public, pseudonymize the handles first.
+- **Fixtures** are committed, so they are pseudonymized when recorded: DIDs and handles are replaced with salted hashes (a new random salt per run, never saved), display names are dropped, and @mentions in the text are masked. Only the fields the adapter reads are kept. The post text itself is unchanged, so a determined person could still search for it on Bluesky. That is the trade-off for realistic test data.
+
+### D19. Login: one shared password, no real rate limit yet
+- **Decision:** a wrong password waits one second before answering. That makes a single guess slower but does not limit parallel guessing.
+- **Why:** a real limit needs shared state across serverless instances (a failure counter in the database). The database is not set up yet, and the app has one internal user group.
+- **Mitigation now:** `APP_PASSWORD` must be long and random (generate it with `openssl rand -base64 24`), so guessing is not practical.
+- **Next step:** count failed logins per IP in Postgres and lock out after a threshold (Phase 4).

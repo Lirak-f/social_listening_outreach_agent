@@ -67,6 +67,13 @@ describe("parseSearchResponse", () => {
     expect(cursor).toBe("next");
   });
 
+  it("skips a post with no usable date instead of failing the whole response", () => {
+    const noDate = view({ indexedAt: "garbage", record: { text: "x", createdAt: "also garbage" } });
+    const { posts } = parseSearchResponse({ posts: [noDate, view()] });
+    expect(posts).toHaveLength(1);
+    expect(() => posts[0].postedAt.toISOString()).not.toThrow();
+  });
+
   it.each(readdirSync(FIXTURE_DIR))("parses every post in the recorded fixture %s", (file) => {
     const fixture = JSON.parse(readFileSync(`${FIXTURE_DIR}/${file}`, "utf8"));
     const { posts } = parseSearchResponse(fixture.response);
@@ -180,5 +187,17 @@ describe("createBlueskyAdapter", () => {
 
     expect(error).toBeInstanceOf(SourceError);
     expect((error as SourceError).rateLimited).toBe(true);
+  });
+
+  it("keeps the raw API body out of the message shown in the UI", async () => {
+    const body = { error: "AuthenticationRequired", message: "Invalid identifier or password" };
+    const { fetchFn } = fakeFetch(() => json(body, 401));
+    const adapter = createBlueskyAdapter({ fetchFn, handle: "me.bsky.social", appPassword: "wrong" });
+
+    const error = (await adapter.search("a", { limit: 5 }).catch((e: unknown) => e)) as SourceError;
+
+    expect(error.message).toBe("Bluesky login failed. Check BLUESKY_HANDLE and BLUESKY_APP_PASSWORD.");
+    expect(error.message).not.toContain("Invalid identifier");
+    expect(error.detail).toContain("Invalid identifier or password"); // still in the server log
   });
 });

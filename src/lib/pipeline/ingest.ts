@@ -65,6 +65,8 @@ export async function ingest(
       } catch (error) {
         // One failing source or query must not stop the rest.
         // Phase 2: fall back to recorded fixtures here and flag them.
+        // The full error (with the raw API response) goes to the server log only.
+        console.error(`ingest: ${platform} failed for "${query}"`, error);
         errors.push({
           platform,
           query,

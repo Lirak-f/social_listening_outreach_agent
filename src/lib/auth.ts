@@ -65,9 +65,25 @@ export function verifySessionToken(
   }
 }
 
-/** Only allow redirects back to a path on this site (blocks "//evil.com" and "https://..."). */
+/**
+ * Only allow redirects back to a path on this site. Anything else becomes "/".
+ * Browsers drop tabs and newlines from URLs and read "\" as "/", so "/\t/evil.com"
+ * turns into "//evil.com" (another site). We reject those characters outright, then
+ * resolve the path against a dummy origin and check that the origin did not change.
+ */
 export function safeNextPath(next: unknown): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
-    ? next
-    : "/";
+  if (typeof next !== "string" || !next.startsWith("/")) return "/";
+  if (hasControlCharOrBackslash(next)) return "/";
+
+  const base = "http://same-site.invalid";
+  const url = new URL(next, base);
+  return url.origin === base ? url.pathname + url.search + url.hash : "/";
+}
+
+function hasControlCharOrBackslash(s: string): boolean {
+  for (const char of s) {
+    const code = char.charCodeAt(0);
+    if (code < 0x20 || code === 0x7f || char === "\\") return true;
+  }
+  return false;
 }

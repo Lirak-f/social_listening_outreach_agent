@@ -1,5 +1,5 @@
 {
-  "id": "91686f48-6bde-4b31-a74a-00114800bc7a",
+  "id": "d12df902-da93-4905-83cc-71fd7a9e55ff",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -670,8 +670,7 @@
       "values": [
         "new",
         "reviewing",
-        "contacted",
-        "dismissed"
+        "contacted"
       ]
     },
     "public.platform": {
