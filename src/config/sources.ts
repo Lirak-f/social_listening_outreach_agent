@@ -42,4 +42,15 @@ export const sourcesConfig = {
     // helps within one running server instance.
     videoCacheHours: 6,
   },
+
+  mastodon: {
+    // Public hashtag timelines, no login: GET /api/v1/timelines/tag/:hashtag.
+    // Instances come from MASTODON_INSTANCES (comma-separated), or these.
+    defaultInstances: ["mastodon.social", "mastodon.online"],
+    pageSize: 40, // API maximum per request
+    // Calls per query = instances x hashtags, so keep both small.
+    hashtagsPerQuery: 3,
+    // Skip old posts before the LLM, as for YouTube (D31).
+    maxPostAgeDays: 30,
+  },
 };

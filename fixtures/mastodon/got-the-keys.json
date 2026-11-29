@@ -1,0 +1,79 @@
+{
+  "query": "\"got the keys\"",
+  "hashtags": [
+    "newhome",
+    "firsthome",
+    "homeowner"
+  ],
+  "recordedAt": "2026-11-29T15:05:01.704Z",
+  "pseudonymized": true,
+  "response": {
+    "statuses": [
+      {
+        "uri": "https://mastodon.example/users/user-49689edb/statuses/59f583395c9ca03c",
+        "url": "https://mastodon.example/@user-49689edb/59f583395c9ca03c",
+        "created_at": "2026-11-26T15:57:00.000Z",
+        "content": "<p>Got the workout in. </p><p>Just took the BBQ down to the staff room, was pleased to see I'm not the only resident spoiling the guys stuck working the holiday. Makes me proud of my neighbors. </p><p>If you live in a condo building, do something today to show the folks working the holiday that you appreciate them.</p><p>@someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-49689edb@mastodon.example",
+          "url": "https://mastodon.example/@user-49689edb",
+          "bot": false
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-49689edb/statuses/b0d68da1911770e1",
+        "url": "https://mastodon.example/@user-49689edb/b0d68da1911770e1",
+        "created_at": "2026-11-22T19:55:05.000Z",
+        "content": "<p>Oh man.</p><p>My building renovated an empty room on our ground floor into a community lounge, and we decided to have a big neighbor shindig.</p><p>So all my buddies' wives just plied me with drinks for two hours.</p><p>This must be what neighborhood bbq's feel like.</p><p>@someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-49689edb@mastodon.example",
+          "url": "https://mastodon.example/@user-49689edb",
+          "bot": false
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-7a99dbc3/statuses/92cf40bce2e95c3f",
+        "url": "https://mastodon.example/@user-7a99dbc3/92cf40bce2e95c3f",
+        "created_at": "2026-11-12T10:51:03.000Z",
+        "content": "<p>Homeownership is basically just an endless cycle of staring at things in your yard and wondering how much it will cost to remove them. Currently looking at a massive dead tree that desperately needs to go before the winter storms hit. The cleanup is going to be an absolute nightmare.</p><p><a href=\"https://explorer.land/x/organization/a1treeservicect\" rel=\"nofollow noopener\" translate=\"no\" target=\"_blank\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">explorer.land/x/organization/a</span><span class=\"invisible\">1treeservicect</span></a></p><p>@someone @someone @someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-7a99dbc3@mastodon.example",
+          "url": "https://mastodon.example/@user-7a99dbc3",
+          "bot": false
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-76cc8321/statuses/6f14fa73ba3e84aa",
+        "url": "https://mastodon.example/@user-76cc8321/6f14fa73ba3e84aa",
+        "created_at": "2026-11-06T01:15:06.000Z",
+        "content": "<p>Happy adoption news - Twiggy has a home of her own! Her new family shared that she's settling in great and she's done binkies all over her new living room. Twiggy is also enjoying her new salad options, now with bell pepper and cilantro. We're so happy for her and her new family. <br>@someone @someone @someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-76cc8321@mastodon.example",
+          "url": "https://mastodon.example/@user-76cc8321",
+          "bot": false
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-76cc8321/statuses/cd14425b405841b2",
+        "url": "https://mastodon.example/@user-76cc8321/cd14425b405841b2",
+        "created_at": "2026-11-03T02:00:14.000Z",
+        "content": "<p>Happy news to share - Avon has a new home with a new friend! She and her new buddy Robbie are still getting to know each other, but she's worked out how to sneak some kisses ❤️🐰. @someone @someone @someone @someone @someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-76cc8321@mastodon.example",
+          "url": "https://mastodon.example/@user-76cc8321",
+          "bot": false
+        }
+      }
+    ]
+  }
+}

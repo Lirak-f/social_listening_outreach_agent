@@ -20,7 +20,7 @@ describe("findFixture", () => {
 
   it("returns undefined for a keyword or platform with no recording", () => {
     expect(findFixture("bluesky", "new baby")).toBeUndefined();
-    expect(findFixture("mastodon", "got the keys")).toBeUndefined();
+    expect(findFixture("manual", "got the keys")).toBeUndefined();
   });
 
   it("skips files that are not fixtures", () => {

@@ -20,7 +20,7 @@ Build in this order. Each phase ends with a working, deployed app.
 - [x] Extraction prompt + zod schema + evidence check
 - [x] Scoring + person aggregation (unit tests)
 - [x] YouTube adapter (search videos, read comments) + pseudonymized fixtures (D31); source checkboxes in "Fetch fresh"
-- [ ] Mastodon adapter (hashtags) + pseudonymized fixtures
+- [x] Mastodon adapter (hashtags) + pseudonymized fixtures (D32)
 - [x] Fixture fallback with a "recorded data" flag (D29)
 - [x] `expandQueries`: phrase-bank phrases and the user's multi-word keywords are sent in quotes (D18, D30)
 - [x] Wire pre-filter, extraction and aggregation into `ingest()`; "Fetch fresh" shows ranked people with evidence and score breakdown

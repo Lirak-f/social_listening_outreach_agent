@@ -11,7 +11,7 @@ import type { IngestResponseJson, PersonJson } from "./api/ingest/response";
 const SOURCE_LABELS: Record<Platform, string> = {
   bluesky: "Bluesky",
   youtube: "YouTube comments (about 100 searches a day)",
-  mastodon: "Mastodon",
+  mastodon: "Mastodon (hashtags only)",
   manual: "Manual import",
 };
 

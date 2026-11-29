@@ -1,0 +1,64 @@
+{
+  "query": "\"life insurance\"",
+  "hashtags": [
+    "lifeinsurance"
+  ],
+  "recordedAt": "2026-11-29T15:05:02.582Z",
+  "pseudonymized": true,
+  "response": {
+    "statuses": [
+      {
+        "uri": "https://mastodon.example/users/user-76df81c3/statuses/62b9aeb33019d476",
+        "url": "https://mastodon.example/@user-76df81c3/62b9aeb33019d476",
+        "created_at": "2026-11-18T07:20:08.000Z",
+        "content": "<p>Life insurance: do you have a safety net to protect you and your family if the worst happens?<br>By Sandra Haurant</p><p>More people take pet insurance than income protection policies but here are plans worth considering</p><p><a href=\"https://www.theguardian.com/money/2026/nov/18/life-insurance-explained-types-of-cover\" rel=\"nofollow noopener\" translate=\"no\" target=\"_blank\"><span class=\"invisible\">https://www.</span><span class=\"ellipsis\">theguardian.com/money/2026/nov</span><span class=\"invisible\">/18/life-insurance-explained-types-of-cover</span></a></p><p>@someone @someone @someone @someone @someone @someone @someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-76df81c3@mastodon.example",
+          "url": "https://mastodon.example/@user-76df81c3",
+          "bot": true
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-197ce3eb/statuses/2ebc1afd4db85643",
+        "url": "https://mastodon.example/@user-197ce3eb/2ebc1afd4db85643",
+        "created_at": "2026-11-13T01:01:42.000Z",
+        "content": "<p>Speaking of @someone, it looks the one that hit @someone was a doozy! Pro-tip... Make sure your backups are offline and in a secure location (don't get me going about how insecure cloud storage is...)</p><p>TruStage CEO Acknowledges Broken Trust, Outlines Next 60 Days Of @someone Recovery<br> <br>By Ray Birch<br>10/08/2026</p><p>MADISON, Wis. — \"After nearly three months of disruption from a devastating cyberattack, TruStage president/CEO Terrance Williams says the company is entering a new phase of recovery, with a major retirement account platform back online, several critical @someone systems expected to return within weeks and most key operating systems expected to be restored around year-end.</p><p>\"In an interview with CUToday.info, Williams said the next 30 to 60 days should bring some of the most significant progress yet in the insurer's recovery from the July 11 attack, including the restoration of systems that have forced credit unions, employees and members to rely on manual processes for everything from insurance claims to account information.</p><p>\" 'Recovery is beginning to accelerate,' Williams said, acknowledging that the effort has taken longer than he or TruStage's credit union partners had anticipated.</p><p>\"Among the most significant developments is the Oct. 6 return of @someone, the digital platform that allows retirement plan participants who previously established online accounts to view their balances. For many participants, it marks the first opportunity since the attack to obtain that information online rather than through a telephone-based workaround.</p><p>\"That is a meaningful milestone for a company whose prolonged outage has left some consumers struggling to access retirement savings, obtain insurance benefits and manage policies. As CUToday.info reported in August, those problems have included delayed @someone payments, difficulty accessing @someone money and challenges collecting @someone proceeds following the death of a family member.</p><p>[...]</p><p>\"As CUToday.info reported Aug. 29, the attack damaged not only TruStage's primary technology environment but portions of the backup infrastructure it expected to use for recovery. The company subsequently accelerated an existing multiyear technology modernization program, rebuilding major portions of its operating environment in the cloud.\"</p><p><a href=\"https://www.cutoday.info/THE-feature/TruStage-CEO-Acknowledges-Broken-Trust-Outlines-Next-60-Days-Of-Cyberattack-Recovery\" rel=\"nofollow noopener\" translate=\"no\" target=\"_blank\"><span class=\"invisible\">https://www.</span><span class=\"ellipsis\">cutoday.info/THE-feature/TruSt</span><span class=\"invisible\">age-CEO-Acknowledges-Broken-Trust-Outlines-Next-60-Days-Of-Cyberattack-Recovery</span></a></p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-197ce3eb@mastodon.example",
+          "url": "https://mastodon.example/@user-197ce3eb",
+          "bot": false
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-21ae5a1a/statuses/5d25c8e9f612f038",
+        "url": "https://mastodon.example/@user-21ae5a1a/5d25c8e9f612f038",
+        "created_at": "2026-11-11T12:21:47.000Z",
+        "content": "<p>Life insurers recorded a 26 per cent growth in new business premiums to Rs 42,914 crore in October, aided by robust sales across single and non-single policies. <a href=\"https://english.mathrubhumi.com/news/money/life-insurers-new-business-premiums-october-growth-pti47uynqq5?utm_source=dlvr.it&amp;utm_medium=mastodon\" rel=\"nofollow noopener\" translate=\"no\" target=\"_blank\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">english.mathrubhumi.com/news/m</span><span class=\"invisible\">oney/life-insurers-new-business-premiums-october-growth-pti47uynqq5?utm_source=dlvr.it&amp;utm_medium=mastodon</span></a> @someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-21ae5a1a@mastodon.example",
+          "url": "https://mastodon.example/@user-21ae5a1a",
+          "bot": false
+        }
+      },
+      {
+        "uri": "https://mastodon.example/users/user-21ae5a1a/statuses/4d07e74f2b438ebc",
+        "url": "https://mastodon.example/@user-21ae5a1a/4d07e74f2b438ebc",
+        "created_at": "2026-11-11T11:36:48.000Z",
+        "content": "<p>Watch the full conversation before making your next insurance decision. <a href=\"https://english.mathrubhumi.com/multimedia/videos/life-insurance-guide-benefits-premium-payment-terms-ixhdshbu?utm_source=dlvr.it&amp;utm_medium=mastodon\" rel=\"nofollow noopener\" translate=\"no\" target=\"_blank\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">english.mathrubhumi.com/multim</span><span class=\"invisible\">edia/videos/life-insurance-guide-benefits-premium-payment-terms-ixhdshbu?utm_source=dlvr.it&amp;utm_medium=mastodon</span></a> @someone @someone @someone</p>",
+        "spoiler_text": "",
+        "language": "en",
+        "account": {
+          "acct": "user-21ae5a1a@mastodon.example",
+          "url": "https://mastodon.example/@user-21ae5a1a",
+          "bot": false
+        }
+      }
+    ]
+  }
+}
