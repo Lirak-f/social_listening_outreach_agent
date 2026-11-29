@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { llmConfig } from "@/config/llm";
 import type { ExtractionResult } from "@/lib/pipeline/extract";
+import type { PersistPlan } from "@/lib/pipeline/persist";
 import { cleanQueries, dedupeBatch, ingest, type IngestDeps } from "@/lib/pipeline/ingest";
 import { SourceError, postKey, type NormalizedPost, type SourceAdapter } from "@/lib/sources/types";
 
@@ -35,11 +36,15 @@ async function fakeExtract(posts: NormalizedPost[]): Promise<ExtractionResult> {
 }
 
 // A fake Bluesky that returns fixed posts per query, and a fake "already seen" list.
+// Plans handed to the fake database, so tests can check what would be stored.
+let savedPlans: PersistPlan[] = [];
+
 function deps(
   postsByQuery: Record<string, NormalizedPost[] | Error>,
   seenIds: string[] = [],
   extract: IngestDeps["extractSignals"] = fakeExtract,
 ): IngestDeps {
+  savedPlans = [];
   const adapter: SourceAdapter = {
     platform: "bluesky",
     async search(query) {
@@ -53,6 +58,16 @@ function deps(
     isSourceAvailable: (platform) => platform === "bluesky",
     findSeenKeys: async () => new Set(seenIds.map((id) => postKey({ platform: "bluesky", externalId: id }))),
     extractSignals: extract,
+    savePersistPlan: async (plan) => {
+      savedPlans.push(plan);
+      const posts = plan.people.flatMap((p) => p.posts);
+      return {
+        people: plan.people.length,
+        posts: posts.length,
+        signals: posts.flatMap((p) => p.signals).length,
+        processed: plan.processed.length,
+      };
+    },
     now: () => NOW,
   };
 }
@@ -128,6 +143,30 @@ describe("ingest", () => {
     );
     expect(seenByLlm).toEqual(["1"]);
     expect(result.prefilterDropped).toEqual({ too_short: 1 });
+    // The dropped post is remembered as processed, so it is skipped next time.
+    expect(savedPlans[0].processed).toEqual([{ platform: "bluesky", externalId: "2" }]);
+    expect(result.stored).toEqual({ people: 1, posts: 1, signals: 1, processed: 1 });
+  });
+
+  it("stores nothing for failed or over-the-cap posts, so they are retried", async () => {
+    const extract = async (posts: NormalizedPost[]): Promise<ExtractionResult> => ({
+      analyzed: [],
+      failed: posts,
+      droppedSignals: noDrops,
+    });
+    await ingest(["keys"], ["bluesky"], {}, deps({ keys: [post("1")] }, [], extract));
+    expect(savedPlans[0]).toEqual({ people: [], processed: [] });
+  });
+
+  it("still returns the results when saving fails, and says so", async () => {
+    const failing = deps({ keys: [post("1")] });
+    failing.savePersistPlan = async () => {
+      throw new Error("connection refused");
+    };
+    const result = await ingest(["keys"], ["bluesky"], {}, failing);
+    expect(result.people).toHaveLength(1);
+    expect(result.stored).toBeUndefined();
+    expect(result.storeError).toMatch(/nothing from this run was stored/);
   });
 
   it("groups signals into people, highest score first", async () => {

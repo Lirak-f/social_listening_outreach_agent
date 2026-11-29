@@ -1,17 +1,17 @@
 // ingest(): the one pipeline that both the daily collector and the "Fetch fresh" button call.
 // See docs/ARCHITECTURE.md section 2.
 //
-// Runs steps 2 to 5 and 7: fetch, dedupe, pre-filter, extract signals, aggregate per person.
-// It stores nothing yet. Step 6 (store posts with signals, write `processed` rows for the
-// rest) comes next.
+// Runs every step: fetch, dedupe, pre-filter, extract signals, aggregate per person, store.
+// Only posts with a signal about the author are stored (D12). See ./persist.ts.
 
 import { llmConfig } from "@/config/llm";
 import { sourcesConfig } from "@/config/sources";
-import { findSeenKeys } from "@/lib/db/queries";
+import { findSeenKeys, savePersistPlan, type SaveResult } from "@/lib/db/queries";
 import { getAdapter, isSourceAvailable } from "@/lib/sources";
 import { SourceError, postKey, type NormalizedPost, type Platform, type SourceAdapter } from "@/lib/sources/types";
 import { aggregatePeople, type PersonSummary } from "./aggregate";
 import { extractSignals, type ExtractionResult } from "./extract";
+import { planPersist, type PersistPlan } from "./persist";
 import { prefilter, type DropReason } from "./prefilter";
 
 export interface IngestOptions {
@@ -38,7 +38,9 @@ export interface IngestResult {
   notAnalyzed: number; // over the per-run cap (llmConfig.maxPostsPerRun), left for a later run
   llmFailed: number; // their batch failed; tried again on a later run
   droppedSignals: ExtractionResult["droppedSignals"];
-  people: PersonSummary[]; // everyone with at least one signal, highest score first
+  people: PersonSummary[]; // everyone with at least one signal in this run, highest score first
+  stored?: SaveResult; // what was written to the database
+  storeError?: string; // set if writing failed: then nothing from this run was stored
   errors: SourceFailure[];
 }
 
@@ -48,6 +50,7 @@ export interface IngestDeps {
   isSourceAvailable: (platform: Platform) => boolean;
   findSeenKeys: (posts: NormalizedPost[]) => Promise<Set<string>>;
   extractSignals: (posts: NormalizedPost[]) => Promise<ExtractionResult>;
+  savePersistPlan: (plan: PersistPlan, now: Date) => Promise<SaveResult>;
   now: () => Date;
 }
 
@@ -56,6 +59,7 @@ const defaultDeps: IngestDeps = {
   isSourceAvailable,
   findSeenKeys,
   extractSignals: (posts) => extractSignals(posts),
+  savePersistPlan,
   now: () => new Date(),
 };
 
@@ -110,8 +114,24 @@ export async function ingest(
   const toAnalyze = kept.slice(0, llmConfig.maxPostsPerRun);
   const extraction = await deps.extractSignals(toAnalyze);
 
-  // Step 6 (persist) comes next. Step 7: group signals per person and score them.
-  const people = aggregatePeople(extraction.analyzed, deps.now());
+  // Step 7 before 6: group signals per person and score them, so we know what to store.
+  const now = deps.now();
+  const people = aggregatePeople(extraction.analyzed, now);
+
+  // Step 6: store posts with signals, and a `processed` row for every other handled post.
+  const handledWithoutSignal = [
+    ...dropped.map((d) => d.post),
+    ...extraction.analyzed.filter((a) => a.signals.length === 0).map((a) => a.post),
+  ];
+  let stored: SaveResult | undefined;
+  let storeError: string | undefined;
+  try {
+    stored = await deps.savePersistPlan(planPersist(people, handledWithoutSignal), now);
+  } catch (error) {
+    // The run's results are still shown. Nothing counts as seen, so the next run retries.
+    console.error("ingest: saving results failed", error);
+    storeError = "Saving the results failed, so nothing from this run was stored.";
+  }
 
   return {
     queries,
@@ -126,6 +146,8 @@ export async function ingest(
     llmFailed: extraction.failed.length,
     droppedSignals: extraction.droppedSignals,
     people,
+    stored,
+    storeError,
     errors,
   };
 }

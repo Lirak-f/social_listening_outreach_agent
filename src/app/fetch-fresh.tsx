@@ -103,8 +103,14 @@ function Results({ result }: { result: IngestResponseJson }) {
           {leads.length} {leads.length === 1 ? "lead" : "leads"}
         </strong>
         {result.people.length > leads.length && `, ${result.people.length - leads.length} below the threshold`}.
-        Nothing is stored yet.
+        {result.stored && ` Stored ${result.stored.posts} posts with signals.`}
       </p>
+
+      {result.storeError && (
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
+          {result.storeError}
+        </p>
+      )}
 
       {result.llmFailed > 0 && (
         <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">

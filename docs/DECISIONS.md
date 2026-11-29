@@ -94,6 +94,7 @@ Each entry: what was decided, why, and what else was considered. Add to it when 
 - **Why:** only one database exists, and nothing is stored before Phase 2, so there is no data to mix up yet.
 - **Risk:** from Phase 2, local test runs will write real leads into the production tables.
 - **Next step:** create a Neon branch for production before real collection starts (Phase 4 at the latest).
+- **Update 2026-11-29:** storing posts started in the shared database, by choice. Local test runs now write real leads that production shows.
 
 ### D21. Free AI providers: Groq first, Gemini as fallback
 - **Decision:** signal extraction and drafts use Groq's free tier through its OpenAI-compatible API. When Groq returns a rate-limit error (429) or fails, the client falls back to Gemini's free tier. Both are called with plain `fetch` behind `src/lib/llm/`, so the provider is one env var (`LLM_PROVIDER`).

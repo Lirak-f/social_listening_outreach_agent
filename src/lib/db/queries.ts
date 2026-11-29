@@ -1,9 +1,14 @@
 // Database reads and writes used by the pipeline. Keep SQL here, not in routes or pages.
 
-import { and, eq, inArray } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
+import type { Tier } from "@/config/scoring";
+import type { PersistPlan } from "@/lib/pipeline/persist";
+import { personScore, scoreSignal } from "@/lib/pipeline/score";
 import { postKey, type Platform } from "@/lib/sources/types";
 import { getDb } from "./client";
-import { posts, processed } from "./schema";
+import { people, posts, processed, signals } from "./schema";
 
 type PostRef = { platform: Platform; externalId: string };
 
@@ -39,4 +44,138 @@ export async function findSeenKeys(candidates: PostRef[]): Promise<Set<string>> 
     }
   }
   return seen;
+}
+
+export interface SaveResult {
+  people: number;
+  posts: number;
+  signals: number;
+  processed: number;
+}
+
+/**
+ * Write a PersistPlan (see src/lib/pipeline/persist.ts), then recompute the score of every
+ * person it touched from all their stored signals.
+ *
+ * Neon's HTTP driver cannot keep a transaction open between queries, so:
+ * 1. People are upserted first. Safe to repeat: a person row without posts is harmless.
+ * 2. Posts, signals and `processed` rows go in one db.batch(), which runs as one transaction.
+ *    Post ids are made here, so signals can point at them inside the same batch.
+ *    If the batch fails, none of the posts count as seen, and the next run tries them again.
+ */
+export async function savePersistPlan(plan: PersistPlan, now: Date): Promise<SaveResult> {
+  const db = getDb();
+  const result: SaveResult = { people: plan.people.length, posts: 0, signals: 0, processed: plan.processed.length };
+
+  const personIds = new Map<string, string>();
+  if (plan.people.length > 0) {
+    const rows = await db
+      .insert(people)
+      .values(
+        plan.people.map((p) => ({
+          platform: p.platform,
+          externalId: p.externalId,
+          handle: p.handle,
+          displayName: p.displayName ?? null,
+          profileUrl: p.profileUrl ?? null,
+        })),
+      )
+      .onConflictDoUpdate({
+        target: [people.platform, people.externalId],
+        // Keep the handle and name current. Score and status are left alone here.
+        set: {
+          handle: sql`excluded.handle`,
+          displayName: sql`excluded.display_name`,
+          profileUrl: sql`excluded.profile_url`,
+        },
+      })
+      .returning({ id: people.id, platform: people.platform, externalId: people.externalId });
+    for (const row of rows) personIds.set(postKey(row), row.id); // keyed "platform:externalId"
+  }
+
+  const postRows: (typeof posts.$inferInsert)[] = [];
+  const signalRows: (typeof signals.$inferInsert)[] = [];
+  for (const person of plan.people) {
+    const personId = personIds.get(postKey(person))!;
+    for (const { post, signals: postSignals } of person.posts) {
+      const postId = randomUUID();
+      postRows.push({
+        id: postId,
+        personId,
+        platform: post.platform,
+        externalId: post.externalId,
+        url: post.url,
+        text: post.text,
+        postedAt: post.postedAt,
+        lang: post.lang ?? null,
+        fromFixture: false, // the fixture fallback is not built yet
+      });
+      for (const s of postSignals) {
+        signalRows.push({
+          postId,
+          personId,
+          type: s.type,
+          tier: s.tier,
+          subject: s.subject,
+          timing: s.timing,
+          evidence: s.evidence,
+          confidence: s.confidence,
+          sensitive: s.sensitive,
+          score: s.breakdown.score,
+        });
+      }
+    }
+  }
+
+  const statements: BatchItem<"pg">[] = [];
+  if (postRows.length > 0) statements.push(db.insert(posts).values(postRows));
+  if (signalRows.length > 0) statements.push(db.insert(signals).values(signalRows));
+  if (plan.processed.length > 0) {
+    statements.push(db.insert(processed).values(plan.processed).onConflictDoNothing());
+  }
+  const [first, ...rest] = statements;
+  if (first) await db.batch([first, ...rest]);
+  result.posts = postRows.length;
+  result.signals = signalRows.length;
+
+  await recomputePersonScores([...personIds.values()], now);
+  return result;
+}
+
+/** Score each person again from all their stored signals, with today's recency. */
+export async function recomputePersonScores(personIds: string[], now: Date): Promise<void> {
+  if (personIds.length === 0) return;
+  const db = getDb();
+  const rows = await db
+    .select({
+      personId: signals.personId,
+      type: signals.type,
+      tier: signals.tier,
+      subject: signals.subject,
+      confidence: signals.confidence,
+      postedAt: posts.postedAt,
+    })
+    .from(signals)
+    .innerJoin(posts, eq(posts.id, signals.postId))
+    .where(inArray(signals.personId, personIds));
+
+  const byPerson = new Map<string, typeof rows>();
+  for (const row of rows) byPerson.set(row.personId, [...(byPerson.get(row.personId) ?? []), row]);
+
+  await Promise.all(
+    personIds.map((id) => {
+      const personSignals = byPerson.get(id) ?? [];
+      const scored = personSignals.map((s) => ({
+        score: scoreSignal({ ...s, tier: s.tier as Tier }, now).score,
+        postedAt: s.postedAt,
+      }));
+      const lastSignalAt = personSignals.length
+        ? new Date(Math.max(...personSignals.map((s) => s.postedAt.getTime())))
+        : null;
+      return db
+        .update(people)
+        .set({ score: personScore(scored, now), lastSignalAt })
+        .where(eq(people.id, id));
+    }),
+  );
 }
