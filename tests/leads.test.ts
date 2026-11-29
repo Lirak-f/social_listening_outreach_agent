@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { scoringConfig } from "@/config/scoring";
-import { buildLeads, emptyReason, filterLeads, leadStrength, strongestSignal, type LeadRow } from "@/lib/leads";
+import {
+  LeadSearchParams,
+  buildLeads,
+  emptyReason,
+  filterLeads,
+  leadStrength,
+  sortLeads,
+  strongestSignal,
+  type LeadRow,
+} from "@/lib/leads";
 
 const NOW = new Date("2026-11-29T12:00:00Z");
 
@@ -89,6 +98,41 @@ describe("filterLeads", () => {
   it("keeps the top N and reports the total", () => {
     expect(filterLeads(leads, { includeBelowThreshold: true }, 1)).toMatchObject({ total: 3 });
     expect(filterLeads(leads, { includeBelowThreshold: true }, 1).shown).toHaveLength(1);
+  });
+});
+
+describe("sortLeads", () => {
+  const DAY = 86_400_000;
+  // "old" is the strongest (two posts), "new" posted most recently, "mid" is in between.
+  const leads = buildLeads(
+    [
+      row("old", "p1", {}, new Date(NOW.getTime() - 2 * DAY)),
+      row("old", "p2", {}, new Date(NOW.getTime() - 2 * DAY)),
+      row("mid", "p3", { confidence: 0.6 }, new Date(NOW.getTime() - DAY)),
+      row("new", "p4", { confidence: 0.5 }),
+    ],
+    NOW,
+  );
+  const ids = (sorted: typeof leads) => sorted.map((l) => l.id);
+
+  it("sorts strongest first by default", () => {
+    expect(ids(sortLeads(leads))).toEqual(["old", "mid", "new"]);
+    expect(ids(sortLeads(leads, { column: "strength", dir: "asc" }))).toEqual(["new", "mid", "old"]);
+  });
+
+  it("sorts by last post date, both ways", () => {
+    expect(ids(sortLeads(leads, { column: "date", dir: "desc" }))).toEqual(["new", "mid", "old"]);
+    expect(ids(sortLeads(leads, { column: "date", dir: "asc" }))).toEqual(["old", "mid", "new"]);
+  });
+
+  it("sorts before keeping the first N", () => {
+    const { shown } = filterLeads(leads, { includeBelowThreshold: true, sort: { column: "date", dir: "desc" } }, 1);
+    expect(ids(shown)).toEqual(["new"]);
+  });
+
+  it("reads the sort from the URL and ignores unknown values", () => {
+    expect(LeadSearchParams.parse({ sort: "date", dir: "asc" })).toMatchObject({ sort: "date", dir: "asc" });
+    expect(LeadSearchParams.parse({ sort: "name", dir: "up" })).toMatchObject({ sort: undefined, dir: undefined });
   });
 });
 

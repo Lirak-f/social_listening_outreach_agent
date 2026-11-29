@@ -125,22 +125,44 @@ export function leadStrength(score: number): LeadStrength {
   return "weak";
 }
 
-// The search page's filters, from the URL: ?type=new_baby&source=bluesky&all=1.
+// The lead table's sortable columns. Strongest first is the default view.
+export const LEAD_SORT_COLUMNS = ["strength", "date"] as const;
+export type LeadSortColumn = (typeof LEAD_SORT_COLUMNS)[number];
+export type SortDirection = "asc" | "desc";
+
+export interface LeadSort {
+  column: LeadSortColumn;
+  dir: SortDirection;
+}
+
+export const DEFAULT_LEAD_SORT: LeadSort = { column: "strength", dir: "desc" };
+
+/** A sorted copy. Ties fall back to the stronger lead, so the order never jumps between views. */
+export function sortLeads(leads: Lead[], sort: LeadSort = DEFAULT_LEAD_SORT): Lead[] {
+  const sign = sort.dir === "asc" ? 1 : -1;
+  const value = (lead: Lead) => (sort.column === "date" ? lead.lastSignalAt.getTime() : lead.score);
+  return [...leads].sort((a, b) => sign * (value(a) - value(b)) || b.score - a.score);
+}
+
+// The search page's filters and sort, from the URL: ?type=new_baby&source=bluesky&all=1&sort=date&dir=asc.
 // Plain URL parameters, so a filtered view can be bookmarked and the form works without
 // JavaScript. Unknown or empty values are ignored rather than shown as an error.
 export const LeadSearchParams = z.object({
   type: z.enum(SIGNAL_TYPE_IDS).optional().catch(undefined),
   source: z.enum(SOURCE_PLATFORMS).optional().catch(undefined),
   all: z.literal("1").optional().catch(undefined),
+  sort: z.enum(LEAD_SORT_COLUMNS).optional().catch(undefined),
+  dir: z.enum(["asc", "desc"]).optional().catch(undefined),
 });
 export type LeadSearchFilters = z.infer<typeof LeadSearchParams>;
 
 export interface LeadFilters {
   type?: string; // only people with a signal of this event type
   includeBelowThreshold?: boolean; // also show people under the lead threshold
+  sort?: LeadSort; // strongest first when not set
 }
 
-/** Apply the search page filters, then keep the top N (scoringConfig.topN by default). */
+/** Apply the search page filters, sort, then keep the first N (scoringConfig.topN by default). */
 export function filterLeads(
   leads: Lead[],
   filters: LeadFilters,
@@ -150,7 +172,7 @@ export function filterLeads(
     (lead) =>
       (filters.includeBelowThreshold || lead.isLead) && (!filters.type || lead.eventTypes.includes(filters.type)),
   );
-  return { shown: matching.slice(0, limit), total: matching.length };
+  return { shown: sortLeads(matching, filters.sort).slice(0, limit), total: matching.length };
 }
 
 /**

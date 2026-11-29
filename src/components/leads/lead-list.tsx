@@ -5,7 +5,14 @@ import Link from "next/link";
 import { signalLabel } from "@/config/signals";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { strongestSignal, type Lead } from "@/lib/leads";
+import { ChevronDownIcon } from "@/components/ui/icons";
+import {
+  strongestSignal,
+  type Lead,
+  type LeadSearchFilters,
+  type LeadSort,
+  type LeadSortColumn,
+} from "@/lib/leads";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatRelativeDate } from "@/lib/utils/format";
 import { platformLabel } from "@/lib/utils/labels";
@@ -16,14 +23,21 @@ import { StrengthBadge } from "./strength-badge";
 // Person | Life event | Strength | Last post. On a phone, the middle columns fold away.
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[minmax(0,1fr)_200px_96px_96px]";
 
-export function LeadList({ leads, now }: { leads: Lead[]; now: Date }) {
+interface LeadListProps {
+  leads: Lead[];
+  now: Date;
+  filters: LeadSearchFilters; // kept in the sort links
+  sort: LeadSort;
+}
+
+export function LeadList({ leads, now, filters, sort }: LeadListProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <div className={cn(COLUMNS, "hidden border-b border-line bg-subtle px-4 py-2 text-xs font-medium text-ink-faint md:grid")}>
         <span>Person</span>
         <span>Life event</span>
-        <span>Strength</span>
-        <span className="text-right">Last post</span>
+        <SortHeader column="strength" label="Strength" filters={filters} sort={sort} />
+        <SortHeader column="date" label="Last post" filters={filters} sort={sort} className="justify-end" />
       </div>
       <ul className="divide-y divide-line">
         {leads.map((lead) => (
@@ -33,6 +47,39 @@ export function LeadList({ leads, now }: { leads: Lead[]; now: Date }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** A column title that links to the same page sorted by that column. Clicking it again flips the order. */
+function SortHeader({
+  column,
+  label,
+  filters,
+  sort,
+  className,
+}: {
+  column: LeadSortColumn;
+  label: string;
+  filters: LeadSearchFilters;
+  sort: LeadSort;
+  className?: string;
+}) {
+  const active = sort.column === column;
+  const dir = active && sort.dir === "desc" ? "asc" : "desc";
+  const params = new URLSearchParams();
+  if (filters.type) params.set("type", filters.type);
+  if (filters.source) params.set("source", filters.source);
+  if (filters.all) params.set("all", filters.all);
+  params.set("sort", column);
+  params.set("dir", dir);
+  return (
+    <Link
+      href={`/?${params}`}
+      className={cn("flex items-center gap-1 hover:text-ink", active && "text-ink", className)}
+    >
+      {label}
+      {active && <ChevronDownIcon className={cn("size-3.5", sort.dir === "asc" && "rotate-180")} />}
+    </Link>
   );
 }
 

@@ -3,6 +3,7 @@
 
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
+import { ChevronDownIcon } from "./icons";
 
 // No width here: text fields fill their row (w-full), a select is as wide as its options.
 const CONTROL =
@@ -18,8 +19,15 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cn(CONTROL, "w-full py-2 leading-relaxed", className)} {...props} />;
 }
 
+// The browser's own arrow ignores padding and sits against the border, so it is hidden
+// (appearance-none) and a chevron is drawn on top, inset from the right edge.
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(CONTROL, "h-9 pr-8", className)} {...props} />;
+  return (
+    <span className="relative inline-flex">
+      <select className={cn(CONTROL, "h-9 appearance-none pr-9", className)} {...props} />
+      <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-faint" />
+    </span>
+  );
 }
 
 export function Checkbox({ className, ...props }: Omit<ComponentProps<"input">, "type">) {

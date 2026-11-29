@@ -28,6 +28,14 @@ export function ArrowLeftIcon(props: { className?: string }) {
   );
 }
 
+export function ChevronDownIcon(props: { className?: string }) {
+  return (
+    <Icon {...props}>
+      <path d="m4 6 4 4 4-4" />
+    </Icon>
+  );
+}
+
 export function ExternalLinkIcon(props: { className?: string }) {
   return (
     <Icon {...props}>

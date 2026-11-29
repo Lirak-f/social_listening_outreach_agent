@@ -11,6 +11,9 @@ import { SOURCE_PLATFORMS } from "@/lib/sources/types";
 export function FilterBar({ filters }: { filters: LeadSearchFilters }) {
   return (
     <form method="get" className="flex flex-wrap items-center gap-2">
+      {/* Keep the table's sort when the filters change. */}
+      {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
+      {filters.dir && <input type="hidden" name="dir" value={filters.dir} />}
       <Select name="type" defaultValue={filters.type ?? ""} aria-label="Life event">
         <option value="">All life events</option>
         {leadSignalTypes().map((type) => (
