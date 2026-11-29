@@ -122,3 +122,23 @@ export function filterLeads(
   );
   return { shown: matching.slice(0, limit), total: matching.length };
 }
+
+/**
+ * Why the filtered list is empty, so the search page can say what to do next:
+ * - "nothing-stored": no people at all for this source (a new database, or all expired)
+ * - "below-threshold": `count` people match but score under the threshold, and are hidden
+ * - "no-match": people are stored, but none match these filters
+ * Returns null when the list is not empty.
+ */
+export function emptyReason(
+  leads: Lead[],
+  filters: LeadFilters,
+): { kind: "nothing-stored" } | { kind: "below-threshold"; count: number } | { kind: "no-match" } | null {
+  if (filterLeads(leads, filters).total > 0) return null;
+  if (leads.length === 0) return { kind: "nothing-stored" };
+  if (!filters.includeBelowThreshold) {
+    const hidden = filterLeads(leads, { ...filters, includeBelowThreshold: true }).total;
+    if (hidden > 0) return { kind: "below-threshold", count: hidden };
+  }
+  return { kind: "no-match" };
+}

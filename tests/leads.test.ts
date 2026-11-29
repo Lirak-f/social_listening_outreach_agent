@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scoringConfig } from "@/config/scoring";
-import { buildLeads, filterLeads, type LeadRow } from "@/lib/leads";
+import { buildLeads, emptyReason, filterLeads, type LeadRow } from "@/lib/leads";
 
 const NOW = new Date("2026-11-29T12:00:00Z");
 
@@ -89,5 +89,26 @@ describe("filterLeads", () => {
   it("keeps the top N and reports the total", () => {
     expect(filterLeads(leads, { includeBelowThreshold: true }, 1)).toMatchObject({ total: 3 });
     expect(filterLeads(leads, { includeBelowThreshold: true }, 1).shown).toHaveLength(1);
+  });
+});
+
+describe("emptyReason", () => {
+  const leads = buildLeads([row("strong", "p1"), row("weak", "p2", { confidence: 0.3, tier: 4, type: "new_baby" })], NOW);
+
+  it("is null when something is shown", () => {
+    expect(emptyReason(leads, {})).toBeNull();
+  });
+
+  it("says nothing is stored when there are no people", () => {
+    expect(emptyReason([], {})).toEqual({ kind: "nothing-stored" });
+  });
+
+  it("counts the matching people hidden below the threshold", () => {
+    expect(emptyReason(leads, { type: "new_baby" })).toEqual({ kind: "below-threshold", count: 1 });
+  });
+
+  it("says no match when the filters exclude everyone", () => {
+    expect(emptyReason(leads, { type: "marriage" })).toEqual({ kind: "no-match" });
+    expect(emptyReason(leads, { type: "marriage", includeBelowThreshold: true })).toEqual({ kind: "no-match" });
   });
 });

@@ -4,11 +4,12 @@
 
 import Link from "next/link";
 import { z } from "zod";
+import { retentionConfig } from "@/config/retention";
 import { scoringConfig } from "@/config/scoring";
 import { SIGNAL_TYPE_IDS, getSignalType, leadSignalTypes } from "@/config/signals";
 import { sourcesConfig } from "@/config/sources";
 import { listLeadRows } from "@/lib/db/queries";
-import { buildLeads, filterLeads, type Lead } from "@/lib/leads";
+import { buildLeads, emptyReason, filterLeads, type Lead } from "@/lib/leads";
 import { isSourceAvailable } from "@/lib/sources";
 import { SOURCE_PLATFORMS } from "@/lib/sources/types";
 import { AppHeader } from "./app-header";
@@ -26,7 +27,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const filters = Filters.parse(await searchParams);
   const now = new Date();
   const leads = buildLeads(await listLeadRows({ platform: filters.source }), now);
-  const { shown, total } = filterLeads(leads, { type: filters.type, includeBelowThreshold: !!filters.all });
+  const leadFilters = { type: filters.type, includeBelowThreshold: !!filters.all };
+  const { shown, total } = filterLeads(leads, leadFilters);
+  const empty = emptyReason(leads, leadFilters);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12">
@@ -43,12 +46,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section className="mt-10">
         <h2 className="text-lg font-semibold">Leads</h2>
         <FilterForm filters={filters} />
-        <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-          {total === 0
-            ? "No leads match. Try Fetch fresh, or show people below the threshold."
-            : `Showing ${shown.length} of ${total}, highest score first.`}{" "}
-          Scores use today&apos;s recency, so they drop as posts get older.
-        </p>
+        {empty ? (
+          <EmptyState reason={empty} filters={filters} />
+        ) : (
+          <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+            Showing {shown.length} of {total}, highest score first. Scores use today&apos;s recency, so they
+            drop as posts get older.
+          </p>
+        )}
         <ul className="mt-4 flex flex-col gap-3">
           {shown.map((lead) => (
             <LeadItem key={lead.id} lead={lead} />
@@ -56,6 +61,46 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </ul>
       </section>
     </main>
+  );
+}
+
+/** What to say, and what to offer, when the list is empty. */
+function EmptyState({ reason, filters }: { reason: NonNullable<ReturnType<typeof emptyReason>>; filters: z.infer<typeof Filters> }) {
+  const box = "mt-4 rounded-md border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400";
+  if (reason.kind === "nothing-stored") {
+    return (
+      <div className={box}>
+        <p className="font-medium text-zinc-900 dark:text-zinc-100">
+          No people stored{filters.source ? ` from ${filters.source}` : ""} yet.
+        </p>
+        <p className="mt-1">
+          Use Fetch fresh above, or wait for the daily collector run. Stored data is deleted after{" "}
+          {retentionConfig.days} days.
+        </p>
+      </div>
+    );
+  }
+  if (reason.kind === "below-threshold") {
+    const params = new URLSearchParams({ ...(filters.type && { type: filters.type }), ...(filters.source && { source: filters.source }), all: "1" });
+    return (
+      <div className={box}>
+        <p>
+          No leads above the threshold. {reason.count} {reason.count === 1 ? "person matches" : "people match"} with a
+          lower score.
+        </p>
+        <Link href={`/?${params}`} className="mt-2 inline-block underline">
+          Show them
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className={box}>
+      <p>No people match these filters.</p>
+      <Link href="/" className="mt-2 inline-block underline">
+        Clear filters
+      </Link>
+    </div>
   );
 }
 
