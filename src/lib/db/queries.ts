@@ -1,7 +1,7 @@
 // Database reads and writes used by the pipeline. Keep SQL here, not in routes or pages.
 
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, lt, notExists, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, notExists, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { Tier } from "@/config/scoring";
 import type { LeadRow } from "@/lib/leads";
@@ -9,7 +9,7 @@ import type { PersistPlan } from "@/lib/pipeline/persist";
 import { personScore, scoreSignal } from "@/lib/pipeline/score";
 import { postKey, type Platform } from "@/lib/sources/types";
 import { getDb } from "./client";
-import { drafts, people, posts, processed, signals } from "./schema";
+import { auditLog, drafts, people, posts, processed, signals } from "./schema";
 
 type PostRef = { platform: Platform; externalId: string };
 
@@ -218,6 +218,33 @@ export async function listLeadRows(filter: { platform?: Platform; personId?: str
     .innerJoin(posts, eq(posts.id, signals.postId))
     .innerJoin(people, eq(people.id, signals.personId))
     .where(and(...conditions));
+}
+
+export type DraftRow = typeof drafts.$inferSelect;
+
+/** A person's drafts, newest first. */
+export async function listDrafts(personId: string): Promise<DraftRow[]> {
+  return getDb().select().from(drafts).where(eq(drafts.personId, personId)).orderBy(desc(drafts.createdAt));
+}
+
+/** Store a new draft (status "pending") and log who asked for it, in one transaction. */
+export async function insertDraft(
+  draft: { personId: string; signalId: string; channel: DraftRow["channel"]; text: string },
+  actor: string,
+): Promise<string> {
+  const db = getDb();
+  const id = randomUUID();
+  await db.batch([
+    db.insert(drafts).values({ id, ...draft }),
+    db.insert(auditLog).values({
+      actor,
+      action: "draft.generate",
+      entityType: "draft",
+      entityId: id,
+      meta: { personId: draft.personId, signalId: draft.signalId },
+    }),
+  ]);
+  return id;
 }
 
 export interface DeleteResult {

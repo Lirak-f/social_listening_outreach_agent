@@ -26,7 +26,7 @@ ingest(queries, sources, options)
   6. persist            store only posts that have >= 1 signal with subject "self"; every other handled post
                         (no signal, or dropped by the pre-filter) gets a `processed` row; failed posts get nothing
   7. aggregate          upsert Person, recompute person score from all their stored signals
-  8. (on demand) draft  generate a draft when a reviewer opens a lead, or in batch for the top N
+  8. (on demand) draft  "Write draft" on the lead page writes one reply to the strongest signal's post (D35)
 ```
 
 In code, aggregation runs before persist, since the person grouping decides what is stored (`src/lib/pipeline/persist.ts`). Neon's HTTP driver has no interactive transactions, so people are upserted first, then posts, signals and `processed` rows go in one `db.batch()` (one transaction, post ids made in code), and finally each touched person's score is recomputed (`savePersistPlan` in `src/lib/db/queries.ts`).
@@ -157,7 +157,8 @@ Prompt lives in `src/config/prompts/draft.ts`. Tone rules live in `src/config/to
 - Sensitive signals: condolence or support only, no product mention.
 - Fit the platform's length limit (a Bluesky post is limited to 300 characters).
 - English only for now (D26).
-- Generate 1 draft per lead, with a "regenerate" button.
+- Generate 1 draft per lead, on a "Write draft" button. "Regenerate" is planned.
+- The LLM writes only the body. `src/lib/pipeline/draft.ts` checks length, links, hashtags and banned product words, asks once more naming the broken rules, then appends the sign-off (`DRAFT_SIGNOFF`, or the reviewer's name, always with "from Amanet") (D35).
 
 ## 8. Review flow (the human in the loop)
 

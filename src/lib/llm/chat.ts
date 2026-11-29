@@ -6,7 +6,7 @@
 import { llmConfig, type LlmProviderId } from "@/config/llm";
 
 export interface LlmMessage {
-  role: "system" | "user";
+  role: "system" | "user" | "assistant"; // "assistant" replays an earlier reply, to ask for a fix
   content: string;
 }
 

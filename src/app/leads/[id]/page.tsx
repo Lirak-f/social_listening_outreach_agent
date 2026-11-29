@@ -5,17 +5,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { scoringConfig } from "@/config/scoring";
-import { listLeadRows } from "@/lib/db/queries";
-import { buildLeads } from "@/lib/leads";
+import { listDrafts, listLeadRows, type DraftRow } from "@/lib/db/queries";
+import { buildLeads, type Lead } from "@/lib/leads";
 import { AppHeader } from "../../app-header";
 import { Badge, BreakdownFormula, Highlighted, formatDate } from "../../lead-ui";
+import { WriteDraftButton } from "./write-draft-button";
 
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   // Not a uuid: no such person (and Postgres would reject the query).
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [lead] = buildLeads(await listLeadRows({ personId: id }), new Date());
+  const [rows, drafts] = await Promise.all([listLeadRows({ personId: id }), listDrafts(id)]);
+  const [lead] = buildLeads(rows, new Date());
   if (!lead) notFound();
 
   return (
@@ -109,6 +111,36 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           ))}
         </ul>
       </section>
+
+      <DraftSection lead={lead} draft={drafts[0]} />
     </main>
+  );
+}
+
+function DraftSection({ lead, draft }: { lead: Lead; draft: DraftRow | undefined }) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg font-semibold">Draft</h2>
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        A suggested first reply to the post with the strongest signal. Nothing is sent: a person reviews,
+        edits and posts it themselves.
+      </p>
+      {lead.doNotContact ? (
+        <p className="mt-3 text-sm">This person is marked do not contact, so no draft is written.</p>
+      ) : draft ? (
+        <div className="mt-3 rounded-md border border-zinc-300 p-3 dark:border-zinc-700">
+          <p className="whitespace-pre-wrap break-words text-sm">{draft.editedText ?? draft.text}</p>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-500">
+            <Badge kind="neutral">{draft.status}</Badge>
+            <span>{draft.channel}</span>
+            <span>written {formatDate(draft.createdAt)}</span>
+            <span>{(draft.editedText ?? draft.text).length} characters</span>
+            {lead.sensitive && <Badge kind="sensitive">sensitive: support only, no product mention</Badge>}
+          </div>
+        </div>
+      ) : (
+        <WriteDraftButton personId={lead.id} />
+      )}
+    </section>
   );
 }
