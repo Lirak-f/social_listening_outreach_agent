@@ -29,7 +29,14 @@ export async function listLeadRows(filter: { platform?: Platform; personId?: str
         // Whether any draft was written for this person, for the lead's stage (leadStage()).
         hasDraft: sql<boolean>`exists (select 1 from ${drafts} where ${drafts.personId} = ${people.id})`.mapWith(Boolean),
       },
-      post: { id: posts.id, url: posts.url, text: posts.text, postedAt: posts.postedAt, fromFixture: posts.fromFixture },
+      post: {
+        id: posts.id,
+        url: posts.url,
+        text: posts.text,
+        postedAt: posts.postedAt,
+        fetchedAt: posts.fetchedAt,
+        fromFixture: posts.fromFixture,
+      },
       signal: {
         id: signals.id,
         type: signals.type,

@@ -31,6 +31,7 @@ export interface StoredPost {
   url: string;
   text: string;
   postedAt: Date;
+  fetchedAt: Date; // when ingest() stored it: the run that found it
   fromFixture: boolean;
 }
 
@@ -68,6 +69,7 @@ export interface Lead extends StoredPerson {
   sensitive: boolean; // any sensitive signal: gentle draft, no product mention
   fromFixture: boolean; // any post is recorded data, not live (D14)
   lastSignalAt: Date;
+  generatedAt: Date; // when a search last found a post by this person
   eventTypes: string[]; // distinct signal types, strongest first
   posts: LeadPost[]; // newest first
 }
@@ -103,6 +105,7 @@ export function buildLeads(rows: LeadRow[], now: Date): Lead[] {
       sensitive: signals.some((s) => s.sensitive),
       fromFixture: posts.some((p) => p.fromFixture),
       lastSignalAt: posts[0].postedAt,
+      generatedAt: new Date(Math.max(...posts.map((p) => p.fetchedAt.getTime()))),
       eventTypes: [...new Set(strongestFirst.map((s) => s.type))],
       posts,
     });
@@ -139,7 +142,9 @@ export function leadStrength(score: number): LeadStrength {
 }
 
 // The lead table's sortable columns. Strongest first is the default view.
-export const LEAD_SORT_COLUMNS = ["strength", "date"] as const;
+// "date" is when the person last posted; "generated" is when a search last found them, so
+// sorting by it puts the latest run's leads on top.
+export const LEAD_SORT_COLUMNS = ["strength", "date", "generated"] as const;
 export type LeadSortColumn = (typeof LEAD_SORT_COLUMNS)[number];
 export type SortDirection = "asc" | "desc";
 
@@ -153,11 +158,15 @@ export const DEFAULT_LEAD_SORT: LeadSort = { column: "strength", dir: "desc" };
 /** A sorted copy. Ties fall back to the stronger lead, so the order never jumps between views. */
 export function sortLeads(leads: Lead[], sort: LeadSort = DEFAULT_LEAD_SORT): Lead[] {
   const sign = sort.dir === "asc" ? 1 : -1;
-  const value = (lead: Lead) => (sort.column === "date" ? lead.lastSignalAt.getTime() : lead.score);
+  const value = (lead: Lead) => {
+    if (sort.column === "date") return lead.lastSignalAt.getTime();
+    if (sort.column === "generated") return lead.generatedAt.getTime();
+    return lead.score;
+  };
   return [...leads].sort((a, b) => sign * (value(a) - value(b)) || b.score - a.score);
 }
 
-// The search page's filters and sort, from the URL: ?type=new_baby&source=bluesky&all=1&sort=date&dir=asc.
+// The search page's filters and sort, from the URL: ?type=new_baby&source=bluesky&all=1&sort=generated&dir=asc.
 // Plain URL parameters, so a filtered view can be bookmarked and the form works without
 // JavaScript. Unknown or empty values are ignored rather than shown as an error.
 export const LeadSearchParams = z.object({

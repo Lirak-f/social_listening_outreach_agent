@@ -14,7 +14,13 @@ import {
 
 const NOW = new Date("2026-11-29T12:00:00Z");
 
-function row(personId: string, postId: string, signal: Partial<LeadRow["signal"]> = {}, postedAt = NOW): LeadRow {
+function row(
+  personId: string,
+  postId: string,
+  signal: Partial<LeadRow["signal"]> = {},
+  postedAt = NOW,
+  fetchedAt = NOW,
+): LeadRow {
   return {
     person: {
       id: personId,
@@ -26,7 +32,7 @@ function row(personId: string, postId: string, signal: Partial<LeadRow["signal"]
       doNotContact: false,
       hasDraft: false,
     },
-    post: { id: postId, url: `https://example.test/${postId}`, text: "Finally got the keys!", postedAt, fromFixture: false },
+    post: { id: postId, url: `https://example.test/${postId}`, text: "Finally got the keys!", postedAt, fetchedAt, fromFixture: false },
     signal: {
       id: `${postId}-${signal.type ?? "home_purchase"}`,
       type: "home_purchase",
@@ -125,6 +131,21 @@ describe("sortLeads", () => {
   it("sorts by last post date, both ways", () => {
     expect(ids(sortLeads(leads, { column: "date", dir: "desc" }))).toEqual(["new", "mid", "old"]);
     expect(ids(sortLeads(leads, { column: "date", dir: "asc" }))).toEqual(["old", "mid", "new"]);
+  });
+
+  it("sorts by when the lead was generated, newest run first", () => {
+    // "early" posted last but was found first; "late" posted earlier but a later run found it.
+    const found = buildLeads(
+      [
+        row("early", "p5", {}, NOW, new Date(NOW.getTime() - 2 * DAY)),
+        row("late", "p6", {}, new Date(NOW.getTime() - DAY), NOW),
+        row("late", "p7", {}, new Date(NOW.getTime() - 3 * DAY), new Date(NOW.getTime() - 3 * DAY)),
+      ],
+      NOW,
+    );
+    expect(found.find((l) => l.id === "late")?.generatedAt).toEqual(NOW); // the newest of its posts
+    expect(ids(sortLeads(found, { column: "generated", dir: "desc" }))).toEqual(["late", "early"]);
+    expect(ids(sortLeads(found, { column: "date", dir: "desc" }))).toEqual(["early", "late"]);
   });
 
   it("sorts before keeping the first N", () => {

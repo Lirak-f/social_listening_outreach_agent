@@ -21,9 +21,9 @@ import { LeadFlags } from "./lead-flags";
 import { StageBadge } from "./stage-badge";
 import { StrengthBadge } from "./strength-badge";
 
-// Person | Life event | Strength | Status | Last post. On a phone, the middle columns fold away
-// and strength, status and date stack on the right.
-const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[minmax(0,1fr)_200px_96px_112px_96px]";
+// Person | Life event | Strength | Status | Last post | Generated. On a phone, the middle columns fold
+// away and strength, status and last post date stack on the right.
+const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[minmax(0,1fr)_200px_96px_112px_96px_96px]";
 
 interface LeadListProps {
   leads: Lead[];
@@ -41,6 +41,7 @@ export function LeadList({ leads, now, filters, sort }: LeadListProps) {
         <SortHeader column="strength" label="Strength" filters={filters} sort={sort} />
         <span>Status</span>
         <SortHeader column="date" label="Last post" filters={filters} sort={sort} className="justify-end" />
+        <SortHeader column="generated" label="Generated" filters={filters} sort={sort} className="justify-end" />
       </div>
       <ul className="divide-y divide-line">
         {leads.map((lead) => (
@@ -136,6 +137,14 @@ function LeadRow({ lead, now }: { lead: Lead; now: Date }) {
         className="hidden pt-1 text-right text-xs text-ink-faint md:block"
       >
         {formatRelativeDate(lead.lastSignalAt, now)}
+      </time>
+
+      <time
+        dateTime={lead.generatedAt.toISOString()}
+        title={formatDate(lead.generatedAt)}
+        className="hidden pt-1 text-right text-xs text-ink-faint md:block"
+      >
+        {formatRelativeDate(lead.generatedAt, now)}
       </time>
     </Link>
   );

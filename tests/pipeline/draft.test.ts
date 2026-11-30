@@ -11,7 +11,7 @@ const NOW = new Date();
 function lead(signals: Partial<LeadRow["signal"]>[] = [{}], platform: LeadRow["person"]["platform"] = "bluesky") {
   const rows: LeadRow[] = signals.map((signal, i) => ({
     person: { id: "a", platform, handle: "a", displayName: null, profileUrl: null, status: "new", doNotContact: false, hasDraft: false },
-    post: { id: `p${i}`, url: "https://example.test", text: "We finally got the keys to our first home!", postedAt: NOW, fromFixture: false },
+    post: { id: `p${i}`, url: "https://example.test", text: "We finally got the keys to our first home!", postedAt: NOW, fetchedAt: NOW, fromFixture: false },
     signal: {
       id: `s${i}`,
       type: "home_purchase",
