@@ -12,6 +12,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Checkbox, Textarea } from "@/components/ui/field";
 import { SearchIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
+import { sourcesConfig } from "@/config/sources";
 import type { Platform, SourcePlatform } from "@/lib/sources/types";
 import { readJsonBody } from "@/lib/utils/http";
 import { splitKeywords } from "@/lib/utils/keywords";
@@ -31,7 +32,7 @@ type State =
   | { kind: "done"; result: IngestResponseJson };
 
 export function FetchFresh({ sources, defaultSources }: { sources: SourcePlatform[]; defaultSources: Platform[] }) {
-  const [keywords, setKeywords] = useState('"got the keys", "we\'re expecting"');
+  const [keywords, setKeywords] = useState(sourcesConfig.defaultKeywords.map((k) => `"${k}"`).join(", "));
   const [chosen, setChosen] = useState<Platform[]>(sources.filter((s) => defaultSources.includes(s)));
   const [state, setState] = useState<State>({ kind: "idle" });
   const router = useRouter();

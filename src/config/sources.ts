@@ -5,6 +5,8 @@ import type { Platform } from "@/lib/sources/types";
 export const sourcesConfig = {
   // Sources used when the caller does not choose any.
   defaultSources: ["bluesky"] as Platform[],
+  // Keywords already filled in the "Find new leads" box. Each one is searched as an exact phrase.
+  defaultKeywords: ["A new baby", "Buying a house", "Losing a parent", "Starting a business"],
   // Cap on posts per source per query (ARCHITECTURE.md section 3).
   perQueryLimit: 50,
   // Most keywords accepted in one run, so one click cannot burn a day's API quota.
