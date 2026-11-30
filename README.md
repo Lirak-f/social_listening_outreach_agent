@@ -8,7 +8,11 @@ Social Listening Outreach Agent is a web app for a life insurance team. It reads
 
 # Technologies
 
-Here is a diagram of how Social Listening Outreach Agent works. Two things start a run: a daily cron job and the **Fetch fresh** button. Both call the same `ingest()` function, so scheduled and on-demand searches behave the same way.
+Here is how the pieces connect. A reviewer uses the app in the browser, Vercel Cron starts the scheduled jobs, and the app reads public posts, asks the LLM about them and keeps only the signals in Neon Postgres. No arrow goes from the app to the platforms: the reviewer posts each reply by hand.
+
+![Diagram: a reviewer uses the Next.js app on Vercel in the browser; Vercel Cron starts it daily; the app reads Bluesky, YouTube and Mastodon, calls Groq with Gemini as fallback and stores signals in Neon Postgres; the reviewer posts replies by hand](assets/architecture.svg)
+
+Inside the app, two things start a run: the daily cron job and the **Fetch fresh** button. Both call the same `ingest()` function, so scheduled and on-demand searches behave the same way.
 
 ![Diagram: cron and Fetch fresh run ingest (sources, normalize, pre-filter, LLM extraction, Postgres); stored signals are scored per person, reviewed, drafted and approved by a person](assets/diagram.svg)
 
